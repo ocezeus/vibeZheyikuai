@@ -105,12 +105,15 @@ namespace WorkCountdown
         private readonly Settings settings;
         private readonly bool glass;       // 磨砂玻璃（背景风格 = glass）
         private ThemeDef theme;
+        private readonly bool silkOn;      // 绢本皮肤：面板里换成 7 套绢样
+        private readonly SilkTheme silk;
         private readonly Rectangle card;
         private readonly bool topMost;
         private readonly float scale;
         private readonly bool toRight;
         private readonly int winLeft, winWidth, baseTop;
         private readonly Action<string> onTheme;
+        private readonly Action<string> onSilk;      // 绢本：选中的绢本主题 id
         private readonly Action<bool> onPin;
         private readonly Action<bool> onClock;
         private readonly Action<string, string, int> onAddEvent;
@@ -135,6 +138,7 @@ namespace WorkCountdown
         private readonly Rectangle[] pillRects;   // 收起时每颗胶囊的位置（头的位置）
 
         private readonly List<ThemeDef> swatches = new List<ThemeDef>();
+        private readonly List<SilkTheme> silkSwatches = new List<SilkTheme>();
         private string selectedTheme;
         private int themeScroll;           // 主题列表滚动量（物理像素）
         private int changelogScroll;       // 更新记录滚动量（物理像素），和主题列表各自独立
@@ -180,15 +184,21 @@ namespace WorkCountdown
             Action<string> onTheme, Action<bool> onPin, Action<bool> onClock,
             Action<string, string, int> onAddEvent, Action<int> onSettings,
             Func<string, string, string, string> onNewTheme = null,
-            Action<string> onPreview = null, Action onUpdateCheck = null, Action onUpdateApply = null)
+            Action<string> onPreview = null, Action onUpdateCheck = null, Action onUpdateApply = null,
+            Action<string> onSilk = null)
         {
             this.settings = settings;
             this.glass = Frost.On(settings.ui);
+            // 绢本：面板本身走暖纸（设计稿的纸胶囊 + 金线），主题列表换成 7 套绢样。
+            silkOn = SilkSkin.On(settings.ui);
+            silk = silkOn ? SilkSkin.Current(settings.ui) : null;
             // 调用方传进来的主题优先；没传就按设置里的主题。
-            this.theme = theme != null ? theme : Themes.Current(settings.ui);
+            this.theme = silkOn ? SilkSkin.PaperThemeFor(settings.ui)
+                : (theme != null ? theme : Themes.Current(settings.ui));
             this.card = card;
             this.topMost = topMost;
             this.onTheme = onTheme;
+            this.onSilk = onSilk;
             this.onPin = onPin;
             this.onClock = onClock;
             this.onAddEvent = onAddEvent;
@@ -199,7 +209,7 @@ namespace WorkCountdown
             this.onUpdateApply = onUpdateApply;
 
             // 色卡高亮当前主题
-            selectedTheme = this.theme.id;
+            selectedTheme = silkOn ? "silk-" + silk.id : this.theme.id;
             pinned = settings.ui.alwaysOnTop;
 
             using (var g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
@@ -353,12 +363,21 @@ namespace WorkCountdown
 
         // ---------------- 主题色卡 ----------------
 
-        /// <summary>列表里放全部主题（内置 39 套 + 自建），按 4 列排，多了滚动。</summary>
+        /// <summary>列表里放当前皮肤的主题：绢本 = 7 套绢样，原版 = 39 套 + 自建。</summary>
         private void BuildSwatches()
         {
             swatches.Clear();
+            silkSwatches.Clear();
+            if (silkOn)
+            {
+                foreach (SilkTheme t in SilkThemes.All) silkSwatches.Add(t);
+                return;
+            }
             foreach (ThemeDef t in Themes.All) swatches.Add(t);
         }
+
+        /// <summary>面板里一共几张主题卡。</summary>
+        private int SwatchCount { get { return silkOn ? silkSwatches.Count : swatches.Count; } }
 
         /// <summary>色卡列表的可视区（相对整颗长开的卡片）。</summary>
         private Rectangle ThemeView(Rectangle item)
@@ -370,14 +389,24 @@ namespace WorkCountdown
         private Rectangle ThemeChip(Rectangle view, int i)
         {
             int col = i % ThemeCols, row = i / ThemeCols;
-            int cw = S(ChipWDip);
-            int gapX = ThemeCols > 1 ? (view.Width - cw * ThemeCols) / (ThemeCols - 1) : 0;
-            int ch = S(ChipHDip), gapY = S(ChipGapDip);
-            return new Rectangle(view.X + col * (cw + gapX), view.Y + row * (ch + gapY) - themeScroll, cw, ch);
+            if (silkOn)
+            {
+                // 绢本：4 列 × 2 行铺满整块视口，每张高一点，正好放下 7 套
+                int rows = 2;
+                int gap = S(6);
+                int cw = (view.Width - gap * (ThemeCols - 1)) / ThemeCols;
+                int ch = (view.Height - gap * (rows - 1)) / rows;
+                return new Rectangle(view.X + col * (cw + gap), view.Y + row * (ch + gap), cw, ch);
+            }
+            int cw2 = S(ChipWDip);
+            int gapX = ThemeCols > 1 ? (view.Width - cw2 * ThemeCols) / (ThemeCols - 1) : 0;
+            int ch2 = S(ChipHDip), gapY = S(ChipGapDip);
+            return new Rectangle(view.X + col * (cw2 + gapX), view.Y + row * (ch2 + gapY) - themeScroll, cw2, ch2);
         }
 
         private int ThemeMaxScroll(Rectangle view)
         {
+            if (silkOn) return 0;
             int rows = Math.Max(1, (swatches.Count + ThemeCols - 1) / ThemeCols);
             int content = rows * S(ChipHDip) + Math.Max(0, rows - 1) * S(ChipGapDip);
             return Math.Max(0, content - view.Height);
@@ -386,8 +415,9 @@ namespace WorkCountdown
         /// <summary>打开面板时把当前选中的那套滚进视野（居中）。</summary>
         private void ScrollThemeToSelected()
         {
+            if (silkOn || activeIndex < 0) return;
             int idx = swatches.FindIndex(delegate(ThemeDef t) { return t.id == selectedTheme; });
-            if (idx < 0 || activeIndex < 0) return;
+            if (idx < 0) return;
             Rectangle view = ThemeView(ItemRectFinal(activeIndex));
             int row = idx / ThemeCols;
             int rowTop = row * (S(ChipHDip) + S(ChipGapDip));
@@ -738,6 +768,7 @@ namespace WorkCountdown
             }
             if (key == "detail") { CloseMenu(delegate { if (onSettings != null) onSettings(2); }); return; }
             if (key == "newtheme") { OpenNewTheme(); return; }
+            if (key == "themesettings") { CloseMenu(delegate { if (onSettings != null) onSettings(3); }); return; }
             if (key == "update:check")
             {
                 if (updatePhase != UpdatePhase.Checking && updatePhase != UpdatePhase.Downloading && onUpdateCheck != null)
@@ -783,6 +814,16 @@ namespace WorkCountdown
             {
                 int i;
                 if (!int.TryParse(key.Substring(6), out i)) return;
+                if (silkOn)
+                {
+                    if (i < 0 || i >= silkSwatches.Count) return;
+                    SilkTheme st = silkSwatches[i];
+                    selectedTheme = "silk-" + st.id;
+                    if (onSilk != null) onSilk(st.id);
+                    theme = SilkSkin.PaperThemeFor(settings.ui);
+                    Invalidate();
+                    return;
+                }
                 if (i < 0 || i >= swatches.Count) return;
                 ThemeDef t = swatches[i];
                 selectedTheme = t.id;
@@ -947,7 +988,7 @@ namespace WorkCountdown
             else if (act == BubbleAction.Theme)
             {
                 Rectangle view = ThemeView(item);
-                for (int i = 0; i < swatches.Count; i++)
+                for (int i = 0; i < SwatchCount; i++)
                 {
                     Rectangle chip = ThemeChip(view, i);
                     if (chip.Bottom <= view.Top || chip.Top >= view.Bottom) continue;
@@ -955,7 +996,7 @@ namespace WorkCountdown
                     if (hit.Width <= 0 || hit.Height <= 0) continue;
                     hits.Add(new Hit(hit, "theme:" + i));
                 }
-                hits.Add(new Hit(NewThemeRect(item), "newtheme"));
+                hits.Add(new Hit(NewThemeRect(item), silkOn ? "themesettings" : "newtheme"));
             }
             else if (act == BubbleAction.Clock)
             {
@@ -1091,15 +1132,28 @@ namespace WorkCountdown
             bool lit = isActive || on || hover;     // 高亮态（选中 / 置顶 / 悬停）
             using (var path = RoundPath(r, radius))
             {
-                if (glass)
+                if (glass && !silkOn)
                 {
                     Frost.PaintSurface(g, path, r, theme, a / 255.0, 0.86);
                 }
                 else
                 {
+                    // 绢本：长开的面板是纸的，只有头部那颗仍是 main→deep 的色块
                     using (var br = new LinearGradientBrush(new Rectangle(r.X, r.Y, Math.Max(1, r.Width), Math.Max(1, r.Height)),
                         Alpha(SurfaceTop, a), Alpha(SurfaceBottom, a), 90f))
                         g.FillPath(br, path);
+                }
+                if (silkOn && (isActive || on))
+                {
+                    var headRect = new Rectangle(r.X, r.Y, r.Width, expanded ? pillH : r.Height);
+                    var savedHead = g.Save();
+                    g.SetClip(path, CombineMode.Intersect);
+                    SilkSkin.PaintSeal(g, headRect, silk, 0, Math.Max(1f, scale),
+                        isActive ? a : (int)(a * 0.86), false);
+                    g.Restore(savedHead);
+                    if (expanded)
+                        using (var pen = new Pen(Alpha(silk.goldL, (int)(a * 0.55)), Math.Max(1f, scale)))
+                            g.DrawLine(pen, r.X + 1, r.Y + pillH, r.Right - 1, r.Y + pillH);
                 }
                 if (hover && !isActive)
                     using (var b = new SolidBrush(Alpha(HoverTint, a))) g.FillPath(b, path);
@@ -1125,8 +1179,10 @@ namespace WorkCountdown
 
         private void DrawHead(Graphics g, int index, Rectangle r, int a, bool active, bool on, bool muted)
         {
-            Color ink = Alpha(Ink, muted ? (int)(a * 0.5) : a);
-            Color icon = (on || active) ? Alpha(Accent, a)
+            bool silkLit = silkOn && (active || on);
+            Color ink = Alpha(silkLit ? silk.sealInk : Ink, muted ? (int)(a * 0.5) : a);
+            Color icon = silkLit ? Alpha(silk.goldL, a)
+                : (on || active) ? Alpha(Accent, a)
                 : Alpha(Muted, muted ? (int)(a * 0.55) : (int)(a * 0.9));
             float iconSize = S(18);
             float iconX = r.X + S(12);
@@ -1138,12 +1194,13 @@ namespace WorkCountdown
             float maxW = r.Width - S(12) - (textX - r.X);
             DrawTextMid(g, label, fPill, ink, textX, r.Y + pillH / 2f, maxW);
 
-            // 长开后右边补一句「39 套」，让人知道下面还有一整份主题表
+            // 长开后右边补一句「39 套 / 七套」，让人知道下面还有一整份主题表
             if (active && index == (int)BubbleAction.Theme)
             {
-                string cnt = swatches.Count + " 套";
+                string cnt = silkOn ? "七套" : swatches.Count + " 套";
                 float cw = Measure(g, cnt, fChipSub);
-                DrawTextMid(g, cnt, fChipSub, Alpha(Dim, a), r.Right - S(12) - cw, r.Y + pillH / 2f, cw + S(2));
+                DrawTextMid(g, cnt, fChipSub, Alpha(silkLit ? silk.sealInk : Dim, (int)(a * (silkLit ? 0.88 : 1))),
+                    r.Right - S(12) - cw, r.Y + pillH / 2f, cw + S(2));
             }
         }
 
@@ -1556,16 +1613,46 @@ namespace WorkCountdown
             Rectangle view = ThemeView(r);
             GraphicsState state = g.Save();
             g.SetClip(view, CombineMode.Intersect);
-            for (int i = 0; i < swatches.Count; i++)
+            for (int i = 0; i < SwatchCount; i++)
             {
                 Rectangle chip = ThemeChip(view, i);
                 if (chip.Bottom <= view.Top || chip.Top >= view.Bottom) continue;
-                DrawThemeCard(g, chip, swatches[i], a);
+                if (silkOn) DrawSilkTile(g, chip, silkSwatches[i], a);
+                else DrawThemeCard(g, chip, swatches[i], a);
             }
             g.Restore(state);
 
             DrawThemeScrollHint(g, view, a);
-            DrawNewThemeRow(g, r, a);
+            if (silkOn) DrawSilkMoreRow(g, r, a);
+            else DrawNewThemeRow(g, r, a);
+        }
+
+        /// <summary>绢本：一张绢样小卡（铺绢面 + 两字短名 + 选中金环）。</summary>
+        private void DrawSilkTile(Graphics g, Rectangle chip, SilkTheme t, int a)
+        {
+            bool sel = t != null && ("silk-" + t.id) == selectedTheme;
+            using (var f = UiFont.MakeSerif(7.4f, FontStyle.Regular))
+                SilkSkin.DrawSampleTile(g, chip, t, sel, t == null ? "" : t.shortName, f,
+                    t == null ? Ink : t.ink, Math.Max(1f, scale), a);
+        }
+
+        /// <summary>绢本没有「新建主题」：换成一行「在设置里换主题」，点开设置的外观页。</summary>
+        private void DrawSilkMoreRow(Graphics g, Rectangle r, int a)
+        {
+            Rectangle btn = NewThemeRect(r);
+            using (var path = RoundPath(btn, CardCorner))
+            {
+                using (var b = new SolidBrush(Alpha(Color.FromArgb(250, 243, 228), a)))
+                    g.FillPath(b, path);
+                using (var pen = new Pen(Alpha(Color.FromArgb(150, 120, 62), (int)Math.Round(a * 0.55)), Math.Max(1f, scale)))
+                    g.DrawPath(pen, path);
+            }
+            DrawTextMid(g, "在设置里换主题", fRow, Alpha(Color.FromArgb(120, 88, 40), a), btn.X + S(12),
+                btn.Y + btn.Height / 2f, btn.Width - S(96));
+            string tip = "打开外观 →";
+            float tw = Measure(g, tip, fChipSub);
+            DrawTextMid(g, tip, fChipSub, Alpha(Color.FromArgb(146, 110, 60), a), btn.Right - S(10) - tw,
+                btn.Y + btn.Height / 2f, tw + S(4));
         }
 
         /// <summary>一张主题色卡：主题底色 + 强调色方块 + 竖排名字（比例照参考图 1.70:1）。</summary>

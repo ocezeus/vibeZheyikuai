@@ -6,9 +6,45 @@
 > - **改完仍然编译 + 跑测试 + 装机**：`.\test\build-tests.ps1` 两套全绿，再用 `.\tools\install-dev.ps1` 替换正在跑的悬浮窗。
 > - 每次收尾都要把这一轮改动补进本文件，避免「改了但没人记得」。
 
-## 当前版本：v5.3.0
+## 当前版本：v5.4.0
 
-已发版：`https://github.com/ocezeus/vibeZheyikuai/releases/tag/v5.3.0`
+已发版：`https://github.com/ocezeus/vibeZheyikuai/releases/tag/v5.4.0`
+
+### 2026-11-30 · v5.4.0 · 绢本全界面 / 右键 7 套绢样 / 纸条对齐 / 名字色块
+
+用户四条需求：① 绢本应用后设置页没跟着 HTML 设计稿渲染；② 右键「修改主题」还是默认 39 套；③ 绢本下小纸条对齐与间距不合适；④ 对话里我和对方的名字要用主题色块区分。四条都已实现并按 v5.4.0 发版。
+
+**① 设置窗口跟设计稿（`src/SettingsForm.cs` / `src/SilkThemePicker.cs` / `src/SilkSkin.cs` / `src/Models.cs`）**
+- `Ui` 扩出绢本调色板：暖纸底 / 纸墨字 / 主题主色强调 / 金线 / 印章字 / 11 DIP 纸卡圆角；`SilkTheme` 补 `rail / card / cardTop / cardBottom / line / lineSoft / input / sealInk / shortName`。
+- 顶栏改成**横贯整窗的 52 DIP 绢面条**：左边「班」印 + 软件名 + 版本，右边当前页标题 + 副标题 + 旋转 −6° 的印章（考/历/铃/绢/程/薪/笺）。左栏从标题条下面开始，不再自己画品牌区；选中项是 main→deep 的实心块 + 浅字。
+- 每张卡改成暖纸渐变 + 金线 + 宋体标题 + 金色菱形，标题右边加浅色说明（`CardPanel.RightHint`）；按钮 / 勾选框 / 单选钮 / 底栏金线全部跟主题走（`SkinCheckBox` / `SkinRadio` 自绘，原版仍走系统画法）。
+- 外观页「绢本主题」：7 张绢样**一行**排开（短名压在绢面下缘、选中描金环）+ 四色样张（主/暗/浅/金 + hex）；切「原版 / 绢本」整窗实时换皮。
+- 新增 `UiFont.MakeSerif` / `MakeSerifNumber`（霞鹜新致宋 → 思源宋体 → 宋体兜底）。
+
+**② 右键胶囊换绢样（`src/BubbleMenuForm.cs` / `src/Widget.cs`）**
+- 绢本时主题面板列 7 张绢样（4+3、铺满视口、当前这套描金环），`RunHit("theme:i")` 走新回调 `onSilk` → `Widget.ApplyBubbleSilk` 写 `ui.silkTheme` 并提交；原版仍是 39 套 + 自建。
+- 面板本身改成暖纸胶囊 + 金线，长开的这颗是「红色头部 + 纸面内容」；底部「＋ 新建主题」在绢本下换成「在设置里换主题」（打开外观页）。
+- 标题右边计数：原版「N 套」/ 绢本「七套」。
+
+**③ 小纸条对齐与间距（`src/NotePanelForm.cs`）**
+- 绢本专用节奏（照 `design/theme-packs-silk` 的 `.nh / .ncon / .room / .chat / .nin`）：标题条 52、对话条 40（胶囊 26 高、上下各 7）、名字行 24（1:1 也显示「名字 + ID/对话码」）、输入框 34 高 / 左右 12 / 离底 10。
+- 聊天气泡改成**贴输入框底部排**（`.chat { justify-content: flex-end }`），气泡 32 高、间距 6、圆角 9；收到的气泡是近白纸底 + 极淡描边，自己的是 main→deep 绢色块。
+- 标题条重排：纸飞机 + 宋体标题 + 「我的 ID · 昵称 · N 条未读」；右边「昵称」暗色胶囊 + 金箔「＋ 新建对话」；新建对话页也有 40 高的绢面头条。
+- 双栏 / 抽屉两种布局都适配；`HistoryRowsTopPx` / `ChatBubblesBottomPx` 跟着改，历史页 8 行仍不被输入框裁掉。
+
+**④ 名字色块（`src/NotePanelForm.cs`）**
+- 每条消息前面加一块名字（`DrawNameChip`）：**我 = 实心主题色块 + 浅字**（对话里显示本机昵称，没填就是「我」），**对方 = 主题淡色块 + 深字**（备注 > 昵称 > ID）。自己的气泡上再压一块浅米小片，保证红底也能读。
+- 聊天气泡和历史行同步；对话码房间不再把「小满：」塞进正文（名字在色块里），正文更宽、更整齐。原版主题同样生效（用该主题的强调色）。
+
+**⑤ 版本与文档**
+- `AppInfo.Version` / `AssemblyInfo` 升 5.4.0；`UpdateChangelog` 新增 5.4.0 条目；本文件、`README.md`、`design/theme-packs-silk/README.md`、`HANDOFF.md` 同步；`package.ps1` / `tools/release.ps1` 默认版本改 5.4.0。
+- 截图：`test/visual/silk-settings*.png`、`silk-note*.png`、`silk-bubble-*.png`。
+
+**⑥ 验证**
+- `.\test\build-tests.ps1`：**Test 688 / Check 428 全绿**（新增 15 条：绢本设置调色板 / 52 DIP 标题条 / 7 张绢样一行 / 四色样张、右键只有 7 套绢样 + 选中环 + 点第二张回调、纸条 52/40/26/34 几何 + 气泡贴底 + 名字块归属）。
+- `.\test\build-probes.ps1`：75 个探针入口全部编译通过；`VisualCheck` 600 个渲染组合 PASS。
+- 逐张看过：朱砂 / 青金 / 孔雀的设置页与考勤页、在设置里来回切原版↔绢本、抽屉 / 双栏 / 历史 / 新建对话、右键收起与长开的主题面板。
+
 
 ### 2026-11-30 · v5.3.0 · 绢本皮肤 / 7 套主题 / 原版·绢本开关
 

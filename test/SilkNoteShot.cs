@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Windows.Forms;
 using WorkCountdown;
 
+// 绢本小纸条出图：抽屉（群聊 / 1:1）+ 双栏 + 历史，看对齐、间距和名字色块。
 class SilkNoteShot
 {
     static BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
@@ -28,8 +29,22 @@ class SilkNoteShot
         string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "visual");
         Directory.CreateDirectory(dir);
 
-        int w = 392, h = 282;   // 逻辑尺寸；真实像素按 DPI 算
-        using (var canvas = new Bitmap(w * 2 + 36, h + 24))
+        Montage(dir, "silk-note.png", new[] { "zhusha", "qingjin" }, false, "Chat", false);
+        Montage(dir, "silk-note-columns.png", new[] { "zhusha", "kongque" }, true, "Chat", false);
+        Montage(dir, "silk-note-history.png", new[] { "zhusha", "qingjin" }, false, "History", false);
+        Montage(dir, "silk-note-contacts.png", new[] { "zhusha", "hupo" }, false, "Contacts", true);
+        Montage(dir, "silk-note-add.png", new[] { "zhusha", "qingjin" }, false, "Add", false);
+        Console.WriteLine("ok");
+    }
+
+    static void Montage(string dir, string file, string[] themes, bool columns, string stateName, bool many)
+    {
+        int w = columns ? 470 : 392;
+        int rows = many ? 2 : 1;
+        int h = stateName == "History" ? (columns ? 512 : 476)
+            : stateName == "Contacts" ? (columns ? 298 : 124 + (rows - 1) * 34)
+            : (columns ? 298 : 282);
+        using (var canvas = new Bitmap(w * themes.Length + 12 * (themes.Length + 1), h + 24))
         {
             using (var g = Graphics.FromImage(canvas))
             {
@@ -37,31 +52,22 @@ class SilkNoteShot
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
                 int x = 12;
-                foreach (string theme in new[] { "zhusha", "qingjin" })
+                foreach (string theme in themes)
                 {
-                    var s = new Settings();
-                    s.lark.enabled = false;
-                    s.calendarEnabled = false;
-                    s.note.id = "48372";
-                    s.note.nickname = "小明";
-                    s.ui.silk = true;
-                    s.ui.silkTheme = theme;
-                    s.note.AddContact("11111", "项目群");
-                    s.note.Append(new NoteMessage("48372", "11111", "收到，我先看下", Now(-300)), false);
-                    s.note.Append(new NoteMessage("11111", "48372", "小满：我下午补一页数据", Now(-200)), true);
-                    s.note.Append(new NoteMessage("11111", "48372", "小满：周五那版也一起带上", Now(-100)), true);
-
+                    var s = BuildSettings(theme, columns, many);
                     using (var p = new NotePanelForm(s, null, new Rectangle(0, 0, 420, h), true,
                                null, null, null, null, null))
                     {
                         int ww = (int)Get(p, "winWidth");
-                        int hh = (int)Math.Round(282.0 * ww / 392.0);
-                        Set(p, "selectedId", "11111");
-                        var st = Enum.Parse(p.GetType().GetNestedType("PanelState", BindingFlags.NonPublic), "Chat");
-                        Call(p, "SetState", st, false);
+                        int hh = (int)Math.Round((double)h * ww / w);
+                        if (stateName != "Contacts" && stateName != "Add")
+                            Set(p, "selectedId", columns ? "XMPT1" : "62015");
+                        var st = Enum.Parse(p.GetType().GetNestedType("PanelState", BindingFlags.NonPublic), stateName);
+                        Call(p, "SetState", st, stateName == "History");
                         Set(p, "heightAnimating", false);
                         Set(p, "heightNow", (float)hh);
                         Set(p, "heightTo", (float)hh);
+                        Set(p, "stateAt", Environment.TickCount - 2000);
                         p.SetBounds(0, 0, ww, hh);
                         Call(p, "BuildHits");
                         using (var bmp = new Bitmap(ww, hh))
@@ -77,9 +83,37 @@ class SilkNoteShot
                     }
                 }
             }
-            canvas.Save(Path.Combine(dir, "silk-note.png"));
+            canvas.Save(Path.Combine(dir, file));
         }
-        Console.WriteLine("ok");
+    }
+
+    static Settings BuildSettings(string theme, bool columns, bool many)
+    {
+        var s = new Settings();
+        s.lark.enabled = false;
+        s.calendarEnabled = false;
+        s.note.id = "48372";
+        s.note.nickname = "小明";
+        s.note.style = columns ? "columns" : "drawer";
+        s.ui.silk = true;
+        s.ui.silkTheme = theme;
+        // 1:1
+        s.note.AddContact("62015", "阿哲");
+        s.note.Append(new NoteMessage("62015", "48372", "晚上的评审推迟到 8 点", Now(-420)), true);
+        s.note.Append(new NoteMessage("48372", "62015", "收到，我改完就过去", Now(-360)), false);
+        // 对话码房间
+        s.note.AddConversation("XMPT1", "项目群");
+        s.note.Append(new NoteMessage("93183", "XMPT1", "我下午补一页数据", Now(-300), "小满"), true);
+        s.note.Append(new NoteMessage("48372", "XMPT1", "好，我先看下前两页", Now(-240)), false);
+        s.note.Append(new NoteMessage("10825", "XMPT1", "周五那版也一起带上", Now(-120), "阿哲"), true);
+        if (many)
+        {
+            s.note.AddContact("11223", "老周");
+            s.note.AddContact("33445", "小满");
+            s.note.AddContact("55667", "");
+            s.note.AddContact("77889", "老王");
+        }
+        return s;
     }
 
     static long Now(int secondsAgo)

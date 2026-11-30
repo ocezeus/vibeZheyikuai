@@ -3295,6 +3295,139 @@ class Check
             }
         }
 
+        // ---- 5l. v5.4.0 绢本：设置窗口 / 右键胶囊 / 小纸条都按设计稿渲染 ----
+        {
+            float dpiK2;
+            using (var gg = Graphics.FromHwnd(IntPtr.Zero)) dpiK2 = gg.DpiX / 96f;
+            Func<int, int> dip2 = delegate(int d) { return (int)Math.Round(d * dpiK2); };
+
+            var silkSet = new Settings();
+            silkSet.lark.enabled = false;
+            silkSet.calendarEnabled = false;
+            silkSet.ui.silk = true;
+            silkSet.ui.silkTheme = "zhusha";
+            silkSet.Normalize();
+            SilkTheme zs = SilkThemes.Get("zhusha");
+
+            using (var dlg = new SettingsForm(new SettingsStore(), silkSet))
+            {
+                var tabs2 = (TabControl)Get(dlg, "tabs");
+                tabs2.SelectedIndex = 3;
+                Application.DoEvents();
+                Ok("绢本设置窗口：暖纸底 / 纸墨字 / 主题主色强调 / 11 DIP 纸卡圆角",
+                    Ui.Silk && Ui.WindowBg.ToArgb() == zs.paper.ToArgb() && Ui.Ink.ToArgb() == zs.paperInk.ToArgb()
+                    && Ui.Accent.ToArgb() == zs.main.ToArgb() && Ui.RadiusCard == 11,
+                    "silk=" + Ui.Silk + " bg=" + Ui.WindowBg + " ink=" + Ui.Ink + " accent=" + Ui.Accent);
+                var head = (Control)Get(dlg, "head");
+                Ok("绢本标题条横贯整窗（左边「班」印、右边页标题 + 印章）",
+                    head.Left == 0 && head.Top == 0 && head.Width == dlg.ClientSize.Width
+                    && Math.Abs(head.Height - dip2(52)) <= 1,
+                    "head=" + head.Bounds + " client=" + dlg.ClientSize);
+                var rail = (Control)Get(dlg, "rail");
+                Ok("左栏从标题条下面开始（不再自己画品牌区）",
+                    Math.Abs(rail.Top - dip2(52)) <= 1
+                    && Math.Abs(rail.Height - (dlg.ClientSize.Height - dip2(52))) <= 1,
+                    "rail=" + rail.Bounds);
+                var card = (Control)Get(dlg, "cardSilk");
+                Ok("「绢本主题」卡带右上角说明（七套内置 · 点一下立刻换），且皮肤单选在「绢本」",
+                    card != null && ((CardPanel)card).RightHint == "七套内置 · 点一下立刻换"
+                    && ((RadioButton)Get(dlg, "rbSkinSilk")).Checked,
+                    card == null ? "没有 cardSilk" : "hint=" + ((CardPanel)card).RightHint + " silkChecked="
+                        + ((RadioButton)Get(dlg, "rbSkinSilk")).Checked);
+                var silkPicker2 = (SilkThemePicker)Get(dlg, "silkPicker");
+                var tile0 = (Rectangle)Call(silkPicker2, "TileAt", 0);
+                var tile3 = (Rectangle)Call(silkPicker2, "TileAt", 3);
+                var tile6 = (Rectangle)Call(silkPicker2, "TileAt", 6);
+                Ok("7 张绢样排成一行（同一 y、互不重叠、第 7 张不出界）",
+                    tile0.Y == tile3.Y && tile3.Y == tile6.Y && tile0.Right <= tile3.Left
+                    && tile6.Right <= silkPicker2.Width,
+                    "0=" + tile0 + " 3=" + tile3 + " 6=" + tile6 + " w=" + silkPicker2.Width);
+                var palette = (SilkPaletteBar)Get(dlg, "silkPalette");
+                Ok("绢本卡下面有一排四色样张（跟着选中主题换）",
+                    palette != null && palette.ThemeId == "zhusha", palette == null ? "没有 silkPalette" : palette.ThemeId);
+            }
+
+            // 2) 右键胶囊：主题列表换成 7 套绢样，点一张回调绢本主题 id
+            var pickedSilk = "";
+            var menuCard = new Rectangle(600, 200, 420, 282);
+            using (var bm = new BubbleMenuForm(silkSet, null, menuCard, true, null, null, null, null, null,
+                null, null, null, null, delegate(string id) { pickedSilk = id; }))
+            {
+                Set(bm, "openedAt", Environment.TickCount - 5000);
+                Call(bm, "OpenItem", 1);
+                int extra2 = (int)Call(bm, "S", (float)BubbleMenuForm.ExtraHDip(BubbleAction.Theme));
+                Set(bm, "animating", false);
+                Set(bm, "openExtra", (double)extra2);
+                Set(bm, "openTo", (double)extra2);
+                Set(bm, "openFrom", (double)extra2);
+                Call(bm, "LayoutWindow");
+                Call(bm, "BuildHits");
+                var swClassic = (System.Collections.Generic.List<ThemeDef>)Get(bm, "swatches");
+                var swSilk = (System.Collections.Generic.List<SilkTheme>)Get(bm, "silkSwatches");
+                Ok("绢本右键菜单：主题列表换成 7 套绢样（不再列默认 39 套）",
+                    swClassic.Count == 0 && swSilk.Count == SilkThemes.All.Length,
+                    "classic=" + swClassic.Count + " silk=" + swSilk.Count);
+                Ok("绢本右键菜单：选中环停在当前绢本主题（silk-zhusha）",
+                    (string)Get(bm, "selectedTheme") == "silk-zhusha", "sel=" + Get(bm, "selectedTheme"));
+                bool moreRow = false;
+                foreach (var h in (System.Collections.IEnumerable)Get(bm, "hits"))
+                    if ((string)h.GetType().GetField("key").GetValue(h) == "themesettings") moreRow = true;
+                Ok("绢本右键菜单底部是「在设置里换主题」（没有新建主题）", moreRow, "themesettings=" + moreRow);
+                Call(bm, "RunHit", "theme:1");
+                Ok("点第 2 张绢样 → 回调绢本主题 id，选中环跟着走",
+                    pickedSilk == SilkThemes.All[1].id
+                    && (string)Get(bm, "selectedTheme") == "silk-" + SilkThemes.All[1].id,
+                    "picked=" + pickedSilk + " sel=" + Get(bm, "selectedTheme"));
+            }
+
+            // 3) 小纸条：52 标题条 / 40 对话条 / 24 名字行 / 34 输入框，气泡贴底排，名字用色块区分
+            var ns = new Settings();
+            ns.lark.enabled = false;
+            ns.calendarEnabled = false;
+            ns.note.id = "48372";
+            ns.note.nickname = "小明";
+            ns.note.style = "drawer";
+            ns.ui.silk = true;
+            ns.ui.silkTheme = "qingjin";
+            ns.note.AddContact("62015", "阿哲");
+            var mineMsg = new NoteMessage("48372", "62015", "收到", 1731400000);
+            var theirMsg = new NoteMessage("62015", "48372", "晚上的评审推迟到 8 点", 1731400060);
+            ns.note.Append(theirMsg, true);
+            ns.note.Append(mineMsg, false);
+            using (var np = new NotePanelForm(ns, null, menuCard, true, null, null, null, null, null))
+            {
+                Call(np, "SelectContact", "62015", false);
+                float nsc = (float)Get(np, "scale");
+                Set(np, "heightAnimating", false);
+                Set(np, "heightNow", (float)Math.Round(282f * nsc));
+                Set(np, "heightTo", (float)Math.Round(282f * nsc));
+                Call(np, "BuildHits");
+                var contacts2 = (Rectangle)Call(np, "ContactsRect");
+                var cap2 = (Rectangle)Call(np, "ContactRectAt", 0);
+                var body2 = (Rectangle)Call(np, "BodyRect");
+                var input2 = (Rectangle)Call(np, "InputRect");
+                Ok("绢本纸条：标题条 52 / 对话条 40 / 名字行 24 → 正文从 116 起",
+                    Math.Abs(contacts2.Y - dip2(52)) <= 1 && Math.Abs(contacts2.Height - dip2(40)) <= 1
+                    && Math.Abs(body2.Y - dip2(116)) <= 1,
+                    "contacts=" + contacts2 + " bodyY=" + body2.Y);
+                Ok("绢本纸条：对话胶囊 26 高、在 40 条带里垂直居中（上下各 7）",
+                    Math.Abs(cap2.Height - dip2(26)) <= 1 && Math.Abs(cap2.Y - (contacts2.Y + dip2(7))) <= 1,
+                    "capsule=" + cap2 + " strip=" + contacts2);
+                Ok("绢本纸条：输入框 34 高、左右 12、离底 10",
+                    Math.Abs(input2.Height - dip2(34)) <= 1 && Math.Abs(input2.Left - dip2(12)) <= 1
+                    && Math.Abs(((int)(float)Get(np, "heightNow") - input2.Bottom) - dip2(10)) <= 1,
+                    "input=" + input2 + " heightNow=" + Get(np, "heightNow"));
+                Ok("绢本纸条：气泡贴着输入框排（正文底边 = 输入框上边 - 6）",
+                    Math.Abs(body2.Bottom - (input2.Top - dip2(6))) <= 1
+                    && (int)Call(np, "ChatBubblesBottomPx") == body2.Bottom,
+                    "bodyBottom=" + body2.Bottom + " inputTop=" + input2.Top);
+                Ok("名字色块：我 = 本机昵称、对方 = 本机备注（对话码房间退回归属昵称 / ID）",
+                    (string)Call(np, "ChipName", mineMsg, true) == "小明"
+                    && (string)Call(np, "ChipName", theirMsg, false) == "阿哲",
+                    "mine=" + Call(np, "ChipName", mineMsg, true) + " their=" + Call(np, "ChipName", theirMsg, false));
+            }
+        }
+
         // ---- 15. 多份日历订阅 + 晚同步补提醒 ----
         {
             var s = new Settings();

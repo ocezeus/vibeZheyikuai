@@ -21,8 +21,8 @@ namespace WorkCountdown
 
         /// <summary>左栏导航宽（DIP）。</summary>
         private const int RailW = 148;
-        /// <summary>内容区标题条高（DIP）。</summary>
-        private const int HeadH = 44;
+        /// <summary>顶部标题条高（DIP）：横贯整窗，左边是「班」印 + 软件名，右边是当前页标题 + 印章。</summary>
+        private const int HeadH = 52;
         /// <summary>底部按钮条高（DIP）。</summary>
         private const int FootH = 50;
         /// <summary>页面宽（DIP）。和重构前一样是 508：页面里的卡片坐标一个都没动。</summary>
@@ -51,6 +51,7 @@ namespace WorkCountdown
         private Control cardClassic;
         private Control cardSilk;
         private SilkThemePicker silkPicker;
+        private SilkPaletteBar silkPalette;
         private Label lblSilkName;
         private int curPage = 0;
         private int tabChrome;              // 表头 + 边框占的高度
@@ -254,14 +255,16 @@ namespace WorkCountdown
         {
             int w = ClientSize.Width, h = ClientSize.Height;
 
+            // 顶部标题条横贯整窗（绢本时是一条绢面，左边「班」印 + 软件名，右边页标题 + 印章）；
+            // 左栏从标题条下面开始，所以两边共用同一张绢面，接缝处不会有断层。
+            head = new SettingsHead();
+            head.SetBounds(0, 0, w, HeadH);
+            Controls.Add(head);
+
             rail = new SettingsRail();
-            rail.SetBounds(0, 0, RailW, h);
+            rail.SetBounds(0, HeadH, RailW, h - HeadH);
             rail.PageChanged += delegate(int index) { SelectPage(index); };
             Controls.Add(rail);
-
-            head = new SettingsHead();
-            head.SetBounds(RailW, 0, w - RailW, HeadH);
-            Controls.Add(head);
 
             contentHost = new Panel();
             contentHost.SetBounds(RailW, HeadH, w - RailW, h - HeadH - FootH);
@@ -292,7 +295,9 @@ namespace WorkCountdown
             footerBar.BackColor = Ui.FooterBg;
             footerBar.Paint += delegate(object sender, PaintEventArgs e)
             {
-                using (var p = new Pen(Ui.WindowEdge, 1f))
+                // 绢本：暖纸上一条金线；原版还是一条浅灰分隔线
+                Color c = Ui.Silk ? Ui.SilkTheme.line : Ui.WindowEdge;
+                using (var p = new Pen(c, 1f))
                     e.Graphics.DrawLine(p, 0, 0, footerBar.Width, 0);
             };
             Controls.Add(footerBar);
@@ -441,9 +446,12 @@ namespace WorkCountdown
             }
             if (footerBar != null) { footerBar.BackColor = Ui.FooterBg; footerBar.Invalidate(); }
             if (picker != null) { picker.BackColor = Ui.Surface; picker.Invalidate(); }
-            if (head != null) { head.Invalidate(); }
+            if (silkPicker != null) { silkPicker.BackColor = Color.Transparent; silkPicker.Invalidate(); }
+            if (silkPalette != null) { silkPalette.Invalidate(); }
+            if (head != null) { head.BackColor = Ui.WindowBg; head.Invalidate(); }
             if (rail != null)
             {
+                rail.BackColor = Ui.RailBg;
                 rail.FootLines = RailFootLines();
                 rail.Invalidate();
             }
@@ -488,6 +496,10 @@ namespace WorkCountdown
                     {
                         c.ForeColor = Ui.Ink;
                         c.BackColor = Color.Transparent;
+                        var sk = c as SkinCheckBox;
+                        if (sk != null) { sk.SyncStyle(); sk.Invalidate(); }
+                        var sr = c as SkinRadio;
+                        if (sr != null) { sr.SyncStyle(); sr.Invalidate(); }
                     }
                     else if (c is Button)
                     {
@@ -526,6 +538,41 @@ namespace WorkCountdown
             string tag = b.Tag as string;
             b.FlatStyle = FlatStyle.Flat;
             b.UseVisualStyleBackColor = false;
+            if (Ui.Silk)
+            {
+                SilkTheme st = Ui.SilkTheme;
+                if (tag == "primary")
+                {
+                    // 主按钮：主题主色 + 浅米字（设计稿的 .btn.primary）
+                    b.BackColor = st.main;
+                    b.ForeColor = st.sealInk;
+                    b.FlatAppearance.BorderSize = 1;
+                    b.FlatAppearance.BorderColor = Color.FromArgb(110, st.goldL);
+                    b.FlatAppearance.MouseOverBackColor = Themes.Mix(st.main, Color.White, 0.14);
+                    b.FlatAppearance.MouseDownBackColor = Themes.Mix(st.main, Color.Black, 0.14);
+                }
+                else if (tag == "accent" || tag == "accent-edit")
+                {
+                    // 次要强调：暖纸底 + 暗金字 + 金线（设计稿的 .btn.gold）
+                    bool usable = tag != "accent-edit" || b.Enabled;
+                    b.BackColor = st.card;
+                    b.ForeColor = usable ? st.goldD : Ui.Muted;
+                    b.FlatAppearance.BorderSize = 1;
+                    b.FlatAppearance.BorderColor = usable ? Color.FromArgb(120, st.goldD) : st.lineSoft;
+                    b.FlatAppearance.MouseOverBackColor = SilkThemes.Mix(st.card, st.gold, 0.16);
+                    b.FlatAppearance.MouseDownBackColor = st.card;
+                }
+                else
+                {
+                    b.BackColor = st.card;
+                    b.ForeColor = st.paperInk;
+                    b.FlatAppearance.BorderSize = 1;
+                    b.FlatAppearance.BorderColor = st.line;
+                    b.FlatAppearance.MouseOverBackColor = SilkThemes.Mix(st.card, st.gold, 0.10);
+                    b.FlatAppearance.MouseDownBackColor = st.card;
+                }
+                return;
+            }
             if (tag == "primary")
             {
                 b.BackColor = Ui.Accent;
@@ -604,13 +651,13 @@ namespace WorkCountdown
         {
 var g = CardBox(page, "班次与工时", 8, 8, 492, 170);
 
-            rbFixed = new RadioButton();
+            rbFixed = new SkinRadio();
             rbFixed.Text = "固定班次";
             rbFixed.SetBounds(14, 26, 110, 22);
             rbFixed.CheckedChanged += delegate { UpdateFlexState(); };
             g.Controls.Add(rbFixed);
 
-            rbFlex = new RadioButton();
+            rbFlex = new SkinRadio();
             rbFlex.Text = "弹性工时";
             rbFlex.SetBounds(132, 26, 120, 22);
             rbFlex.CheckedChanged += delegate { UpdateFlexState(); };
@@ -654,7 +701,7 @@ g.Controls.Add(Lbl("分", 462, 58, 22, 24));
             string[] names = new string[] { "周一", "周二", "周三", "周四", "周五", "周六", "周日" };
             for (int i = 0; i < 7; i++)
             {
-                var cb = new CheckBox();
+                var cb = new SkinCheckBox();
                 cb.Text = names[i];
                 cb.SetBounds(14 + i * 66, 40, 62, 22);
                 g.Controls.Add(cb);
@@ -796,7 +843,7 @@ var e = CardBox(page, "这一条", 8, 224, 492, 214);
             dpUntil.CustomFormat = "yyyy-MM-dd";
             dpUntil.SetBounds(276, 58, 108, 24);
             e.Controls.Add(dpUntil);
-            cbForever = new CheckBox();
+            cbForever = new SkinCheckBox();
             cbForever.Text = "永久";
             cbForever.SetBounds(392, 58, 60, 22);
             cbForever.CheckedChanged += delegate { UpdateSchedState(); };
@@ -806,23 +853,23 @@ var e = CardBox(page, "这一条", 8, 224, 492, 214);
             cmbSchedStyle = StyleCombo("theme", 52, 90, 152);
             e.Controls.Add(cmbSchedStyle);
 
-            cbSchedOn = new CheckBox();
+            cbSchedOn = new SkinCheckBox();
             cbSchedOn.Text = "启用";
             cbSchedOn.SetBounds(220, 90, 58, 22);
             cbSchedOn.CheckedChanged += delegate { UpdateSchedState(); };
             e.Controls.Add(cbSchedOn);
 
-            cbSchedNotify = new CheckBox();
+            cbSchedNotify = new SkinCheckBox();
             cbSchedNotify.Text = "到点提醒";
             cbSchedNotify.SetBounds(282, 90, 90, 22);
             e.Controls.Add(cbSchedNotify);
 
-            cbSchedEndNotify = new CheckBox();
+            cbSchedEndNotify = new SkinCheckBox();
             cbSchedEndNotify.Text = "结束时也提醒";
             cbSchedEndNotify.SetBounds(372, 90, 108, 22);
             e.Controls.Add(cbSchedEndNotify);
 
-            cbSchedDeduct = new CheckBox();
+            cbSchedDeduct = new SkinCheckBox();
             cbSchedDeduct.Text = "计入工时扣除";
             cbSchedDeduct.SetBounds(14, 122, 120, 22);
             e.Controls.Add(cbSchedDeduct);
@@ -1011,7 +1058,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         {
             var g = CardBox(page, "飞书考勤对话", 8, 8, 492, 168);
 
-            cbLark = new CheckBox();
+            cbLark = new SkinCheckBox();
             cbLark.Text = "读取飞书考勤对话中的上下班打卡";
             cbLark.SetBounds(14, 26, 320, 22);
             cbLark.CheckedChanged += delegate { UpdateLarkState(); };
@@ -1045,7 +1092,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
             var d = CardBox(page, "日程与提醒", 8, 184, 492, 352);
 
-            cbCalendar = new CheckBox();
+            cbCalendar = new SkinCheckBox();
             cbCalendar.Text = "读取飞书日程";
             cbCalendar.SetBounds(14, 26, 128, 22);
             d.Controls.Add(cbCalendar);
@@ -1366,13 +1413,13 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         private void BuildNotes(TabPage page)
         {
             var styleCard = CardBox(page, "会话面板样式", 8, 8, 492, 122);
-            rbNoteDrawer = new RadioButton();
+            rbNoteDrawer = new SkinRadio();
             rbNoteDrawer.Text = "抽屉式（A）";
             rbNoteDrawer.SetBounds(16, 30, 180, 24);
             rbNoteDrawer.ForeColor = Ui.Ink;
             rbNoteDrawer.BackColor = Color.Transparent;
             styleCard.Controls.Add(rbNoteDrawer);
-            rbNoteColumns = new RadioButton();
+            rbNoteColumns = new SkinRadio();
             rbNoteColumns.Text = "极简双栏（C）";
             rbNoteColumns.SetBounds(16, 78, 180, 24);
             rbNoteColumns.ForeColor = Ui.Ink;
@@ -1948,7 +1995,8 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         {
             // 皮肤风格：原版保留现有 39 套；绢本切到 7 套参考图绢面。
             var skinCard = CardBox(page, "皮肤风格", 8, 8, 492, 76);
-            rbSkinClassic = new RadioButton();
+            skinCard.RightHint = "原版 39 套 · 绢本 7 套";
+            rbSkinClassic = new SkinRadio();
             rbSkinClassic.Text = "原版";
             rbSkinClassic.SetBounds(14, 30, 70, 24);
             rbSkinClassic.ForeColor = Ui.Ink;
@@ -1956,7 +2004,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             rbSkinClassic.CheckedChanged += delegate { if (rbSkinClassic.Checked) SetSkin("classic"); };
             skinCard.Controls.Add(rbSkinClassic);
 
-            rbSkinSilk = new RadioButton();
+            rbSkinSilk = new SkinRadio();
             rbSkinSilk.Text = "绢本";
             rbSkinSilk.SetBounds(92, 30, 70, 24);
             rbSkinSilk.ForeColor = Ui.Ink;
@@ -1967,6 +2015,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
             var g = CardBox(page, "主题配色", 8, 92, 492, 252);
             cardClassic = g;
+            g.RightHint = "39 套 · 点一下预览";
 
             picker = new ThemePicker();
             picker.SetBounds(14, 30, 456, 122);
@@ -2002,13 +2051,13 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
             // 背景风格：纯色 / 磨砂玻璃（作用于悬浮卡片、小纸条面板、右键胶囊气泡）
             g.Controls.Add(Lbl("背景风格", 14, 216, 62, 22));
-            rbBgSolid = new RadioButton();
+            rbBgSolid = new SkinRadio();
             rbBgSolid.Text = "纯色";
             rbBgSolid.SetBounds(84, 214, 64, 24);
             rbBgSolid.ForeColor = Ui.Ink;
             rbBgSolid.BackColor = Color.Transparent;
             g.Controls.Add(rbBgSolid);
-            rbBgGlass = new RadioButton();
+            rbBgGlass = new SkinRadio();
             rbBgGlass.Text = "磨砂玻璃";
             rbBgGlass.SetBounds(156, 214, 96, 24);
             rbBgGlass.ForeColor = Ui.Ink;
@@ -2016,31 +2065,39 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             g.Controls.Add(rbBgGlass);
             g.Controls.Add(Hint("磨砂玻璃：半透明 + 磨砂颗粒", 258, 216, 222, 20));
 
-            // 绢本：7 张绢样（和原版主题卡同位置，切皮肤时二选一显示）
+            // 绢本：7 张绢样一行 + 四色 + 当前说明（照设计稿的「主题绢样」卡）
             var sk = CardBox(page, "绢本主题", 8, 92, 492, 252);
             cardSilk = sk;
+            sk.RightHint = "七套内置 · 点一下立刻换";
             silkPicker = new SilkThemePicker();
-            silkPicker.SetBounds(14, 30, 456, 156);
+            silkPicker.SetBounds(14, 30, 456, 58);
             silkPicker.SelectedIdChanged += delegate
             {
                 s.ui.silkTheme = silkPicker.SelectedId;
+                if (silkPalette != null) { silkPalette.ThemeId = silkPicker.SelectedId; silkPalette.Invalidate(); }
                 UpdateSilkName();
             };
             sk.Controls.Add(silkPicker);
-            lblSilkName = Lbl("", 14, 190, 456, 20);
+            silkPalette = new SilkPaletteBar();
+            silkPalette.SetBounds(14, 98, 456, 50);
+            silkPalette.ThemeId = s.ui.silkTheme;
+            sk.Controls.Add(silkPalette);
+            lblSilkName = Lbl("", 14, 156, 456, 20);
             lblSilkName.ForeColor = Ui.Muted;
             lblSilkName.Tag = "hint";
             sk.Controls.Add(lblSilkName);
-            sk.Controls.Add(Hint("浅绢用深字（进度左浅右深），深绢用浅字（进度左深右浅）。", 14, 214, 466, 20));
+            sk.Controls.Add(Hint("浅绢用深字（进度左浅右深），深绢用浅字（进度左深右浅）。", 14, 182, 466, 20));
+            sk.Controls.Add(Hint("绢面取自参考图里裁出来的无字中段，七套只换图、不换版式。", 14, 204, 466, 20));
             cardSilk.Visible = false;
         }
 
-        /// <summary>切原版 / 绢本：只改草稿，点保存才落盘；设置窗口本身保持原版配色。</summary>
+        /// <summary>切原版 / 绢本：只改草稿，点保存才落盘；设置窗口自己立刻跟着换皮。</summary>
         private void SetSkin(string skin)
         {
             if (s == null || s.ui == null) return;
             s.ui.silk = skin == "silk";
             ApplySkinVisibility();
+            if (rail != null) ApplySkin();
         }
 
         private void ApplySkinVisibility()
@@ -2053,6 +2110,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
                 silkPicker.SelectedId = s.ui.silkTheme;
                 silkPicker.Invalidate();
             }
+            if (silkPalette != null) silkPalette.Invalidate();
             UpdateSilkName();
         }
 
@@ -2232,6 +2290,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         private void BuildLook(TabPage page)
         {
             var g = CardBox(page, "外观与提醒", 8, 354, 492, 224);
+            g.RightHint = "改完点右下角「保存」";
 
             g.Controls.Add(Lbl("不透明度", 14, 28, 58, 24));
             numOpacity = Num(94, 76, 28, 56, 30, 100);
@@ -2243,23 +2302,23 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             g.Controls.Add(numAutoCollapse);
             g.Controls.Add(Lbl("秒（0=不自动）", 302, 28, 110, 24));
 
-            cbTopMost = new CheckBox();
+            cbTopMost = new SkinCheckBox();
             cbTopMost.Text = "窗口置顶";
             cbTopMost.SetBounds(14, 58, 96, 22);
             g.Controls.Add(cbTopMost);
 
-            cbAutoStart = new CheckBox();
+            cbAutoStart = new SkinCheckBox();
             cbAutoStart.Text = "开机自启";
             cbAutoStart.SetBounds(120, 58, 100, 22);
             g.Controls.Add(cbAutoStart);
 
-            cbShowLunch = new CheckBox();
+            cbShowLunch = new SkinCheckBox();
             cbShowLunch.Text = "显示午休倒计时";
             cbShowLunch.SetBounds(230, 58, 150, 22);
             g.Controls.Add(cbShowLunch);
 
 
-            cbReducedMotion = new CheckBox();
+            cbReducedMotion = new SkinCheckBox();
             cbReducedMotion.Text = "减少动态效果";
             cbReducedMotion.SetBounds(14, 80, 142, 22);
             g.Controls.Add(cbReducedMotion);
@@ -2310,6 +2369,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         private void BuildBackup(TabPage page)
         {
             var g = CardBox(page, "配置备份", 8, 586, 492, 112);
+            g.RightHint = "导出 → 导入";
             g.Controls.Add(Hint("换电脑或给同事复用：导出一份，带过去再导入。", 14, 24, 466, 18));
 
             var btnExport = FlatButton("导出配置…", 14, 48, 108, 30);
@@ -2331,7 +2391,8 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         private void BuildUpdate(TabPage page)
         {
             var g = CardBox(page, "软件更新", 8, 706, 492, 96);
-            cbAutoUpdate = new CheckBox();
+            g.RightHint = "每天一次 · 静默升级";
+            cbAutoUpdate = new SkinCheckBox();
             cbAutoUpdate.Text = "每天中午 12:00 自动检查更新，有新版本静默升级";
             cbAutoUpdate.SetBounds(14, 26, 400, 22);
             g.Controls.Add(cbAutoUpdate);
@@ -3202,7 +3263,13 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
         public static ThemeDef Theme = Themes.Get("midnight");
 
+        /// <summary>true = 设置窗口按绢本渲染（暖纸 + 金线 + 宋体标题 + 顶部绢面条）。</summary>
+        public static bool Silk;
+        /// <summary>当前绢本主题（Silk = false 时为 null）。</summary>
+        public static SilkTheme SilkTheme;
+
         public static Color Accent = AccentDefault;
+        public static Color Accent2 = Color.FromArgb(44, 92, 200);   // 主按钮渐变的暗端
         public static Color AccentInk = Color.White;
         public static Color Ink = Color.FromArgb(38, 46, 64);
         public static Color Muted = Color.FromArgb(120, 128, 146);
@@ -3229,6 +3296,12 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         public static Color Track = Color.FromArgb(238, 241, 246);
         public static Color Thumb = Color.FromArgb(188, 196, 210);
         public static ThemeDef RowTheme = Themes.Get("midnight");
+        // 绢本专用：金线 / 金墨 / 压在色块上的字 / 绢面上的字
+        public static Color Line = Color.FromArgb(226, 231, 239);
+        public static Color Gold = Color.FromArgb(112, 150, 230);
+        public static Color GoldInk = Color.FromArgb(70, 105, 190);
+        public static Color SealInk = Color.White;
+        public static Color ArtInk = Color.FromArgb(38, 46, 64);
 
         public static int RadiusCard = 10;
         public static int RadiusWindow = 12;
@@ -3238,7 +3311,12 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         {
             Theme = Themes.Current(ui);
 
+            SilkTheme st = (ui != null && ui.silk) ? SilkThemes.Get(ui.silkTheme) : null;
+            Silk = st != null;
+            SilkTheme = st;
+
             Accent = AccentDefault;
+            Accent2 = Themes.Mix(AccentDefault, Color.Black, 0.22);
             AccentInk = Color.White;
             Ink = Color.FromArgb(38, 46, 64);
             Muted = Color.FromArgb(120, 128, 146);
@@ -3266,6 +3344,53 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             Thumb = Color.FromArgb(188, 196, 210);
             RowTheme = Themes.Get("midnight");
 
+            Line = Color.FromArgb(226, 231, 239);
+            Gold = Themes.Mix(AccentDefault, Color.White, 0.16);
+            GoldInk = Themes.Mix(AccentDefault, Color.Black, 0.22);
+            SealInk = Color.White;
+            ArtInk = Ink;
+
+            if (st != null)
+            {
+                // 绢本：整窗按设计稿的「暖纸 + 金线 + 宋体标题」走，强调色一律用主题主色 / 金
+                Ink = st.paperInk;
+                Muted = SilkThemes.Mix(st.paperInk, st.paper2, 0.30);
+                Dim = SilkThemes.Mix(st.paperInk, st.paper2, 0.50);
+                WindowBg = st.paper;
+                WindowEdge = st.lineSoft;
+                CardBg = st.card;
+                CardBorder = st.line;
+                Surface = st.card;
+                Edge = st.line;
+                InputBg = st.input;
+                InputInk = st.paperInk;
+                Hover = SilkThemes.Mix(st.card, st.gold, 0.12);
+                FooterBg = SilkThemes.Mix(st.paper, Color.White, 0.30);
+                RailBg = st.rail;
+                RailActive = st.main;
+                RailHover = SilkThemes.Mix(st.rail, st.card, 0.55);
+                RowBg = SilkThemes.Mix(st.card, st.paper, 0.55);
+                RowActive = SilkThemes.Mix(st.card, st.main, 0.10);
+                RowText = st.paperInk;
+                RowSub = Muted;
+                RowBorder = st.lineSoft;
+                Track = Color.FromArgb(46, st.paperInk);
+                Thumb = st.goldD;
+                RowTheme = st.theme;
+                Accent = st.main;
+                Accent2 = st.deep;
+                AccentInk = st.sealInk;
+                Line = st.line;
+                Gold = st.gold;
+                GoldInk = st.goldD;
+                SealInk = st.sealInk;
+                ArtInk = st.ink;
+                RadiusCard = 11;
+                RadiusWindow = 16;
+                RadiusPill = 20;
+                return;
+            }
+
             RadiusCard = 10;
             RadiusWindow = 12;
             RadiusPill = 20;
@@ -3290,10 +3415,13 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
     /// <summary>
     /// 设置页里的分组卡片。默认皮肤还是白底 + 1px 边 + 10 DIP 圆角；
-    /// 无垠只画一条顶部细线不填底，云母加顶部高光，仪表画四角螺丝，霓虹加品红辉光边。
+    /// 绢本是暖纸卡 + 金线 + 宋体标题（标题前面一颗金菱形，照设计稿的 `.pane h4`）。
     /// </summary>
     public class CardPanel : GroupBox
     {
+        /// <summary>标题右边的浅色说明（设计稿 `.pane h4 .hint`）。</summary>
+        public string RightHint;
+
         public CardPanel()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
@@ -3310,6 +3438,37 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             var r = new Rectangle(0, 0, Width - 1, Height - 1);
             int radius = Math.Max(1, (int)Math.Round(Ui.RadiusCard * k));
 
+            if (Ui.Silk)
+            {
+                SilkSkin.PaintPaperCard(g, r, Ui.SilkTheme, radius, Math.Max(1f, k));
+                int tx = (int)Math.Round(14 * k);
+                int ty = (int)Math.Round(8 * k);
+                // 金菱形（4×4 旋转 45°）
+                int d = (int)Math.Round(4 * k);
+                var dia = new[]
+                {
+                    new Point(tx + d / 2, ty + (int)Math.Round(4 * k)),
+                    new Point(tx + d, ty + (int)Math.Round(4 * k) + d / 2),
+                    new Point(tx + d / 2, ty + (int)Math.Round(4 * k) + d),
+                    new Point(tx, ty + (int)Math.Round(4 * k) + d / 2)
+                };
+                using (var b = new SolidBrush(Ui.Gold)) g.FillPolygon(b, dia);
+                using (var f = UiFont.MakeSerif(9.5f, FontStyle.Bold))
+                using (var b = new SolidBrush(Ui.Ink))
+                    g.DrawString(Text, f, b, tx + d + (int)Math.Round(7 * k), ty);
+                if (!string.IsNullOrEmpty(RightHint))
+                {
+                    using (var f = UiFont.Make(7.6f, FontStyle.Regular))
+                    {
+                        float hw = g.MeasureString(RightHint, f, 1000, StringFormat.GenericTypographic).Width;
+                        using (var b = new SolidBrush(Ui.Dim))
+                            g.DrawString(RightHint, f, b, Width - (int)Math.Round(14 * k) - hw, ty + (int)Math.Round(2 * k));
+                    }
+                }
+                g.SmoothingMode = SmoothingMode.Default;
+                return;
+            }
+
             using (var path = Ui.RoundPath(r, radius))
             {
                 using (var b = new SolidBrush(Ui.CardBg)) g.FillPath(b, path);
@@ -3319,6 +3478,15 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             using (var f = UiFont.Make(9.5f, FontStyle.Bold))
             using (var b = new SolidBrush(Ui.Ink))
                 g.DrawString(Text, f, b, 14, 6);
+            if (!string.IsNullOrEmpty(RightHint))
+            {
+                using (var f = UiFont.Make(7.6f, FontStyle.Regular))
+                {
+                    float hw = g.MeasureString(RightHint, f, 1000, StringFormat.GenericTypographic).Width;
+                    using (var b = new SolidBrush(Ui.Dim))
+                        g.DrawString(RightHint, f, b, Width - 14 - hw, 8);
+                }
+            }
             g.SmoothingMode = SmoothingMode.Default;
         }
     }
@@ -3399,7 +3567,115 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         }
     }
 
-    /// <summary>设置窗口左栏：顶部 app 标识 + 版本号，7 项导航（考勤/固定日程/提醒/外观/日程/工资/纸条），底部配置位置。</summary>
+    /// <summary>
+    /// 勾选框：原版走系统画法；绢本时自绘成「暖纸小方框 + 金线 + 主题色勾」，
+    /// 不然满页系统蓝会跟绢本的暖纸金线打架。
+    /// </summary>
+    public class SkinCheckBox : CheckBox
+    {
+        public SkinCheckBox()
+        {
+            BackColor = Color.Transparent;
+            SyncStyle();
+        }
+
+        /// <summary>
+        /// 换皮后重设绘制方式。只在绢本时打开自绘；原版千万别把 UserPaint 关掉——
+        /// CheckBox / RadioButton 默认就是自绘，关掉会整块不画（经典界面会凭空少一排勾选框）。
+        /// </summary>
+        public void SyncStyle()
+        {
+            if (!Ui.Silk) return;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (!Ui.Silk || Width <= 0 || Height <= 0) { base.OnPaint(e); return; }
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            float k = g.DpiX / 96f;
+            int box = (int)Math.Round(14 * k);
+            int top = (Height - box) / 2;
+            var r = new Rectangle(0, top, box, box);
+            bool on = Checked;
+            using (var path = Ui.RoundPath(r, Math.Max(2, (int)Math.Round(3 * k))))
+            {
+                using (var b = new SolidBrush(on ? Ui.Accent : Color.FromArgb(210, Ui.InputBg)))
+                    g.FillPath(b, path);
+                using (var pen = new Pen(on ? Ui.Accent : Ui.Edge, Math.Max(1f, k)))
+                    g.DrawPath(pen, path);
+            }
+            if (on)
+            {
+                using (var pen = new Pen(Color.FromArgb(Enabled ? 255 : 140, Ui.SealInk), Math.Max(1.6f, 1.7f * k)))
+                {
+                    pen.StartCap = LineCap.Round;
+                    pen.EndCap = LineCap.Round;
+                    g.DrawLine(pen, r.X + box * 0.26f, r.Y + box * 0.54f, r.X + box * 0.44f, r.Y + box * 0.72f);
+                    g.DrawLine(pen, r.X + box * 0.44f, r.Y + box * 0.72f, r.X + box * 0.76f, r.Y + box * 0.28f);
+                }
+            }
+            int tx = box + (int)Math.Round(6 * k);
+            var tr = new Rectangle(tx, 0, Math.Max(1, Width - tx), Height);
+            TextRenderer.DrawText(g, Text, Font, tr,
+                Enabled ? Ui.Ink : Ui.Dim,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix
+                | TextFormatFlags.EndEllipsis);
+            g.SmoothingMode = SmoothingMode.Default;
+        }
+    }
+
+    /// <summary>单选钮：同上，绢本画成金色圆点 + 主题色实心。</summary>
+    public class SkinRadio : RadioButton
+    {
+        public SkinRadio()
+        {
+            BackColor = Color.Transparent;
+            SyncStyle();
+        }
+
+        public void SyncStyle()
+        {
+            if (!Ui.Silk) return;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (!Ui.Silk || Width <= 0 || Height <= 0) { base.OnPaint(e); return; }
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            float k = g.DpiX / 96f;
+            int box = (int)Math.Round(14 * k);
+            int top = (Height - box) / 2;
+            var r = new Rectangle(0, top, box, box);
+            bool on = Checked;
+            using (var b = new SolidBrush(on ? Ui.SilkTheme.main : Color.FromArgb(210, Ui.InputBg)))
+                g.FillEllipse(b, r);
+            using (var pen = new Pen(on ? Ui.SilkTheme.main : Ui.Edge, Math.Max(1f, k)))
+                g.DrawEllipse(pen, r);
+            if (on)
+            {
+                int dot = Math.Max(3, (int)Math.Round(6 * k));
+                using (var b = new SolidBrush(Ui.SealInk))
+                    g.FillEllipse(b, r.X + (box - dot) / 2, r.Y + (box - dot) / 2, dot, dot);
+            }
+            int tx = box + (int)Math.Round(6 * k);
+            var tr = new Rectangle(tx, 0, Math.Max(1, Width - tx), Height);
+            TextRenderer.DrawText(g, Text, Font, tr,
+                Enabled ? Ui.Ink : Ui.Dim,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix
+                | TextFormatFlags.EndEllipsis);
+            g.SmoothingMode = SmoothingMode.Default;
+        }
+    }
+
+    /// <summary>设置窗口左栏：7 项导航（考勤/固定日程/提醒/外观/日程/工资/纸条）+ 底部配置位置。</summary>
     internal class SettingsRail : Control
     {
         public int SelectedIndex;
@@ -3424,7 +3700,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             }
         }
 
-        private int NavTop { get { return (int)Math.Round(76 * K); } }
+        private int NavTop { get { return (int)Math.Round(10 * K); } }
         private int ItemH { get { return (int)Math.Round(33 * K); } }
         private int ItemGap { get { return (int)Math.Round(2 * K); } }
         private int Pad { get { return (int)Math.Round(12 * K); } }
@@ -3447,43 +3723,18 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             float k = g.DpiX / 96f;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            bool silk = Ui.Silk;
+            SilkTheme st = Ui.SilkTheme;
             using (var b = new SolidBrush(Ui.RailBg)) g.FillRectangle(b, ClientRectangle);
-            using (var p = new Pen(Ui.WindowEdge, 1f)) g.DrawLine(p, Width - 1, 0, Width - 1, Height);
-
-            int pad = Pad;
-            var mark = new Rectangle(pad, (int)Math.Round(15 * k), (int)Math.Round(20 * k), (int)Math.Round(20 * k));
-            using (var path = Ui.RoundPath(mark, (int)Math.Round(6 * k)))
-            using (var b = new SolidBrush(Ui.Accent)) g.FillPath(b, path);
-            using (var f = UiFont.Make(9.5f, FontStyle.Bold))
+            if (silk)
             {
-                var sf = new StringFormat();
-                sf.Alignment = StringAlignment.Center;
-                sf.LineAlignment = StringAlignment.Center;
-                using (var b = new SolidBrush(Ui.AccentInk)) g.DrawString("班", f, b, mark, sf);
+                // 纸栏：右缘一条金线，顶上一条极淡的分隔（和绢面标题条接住）
+                using (var p = new Pen(st.line, 1f)) g.DrawLine(p, Width - 1, 0, Width - 1, Height);
+                using (var p = new Pen(Color.FromArgb(90, st.lineSoft), 1f)) g.DrawLine(p, 0, 0, Width, 0);
             }
-            using (var f = UiFont.Make(9.5f, FontStyle.Bold))
-            using (var b = new SolidBrush(Ui.Ink))
-                g.DrawString("上班工具箱", f, b, mark.Right + (int)Math.Round(7 * k), mark.Y - (int)Math.Round(1 * k));
-
-            // 版本号小胶囊
-            string ver = "v" + AppInfo.Version;
-            using (var f = UiFont.MakeNumber(7.5f, FontStyle.Bold))
+            else
             {
-                SizeF vs = g.MeasureString(ver, f);
-                int cw = (int)Math.Round(vs.Width + 10 * k), ch = (int)Math.Round(15 * k);
-                var chip = new Rectangle(pad, mark.Bottom + (int)Math.Round(7 * k), cw, ch);
-                using (var path = Ui.RoundPath(chip, (int)Math.Round(5 * k)))
-                {
-                    using (var b = new SolidBrush(Ui.RailBg)) g.FillPath(b, path);
-                    using (var p = new Pen(Ui.WindowEdge, 1f)) g.DrawPath(p, path);
-                }
-                using (var b = new SolidBrush(Ui.Muted))
-                {
-                    var sf = new StringFormat();
-                    sf.Alignment = StringAlignment.Center;
-                    sf.LineAlignment = StringAlignment.Center;
-                    g.DrawString(ver, f, b, chip, sf);
-                }
+                using (var p = new Pen(Ui.WindowEdge, 1f)) g.DrawLine(p, Width - 1, 0, Width - 1, Height);
             }
 
             // 7 项导航
@@ -3492,6 +3743,30 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
                 Rectangle r = NavRect(i);
                 bool sel = i == SelectedIndex;
                 bool hov = i == hover;
+                if (silk)
+                {
+                    if (sel)
+                    {
+                        SilkSkin.PaintSeal(g, r, st, (int)Math.Round(8 * k), Math.Max(1f, k));
+                    }
+                    else if (hov)
+                    {
+                        using (var path = Ui.RoundPath(r, (int)Math.Round(8 * k)))
+                        using (var b = new SolidBrush(Ui.RailHover)) g.FillPath(b, path);
+                    }
+                    var icon2 = new Rectangle(r.X + (int)Math.Round(10 * k), r.Y + (r.Height - (int)Math.Round(14 * k)) / 2,
+                        (int)Math.Round(14 * k), (int)Math.Round(14 * k));
+                    DrawIcon(g, i, icon2, sel ? Color.FromArgb(230, st.goldL) : Ui.Dim, k);
+                    using (var f = UiFont.MakeSerif(9.5f, sel ? FontStyle.Bold : FontStyle.Regular))
+                    using (var b = new SolidBrush(sel ? st.sealInk : Ui.Muted))
+                    {
+                        var sf = new StringFormat();
+                        sf.LineAlignment = StringAlignment.Center;
+                        g.DrawString(SettingsHead.Titles[i], f, b,
+                            new RectangleF(r.X + 32 * k, r.Y, r.Width - 34 * k, r.Height), sf);
+                    }
+                    continue;
+                }
                 if (sel || hov)
                 {
                     using (var path = Ui.RoundPath(r, (int)Math.Round(8 * k)))
@@ -3499,7 +3774,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
                 }
                 if (sel)
                 {
-                    var bar = new Rectangle(pad - (int)Math.Round(6 * k), r.Y + (int)Math.Round(9 * k),
+                    var bar = new Rectangle(Pad - (int)Math.Round(6 * k), r.Y + (int)Math.Round(9 * k),
                         (int)Math.Round(2 * k), r.Height - (int)Math.Round(18 * k));
                     using (var path = Ui.RoundPath(bar, bar.Width))
                     using (var b = new SolidBrush(Ui.Accent)) g.FillPath(b, path);
@@ -3519,13 +3794,13 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
             // 底部：配置位置 + 上下班时间
             int lineH = (int)Math.Round(12 * k);
-            int footTop = Height - pad - (int)Math.Round(12 * k) - lineH * (FootLines.Length + 1);
+            int footTop = Height - Pad - (int)Math.Round(12 * k) - lineH * (FootLines.Length + 1);
             using (var f = UiFont.Make(8f, FontStyle.Bold))
             using (var b = new SolidBrush(Ui.Dim))
-                g.DrawString("配置", f, b, pad, footTop);
+                g.DrawString("配置", f, b, Pad, footTop);
             for (int i = 0; i < FootLines.Length; i++)
             {
-                Rectangle lr = new Rectangle(pad, footTop + lineH * (i + 1), Width - pad * 2 + 2, lineH);
+                Rectangle lr = new Rectangle(Pad, footTop + lineH * (i + 1), Width - Pad * 2 + 2, lineH);
                 using (var f = UiFont.Make(7.5f, FontStyle.Regular))
                     TextRenderer.DrawText(g, FootLines[i] ?? "", f, lr, Ui.Muted,
                         TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
@@ -3621,7 +3896,10 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         }
     }
 
-    /// <summary>内容区标题条：当前页名字 + 一句说明；宣纸皮肤下「外观」页右上角画朱砂印章。</summary>
+    /// <summary>
+    /// 顶部标题条（横贯整窗）：左边「班」印 + 软件名 + 版本，右边当前页标题 + 副标题 + 印章。
+    /// 原版是「左栏色 + 窗口色」两段；绢本是整条铺绢面 + 底部金线（照设计稿的 .wbar / .mhead）。
+    /// </summary>
     internal class SettingsHead : Control
     {
         public static readonly string[] Titles = new string[]
@@ -3639,6 +3917,15 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             "月工资与发薪日",
             "小纸条的会话面板与公共中继"
         };
+
+        /// <summary>每页右上角的印章字（绢本才有）。</summary>
+        public static readonly string[] Seals = new string[]
+        {
+            "勤", "历", "铃", "绢", "程", "薪", "笺"
+        };
+
+        /// <summary>左栏宽度（DIP），和 SettingsForm.RailW 一致：品牌区只画在这段里。</summary>
+        public const int RailWDip = 148;
 
         private int pageIndex;
         public int PageIndex
@@ -3660,19 +3947,120 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             float k = g.DpiX / 96f;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            using (var b = new SolidBrush(Ui.WindowBg)) g.FillRectangle(b, ClientRectangle);
+            int railW = (int)Math.Round(RailWDip * k);
+            int bottom = Height - 1;
+            string title = Titles[pageIndex];
+            string sub = SubTitles[pageIndex];
+            string ver = "v" + AppInfo.Version;
 
-            int left = (int)Math.Round(16 * k);
+            if (Ui.Silk)
+            {
+                SilkTheme st = Ui.SilkTheme;
+                // 一条绢面铺满整窗宽度（左栏和内容区共用同一张，接缝处不会断层）
+                SilkSkin.PaintSurface(g, null, new Rectangle(0, 0, Width, Height), st, Math.Max(1f, k), true, false);
+                using (var p = new Pen(Color.FromArgb(190, st.goldL), Math.Max(1f, k)))
+                    g.DrawLine(p, 0, bottom, Width, bottom);
+
+                // 左边：「班」印 + 软件名 / 版本
+                int pad = (int)Math.Round(12 * k);
+                int mark = (int)Math.Round(22 * k);
+                var mr = new Rectangle(pad, (Height - mark) / 2, mark, mark);
+                SilkSkin.PaintSeal(g, mr, st, (int)Math.Round(6 * k), Math.Max(1f, k), 255, true);
+                using (var f = UiFont.MakeSerif(9f, FontStyle.Bold))
+                {
+                    var sf = new StringFormat();
+                    sf.Alignment = StringAlignment.Center;
+                    sf.LineAlignment = StringAlignment.Center;
+                    using (var b = new SolidBrush(st.sealInk)) g.DrawString("班", f, b, mr, sf);
+                }
+                using (var f = UiFont.MakeSerif(10.5f, FontStyle.Bold))
+                using (var b = new SolidBrush(st.ink))
+                    g.DrawString("上班工具箱", f, b, mr.Right + (int)Math.Round(8 * k), (int)Math.Round(10 * k));
+                using (var f = UiFont.Make(7.4f, FontStyle.Regular))
+                using (var b = new SolidBrush(Color.FromArgb(190, st.ink)))
+                    g.DrawString(ver + " · 绢本", f, b, mr.Right + (int)Math.Round(8 * k), (int)Math.Round(29 * k));
+
+                // 右边：页标题 + 副标题 + 印章
+                int left = railW + (int)Math.Round(18 * k);
+                using (var f = UiFont.MakeSerif(13.5f, FontStyle.Bold))
+                using (var b = new SolidBrush(st.ink))
+                    g.DrawString(title, f, b, left, (int)Math.Round(8 * k));
+                using (var f = UiFont.Make(8.4f, FontStyle.Regular))
+                using (var b = new SolidBrush(Color.FromArgb(200, st.ink)))
+                    g.DrawString(sub, f, b, left, (int)Math.Round(32 * k));
+
+                // 玉佩一样的朱印：32×32，旋转 -6°
+                int ss = (int)Math.Round(30 * k);
+                var sealBox = new Rectangle(Width - (int)Math.Round(20 * k) - ss, (Height - ss) / 2, ss, ss);
+                float ang = -6f;
+                double rad = ang * Math.PI / 180.0;
+                var saved = g.Save();
+                g.TranslateTransform(sealBox.X + sealBox.Width / 2f, sealBox.Y + sealBox.Height / 2f);
+                g.RotateTransform(ang);
+                g.TranslateTransform(-(sealBox.X + sealBox.Width / 2f), -(sealBox.Y + sealBox.Height / 2f));
+                var sealRect = new Rectangle(sealBox.X, sealBox.Y, sealBox.Width, sealBox.Height);
+                SilkSkin.PaintSeal(g, sealRect, st, (int)Math.Round(5 * k), Math.Max(1f, k), 245, true);
+                using (var f = UiFont.MakeSerif(11f, FontStyle.Bold))
+                {
+                    var sf = new StringFormat();
+                    sf.Alignment = StringAlignment.Center;
+                    sf.LineAlignment = StringAlignment.Center;
+                    using (var b = new SolidBrush(st.sealInk)) g.DrawString(Seals[pageIndex], f, b, sealRect, sf);
+                }
+                g.Restore(saved);
+                g.SmoothingMode = SmoothingMode.Default;
+                return;
+            }
+
+            // 原版：左栏色 + 内容区底色 + 一条细线分隔
+            using (var b = new SolidBrush(Ui.RailBg)) g.FillRectangle(b, 0, 0, railW, Height);
+            using (var b = new SolidBrush(Ui.WindowBg)) g.FillRectangle(b, railW, 0, Width - railW, Height);
+            using (var p = new Pen(Ui.WindowEdge, 1f)) g.DrawLine(p, railW - 1, 0, railW - 1, Height);
+            using (var p = new Pen(Ui.WindowEdge, 1f)) g.DrawLine(p, 0, bottom, Width, bottom);
+
+            int pad0 = (int)Math.Round(12 * k);
+            var mark0 = new Rectangle(pad0, (int)Math.Round(8 * k), (int)Math.Round(20 * k), (int)Math.Round(20 * k));
+            using (var path = Ui.RoundPath(mark0, (int)Math.Round(6 * k)))
+            using (var b = new SolidBrush(Ui.Accent)) g.FillPath(b, path);
+            using (var f = UiFont.Make(9.5f, FontStyle.Bold))
+            {
+                var sf = new StringFormat();
+                sf.Alignment = StringAlignment.Center;
+                sf.LineAlignment = StringAlignment.Center;
+                using (var b = new SolidBrush(Ui.AccentInk)) g.DrawString("班", f, b, mark0, sf);
+            }
+            using (var f = UiFont.Make(9.5f, FontStyle.Bold))
+            using (var b = new SolidBrush(Ui.Ink))
+                g.DrawString("上班工具箱", f, b, mark0.Right + (int)Math.Round(7 * k), mark0.Y - (int)Math.Round(1 * k));
+            using (var f = UiFont.MakeNumber(7.5f, FontStyle.Bold))
+            {
+                SizeF vs = g.MeasureString(ver, f);
+                int cw = (int)Math.Round(vs.Width + 10 * k), ch = (int)Math.Round(15 * k);
+                var chip = new Rectangle(pad0, mark0.Bottom + (int)Math.Round(6 * k), cw, ch);
+                using (var path = Ui.RoundPath(chip, (int)Math.Round(5 * k)))
+                {
+                    using (var b = new SolidBrush(Ui.RailBg)) g.FillPath(b, path);
+                    using (var p = new Pen(Ui.WindowEdge, 1f)) g.DrawPath(p, path);
+                }
+                using (var b = new SolidBrush(Ui.Muted))
+                {
+                    var sf = new StringFormat();
+                    sf.Alignment = StringAlignment.Center;
+                    sf.LineAlignment = StringAlignment.Center;
+                    g.DrawString(ver, f, b, chip, sf);
+                }
+            }
+
+            int left0 = railW + (int)Math.Round(16 * k);
             using (var f = UiFont.Make(13f, FontStyle.Bold))
             {
-                string title = Titles[pageIndex];
                 SizeF ts = g.MeasureString(title, f);
                 using (var b = new SolidBrush(Ui.Ink))
-                    g.DrawString(title, f, b, left, (int)Math.Round(9 * k));
+                    g.DrawString(title, f, b, left0, (int)Math.Round(9 * k));
                 using (var sf = UiFont.Make(9f, FontStyle.Regular))
                 using (var sb = new SolidBrush(Ui.Muted))
-                    g.DrawString(SubTitles[pageIndex], sf, sb,
-                        left + (int)ts.Width + (int)Math.Round(14 * k),
+                    g.DrawString(sub, sf, sb,
+                        left0 + (int)ts.Width + (int)Math.Round(14 * k),
                         (int)Math.Round(9 * k) + (int)Math.Round(ts.Height * 0.42f));
             }
 

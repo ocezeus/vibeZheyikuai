@@ -11,7 +11,7 @@ namespace WorkCountdown
     /// <summary>程序版本：界面标题、关于文案和打包脚本都从这里取。</summary>
     public static class AppInfo
     {
-        public const string Version = "5.3.0";
+        public const string Version = "5.4.0";
     }
 
     public class HolidayEntry
@@ -3008,6 +3008,63 @@ namespace WorkCountdown
                 try { return new Font(FontFamily.GenericSansSerif, size, style, GraphicsUnit.Point); }
                 catch { return SystemFonts.DefaultFont; }
             }
+        }
+
+        // ---- 绢本 / 宣纸这类宋体标题：优先霞鹜新致宋、思源宋体，最后退回系统宋体 ----
+        private static readonly string[] PreferSerif = new string[]
+        {
+            "LXGW Neo ZhiSong Plus", "霞鹜新致宋", "Noto Serif SC", "Source Han Serif SC",
+            "Songti SC", "SimSun", "宋体"
+        };
+        private static string serif;
+
+        /// <summary>衬线中文字族（标题 / 印章 / 数字），没有就退回界面字体。</summary>
+        public static string SerifFamily
+        {
+            get
+            {
+                if (serif == null)
+                {
+                    var names = new List<string>();
+                    try
+                    {
+                        if (privateFonts != null)
+                            foreach (var fam in privateFonts.Families)
+                                if (!names.Contains(fam.Name)) names.Add(fam.Name);
+                    }
+                    catch { }
+                    try
+                    {
+                        var installed = new System.Drawing.Text.InstalledFontCollection();
+                        foreach (var fam in installed.Families)
+                            if (!names.Contains(fam.Name)) names.Add(fam.Name);
+                    }
+                    catch { }
+                    serif = First(names, PreferSerif) ?? "";
+                }
+                return serif;
+            }
+        }
+
+        /// <summary>宋体标题 / 印章字：字体族按 SerifFamily 解析，找不到就用界面默认字体。</summary>
+        public static Font MakeSerif(float size, FontStyle style = FontStyle.Regular)
+        {
+            string fam = SerifFamily;
+            if (string.IsNullOrEmpty(fam)) return Make(size, style);
+            try { return new Font(fam, size, style, GraphicsUnit.Point); }
+            catch { return Make(size, style); }
+        }
+
+        /// <summary>宋体数字（绢本的衬线数字）：数字字体能用就用，否则退到宋体 / 界面字体。</summary>
+        public static Font MakeSerifNumber(float size, FontStyle style = FontStyle.Regular)
+        {
+            string fam = SerifFamily;
+            if (!string.IsNullOrEmpty(fam))
+            {
+                try { return new Font(fam, size, style, GraphicsUnit.Point); }
+                catch { }
+            }
+            return MakeNumber(size, style);
         }
 
         private static string First(List<string> names, string[] prefer)

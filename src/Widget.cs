@@ -3398,7 +3398,8 @@ namespace WorkCountdown
                 CreateBubbleTheme,
                 PreviewNotification,
                 BeginUpdateCheck,
-                BeginUpdateApply);
+                BeginUpdateApply,
+                ApplyBubbleSilk);
             bubbleMenu = m;
             m.FormClosed += delegate
             {
@@ -4233,6 +4234,25 @@ namespace WorkCountdown
             }
             Invalidate();
             store.Log("胶囊菜单换主题: " + id);
+        }
+
+        /// <summary>菜单里点绢样：换 ui.silkTheme，立刻生效（和色卡一样走提交，失败回退）。</summary>
+        private void ApplyBubbleSilk(string id)
+        {
+            if (!SilkThemes.Known(id)) return;
+            string previous = settings.ui.silkTheme;
+            if (string.Equals(previous, id, StringComparison.Ordinal)) return;
+            settings.ui.silkTheme = id;
+            var committed = commit.Commit(settings, "胶囊菜单换绢本主题");
+            if (!committed.IsSuccess)
+            {
+                settings.ui.silkTheme = previous;
+                if (committed.IsFailed) ShowBalloon("主题没有保存成功：" + committed.Message);
+                else ShowBalloon("主题未提交：本次运行不写配置（WC_NO_SAVE=1）。");
+                return;
+            }
+            Invalidate();
+            store.Log("胶囊菜单换绢本主题: " + id);
         }
 
         /// <summary>菜单里点「＋ 新建主题」：写一个主题文件、立刻应用，返回新 id 给气泡刷新列表。</summary>

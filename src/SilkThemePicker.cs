@@ -6,8 +6,8 @@ using System.Windows.Forms;
 namespace WorkCountdown
 {
     /// <summary>
-    /// 设置 → 外观 → 绢本主题：7 张绢样，两行（4 + 3），点一张换一套。
-    /// 只负责选 id；真正的保存由 SettingsForm 写进草稿。
+    /// 设置 → 外观 → 绢本主题：7 张绢样排成一行（照设计稿的 .tgrid），
+    /// 短名压在绢面下缘，选中的那张描一圈金线。只负责选 id；保存由 SettingsForm 写进草稿。
     /// </summary>
     public class SilkThemePicker : Control
     {
@@ -21,7 +21,7 @@ namespace WorkCountdown
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
                 | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
-            Font = new Font("Microsoft YaHei UI", 8.5f);
+            Font = UiFont.MakeSerif(8.2f);
             Cursor = Cursors.Hand;
         }
 
@@ -37,12 +37,16 @@ namespace WorkCountdown
             }
         }
 
+        /// <summary>第 i 张绢样的位置：7 等分，间距 / 圆角都跟着控件宽度走（DPI 放大后仍然是一行）。</summary>
         private Rectangle TileAt(int index)
         {
-            int cols = 4;
-            int tileW = 108, tileH = 58, gapX = 8, gapY = 20;
-            int row = index / cols, col = index % cols;
-            return new Rectangle(col * (tileW + gapX), row * (tileH + gapY), tileW, tileH);
+            int n = SilkThemes.All.Length;
+            if (n <= 0 || Width <= 0 || Height <= 0) return Rectangle.Empty;
+            float k = (float)Width / 456f;                    // 456 = 设计稿里这排绢样的宽
+            int gap = Math.Max(3, (int)Math.Round(6 * k));
+            int tileW = (Width - gap * (n - 1)) / n;
+            int tileH = Height;
+            return new Rectangle(index * (tileW + gap), 0, tileW, tileH);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -51,18 +55,26 @@ namespace WorkCountdown
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            for (int i = 0; i < SilkThemes.All.Length; i++)
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            float k = g.DpiX / 96f;
+            using (var f = UiFont.MakeSerif(8f, FontStyle.Regular))
             {
-                var t = SilkThemes.All[i];
-                var r = TileAt(i);
-                if (r.Right > Width || r.Bottom > Height) continue;
-                bool on = t.id == selectedId;
-                SilkSkin.DrawThumb(g, r, t, on, g.DpiX / 96f);
-                var label = new Rectangle(r.X, r.Bottom + 2, r.Width, 16);
-                TextRenderer.DrawText(g, t.name, Font, label, on ? Ui.Ink : Ui.Muted,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.NoPadding
-                    | TextFormatFlags.EndEllipsis);
+                for (int i = 0; i < SilkThemes.All.Length; i++)
+                {
+                    var t = SilkThemes.All[i];
+                    var r = TileAt(i);
+                    if (r.Width <= 0 || r.Height <= 0) break;
+                    bool on = t.id == selectedId;
+                    SilkSkin.DrawSampleTile(g, r, t, on, t.shortName, f, t.ink, Math.Max(1f, k));
+                    if (!on && i == hover)
+                    {
+                        using (var pen = new Pen(Color.FromArgb(150, t.gold), Math.Max(1f, k)))
+                        using (var path = SilkSkin.Round(r, Math.Max(3, (int)Math.Round(r.Height * 0.12f))))
+                            g.DrawPath(pen, path);
+                    }
+                }
             }
+            g.SmoothingMode = SmoothingMode.Default;
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -101,12 +113,85 @@ namespace WorkCountdown
         private int HitTest(Point p)
         {
             for (int i = 0; i < SilkThemes.All.Length; i++)
-            {
-                var r = TileAt(i);
-                r.Height += 18;
-                if (r.Contains(p)) return i;
-            }
+                if (TileAt(i).Contains(p)) return i;
             return -1;
+        }
+    }
+
+    /// <summary>
+    /// 绢本主题卡下面那排四色：主 / 暗 / 浅 / 金，各配一行小字（照设计稿色板卡的排法）。
+    /// 只画当前选中的那套，跟着 picker 换。
+    /// </summary>
+    public class SilkPaletteBar : Control
+    {
+        private string themeId = SilkThemes.DefaultId;
+
+        public string ThemeId
+        {
+            get { return themeId; }
+            set
+            {
+                if (!SilkThemes.Known(value)) value = SilkThemes.DefaultId;
+                if (value == themeId) return;
+                themeId = value;
+                Invalidate();
+            }
+        }
+
+        public SilkPaletteBar()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            float k = g.DpiX / 96f;
+            var t = SilkThemes.Get(themeId);
+            if (t == null || Width <= 0) return;
+            string[] caps = new string[] { "主色", "暗部", "浅色", "金" };
+            Color[] cols = new Color[] { t.main, t.deep, t.pale, t.gold };
+            int n = caps.Length;
+            float gap = 8 * k;
+            int cw = (int)Math.Round((Width - gap * (n - 1)) / n);
+            int blockH = Math.Max(10, (int)Math.Round(26 * k));
+            for (int i = 0; i < n; i++)
+            {
+                var box = new Rectangle((int)Math.Round(i * (cw + gap)), 0, cw, blockH);
+                using (var path = SilkSkin.Round(box, Math.Max(3, (int)Math.Round(6 * k))))
+                {
+                    using (var b = new SolidBrush(cols[i])) g.FillPath(b, path);
+                    using (var pen = new Pen(Color.FromArgb(70, t.goldD), Math.Max(1f, k))) g.DrawPath(pen, path);
+                }
+                using (var f = UiFont.MakeSerif(7.6f, FontStyle.Regular))
+                using (var b = new SolidBrush(Ui.Muted))
+                    g.DrawString(caps[i], f, b, box.X, blockH + (int)Math.Round(3 * k));
+                string hex = HexOf(cols[i]);
+                using (var f = UiFont.MakeNumber(7.4f, FontStyle.Regular))
+                using (var b = new SolidBrush(DimInk()))
+                using (var sf = new StringFormat())
+                {
+                    sf.Alignment = StringAlignment.Far;
+                    sf.FormatFlags = StringFormatFlags.NoWrap;
+                    g.DrawString(hex, f, b,
+                        new RectangleF(box.X, blockH + (int)Math.Round(3 * k), box.Width - (int)Math.Round(2 * k), (int)Math.Round(14 * k)), sf);
+                }
+            }
+            g.SmoothingMode = SmoothingMode.Default;
+        }
+
+        private static Color DimInk()
+        {
+            return Color.FromArgb(150, Ui.Dim);
+        }
+
+        private static string HexOf(Color c)
+        {
+            return "#" + c.R.ToString("X2") + c.G.ToString("X2") + c.B.ToString("X2");
         }
     }
 }

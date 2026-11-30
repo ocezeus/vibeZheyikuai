@@ -131,6 +131,8 @@ namespace WorkCountdown
         private readonly List<Hit> hits = new List<Hit>();
         private readonly List<NoteContact> drawnContacts = new List<NoteContact>();
         private Font fTitle, fHeading, fSub, fContact, fContactSub, fMsg, fMsgSub, fTiny, fField, fButton, fGlyph, fName;
+        // 绢本用宋体（设计稿的 --fDisp / --fSerif）：标题、副标题、胶囊、名字块
+        private Font fSilkTitle, fSilkSub, fSilkChip, fSilkName, fSilkPill;
         private Bitmap frame;
         private readonly Timer anim;
         private int animTick;
@@ -253,12 +255,18 @@ namespace WorkCountdown
             fField = F(12.5f, FontStyle.Regular);
             fButton = F(12.5f, FontStyle.Bold);
             fGlyph = FN(15f, FontStyle.Bold);
+            fSilkTitle = UiFont.MakeSerif(Pt(13f), FontStyle.Bold);
+            fSilkSub = UiFont.MakeSerif(Pt(8.6f));
+            fSilkChip = UiFont.MakeSerif(Pt(8.4f));
+            fSilkName = UiFont.MakeSerif(Pt(10.5f));
+            fSilkPill = UiFont.Make(Pt(8.8f), FontStyle.Bold);
         }
 
         private void DisposeFonts()
         {
             Font[] fonts = new Font[] { fTitle, fHeading, fSub, fContact, fName, fContactSub,
-                fMsg, fMsgSub, fTiny, fField, fButton, fGlyph };
+                fMsg, fMsgSub, fTiny, fField, fButton, fGlyph,
+                fSilkTitle, fSilkSub, fSilkChip, fSilkName, fSilkPill };
             foreach (var font in fonts)
                 if (font != null && !ReferenceEquals(font, SystemFonts.DefaultFont)) font.Dispose();
         }
@@ -316,8 +324,8 @@ namespace WorkCountdown
             get { return (int)Math.Floor(workArea.Height / (double)u); }
         }
 
-        /// <summary>抽屉式对话列表「条带」高度（DIP）：一排 36，每多一排 +34。</summary>
-        private int DrawerContactsStripHDip { get { return 36 + (DrawerRows - 1) * DrawerRowStepDip; } }
+        /// <summary>抽屉式对话列表「条带」高度（DIP）：一排 36（绢本 40），每多一排 +34。</summary>
+        private int DrawerContactsStripHDip { get { return (SilkStyle ? 40 : 36) + (DrawerRows - 1) * DrawerRowStepDip; } }
 
         /// <summary>抽屉式未选对话时整块面板的高度（DIP）：一排 124（标题 + 对话 + 一句提示），多一排 +34。</summary>
         private int DrawerContactsPanelHDip { get { return DrawerContactsHDip + (DrawerRows - 1) * DrawerRowStepDip; } }
@@ -569,26 +577,49 @@ namespace WorkCountdown
 
         // ---------------------------------------------------------------- 布局
 
-        private int BodyTop() { return columns ? S(52) : S(56 + DrawerContactsStripHDip + 8); }
-        private Rectangle HeaderRect() { return new Rectangle(S(PadDip), S(14), winWidth - S(PadDip) * 2, S(34)); }
+        /// <summary>绢本布局（照 design/theme-packs-silk 的 .nh / .ncon / .room / .chat / .nin）。</summary>
+        private bool SilkStyle { get { return silk != null; } }
+
+        /// <summary>标题条高度（DIP）：绢本 52（设计稿 .nh），原版 56。</summary>
+        private int BandHDip { get { return SilkStyle ? 52 : 56; } }
+
+        private int BodyTop()
+        {
+            if (columns) return S(SilkStyle ? 74 : 52);
+            return S(SilkStyle ? 52 + DrawerContactsStripHDip + 24 : 56 + DrawerContactsStripHDip + 8);
+        }
+        private Rectangle HeaderRect()
+        {
+            if (SilkStyle) return new Rectangle(S(14), S(12), winWidth - S(28), S(28));
+            return new Rectangle(S(PadDip), S(14), winWidth - S(PadDip) * 2, S(34));
+        }
         private Rectangle ContactsRect()
         {
-            if (!columns) return new Rectangle(S(PadDip), S(56), winWidth - S(PadDip) * 2, S(DrawerContactsStripHDip));
+            if (!columns) return SilkStyle
+                ? new Rectangle(S(14), S(52), winWidth - S(28), S(DrawerContactsStripHDip))
+                : new Rectangle(S(PadDip), S(56), winWidth - S(PadDip) * 2, S(DrawerContactsStripHDip));
             return new Rectangle(0, S(52), S(RailWDip), (int)heightNow - S(52));
         }
-        private int InputH { get { return S(38); } }
+        private int InputH { get { return S(SilkStyle ? 34 : 38); } }
         private Rectangle InputRect()
         {
+            if (SilkStyle)
+            {
+                int sx = columns ? S(RailWDip + 14) : S(12);
+                int sw = columns ? winWidth - S(RailWDip) - S(28) : winWidth - S(24);
+                return new Rectangle(sx, (int)heightNow - S(10) - InputH, sw, InputH);
+            }
             int x = columns ? S(RailWDip + PadDip) : S(PadDip);
             int w = columns ? winWidth - S(RailWDip) - S(PadDip) * 2 : winWidth - S(PadDip) * 2;
             return new Rectangle(x, (int)heightNow - S(PadDip) - InputH, w, InputH);
         }
         private Rectangle BodyRect()
         {
-            int x = columns ? S(RailWDip + PadDip) : S(PadDip);
-            int w = columns ? winWidth - S(RailWDip) - S(PadDip) * 2 : winWidth - S(PadDip) * 2;
+            int x = columns ? S(RailWDip + (SilkStyle ? 14 : PadDip)) : S(SilkStyle ? 14 : PadDip);
+            int w = columns ? winWidth - S(RailWDip) - S(SilkStyle ? 28 : PadDip * 2)
+                : winWidth - S(SilkStyle ? 28 : PadDip * 2);
             int top = BodyTop();
-            int bottom = InputRect().Top - S(8);
+            int bottom = InputRect().Top - S(SilkStyle ? 6 : 8);
             return new Rectangle(x, top, w, Math.Max(10, bottom - top));
         }
 
@@ -596,12 +627,22 @@ namespace WorkCountdown
         {
             if (!columns)
             {
+                if (SilkStyle)
+                {
+                    // 绢本：一排 4 个、间距 6、胶囊 26 高，在 40 高的条带里垂直居中
+                    int gap = S(6);
+                    int per = (winWidth - S(28) - gap * (DrawerVisibleContacts - 1)) / DrawerVisibleContacts;
+                    int row = index / DrawerVisibleContacts;
+                    int col = index % DrawerVisibleContacts;
+                    return new Rectangle(S(14) + col * (per + gap),
+                        ContactsRect().Y + S(7) + row * S(DrawerRowStepDip), per, S(26));
+                }
                 int x = S(PadDip);
                 int y = ContactsRect().Y;
-                int per = (winWidth - S(PadDip) * 2 - S(8)) / DrawerVisibleContacts;
-                int row = index / DrawerVisibleContacts;
-                int col = index % DrawerVisibleContacts;
-                return new Rectangle(x + col * (per + S(2)), y + row * S(DrawerRowStepDip), per - S(2), S(30));
+                int per2 = (winWidth - S(PadDip) * 2 - S(8)) / DrawerVisibleContacts;
+                int row2 = index / DrawerVisibleContacts;
+                int col2 = index % DrawerVisibleContacts;
+                return new Rectangle(x + col2 * (per2 + S(2)), y + row2 * S(DrawerRowStepDip), per2 - S(2), S(30));
             }
             int rowH = S(34);
             return new Rectangle(S(10), ContactsRect().Y + S(8) + index * S(ContactRowStrideDip), S(RailWDip) - S(20), rowH);
@@ -682,6 +723,7 @@ namespace WorkCountdown
         internal int HistoryRowsTopPx()
         {
             int top = BodyRect().Y;
+            if (SilkStyle) return top + S(16);
             if (columns) top += S(22);
             else if (!string.IsNullOrEmpty(selectedId) && note.IsRoom(selectedId) && state != PanelState.History) top += S(22);
             return top + S(16);
@@ -700,6 +742,7 @@ namespace WorkCountdown
         /// <summary>聊天态最近两条气泡的底边（窗口像素坐标）；房间对话带名字行，验证不会被输入框裁掉。</summary>
         internal int ChatBubblesBottomPx()
         {
+            if (SilkStyle) return BodyRect().Bottom;      // 绢本气泡贴底排
             int top = BodyRect().Y;
             if (columns) top += S(22);
             else if (!string.IsNullOrEmpty(selectedId) && note.IsRoom(selectedId)) top += S(22);
@@ -823,7 +866,9 @@ namespace WorkCountdown
             if (state == PanelState.Add)
             {
                 var sheet = new Rectangle(0, 0, winWidth, (int)heightNow);
-                hits.Add(new Hit(new Rectangle(winWidth - S(52), S(14), S(30), S(30)), HitKind.Close, "close"));
+                hits.Add(new Hit(SilkStyle
+                    ? new Rectangle(winWidth - S(50), S(4), S(34), S(32))
+                    : new Rectangle(winWidth - S(52), S(14), S(30), S(30)), HitKind.Close, "close"));
                 hits.Add(new Hit(new Rectangle(S(16), S(56), winWidth - S(32), S(40)), HitKind.IdField, "id"));
                 hits.Add(new Hit(new Rectangle(S(16), S(104), S(78), S(30)), HitKind.Probe, "probe"));
                 hits.Add(new Hit(new Rectangle(S(16), S(150), winWidth - S(32), S(40)), HitKind.RemarkField, "remark"));
@@ -831,7 +876,7 @@ namespace WorkCountdown
                 return;
             }
             HitKind addKind = HitKind.AddContact;
-            hits.Add(new Hit(new Rectangle(winWidth - S(118), S(14), S(102), S(30)), addKind, "add"));
+            hits.Add(new Hit(AddRect(), addKind, "add"));
             // 卡片页「＋ 新建对话」左边的昵称胶囊：双击改本机昵称
             hits.Add(new Hit(NickRect(), HitKind.Nickname, "nicki"));
             drawnContacts.Clear();
@@ -868,7 +913,10 @@ namespace WorkCountdown
                 }
                 var input = InputRect();
                 hits.Add(new Hit(new Rectangle(input.X, input.Y, input.Width - S(40), input.Height), HitKind.Input, "input"));
-                hits.Add(new Hit(new Rectangle(input.Right - S(38), input.Y + S(4), S(32), S(30)), HitKind.Send, "send"));
+                Rectangle sendHit = SilkStyle
+                    ? new Rectangle(input.Right - S(6) - S(26), input.Y + S(4), S(28), input.Height - S(8))
+                    : new Rectangle(input.Right - S(38), input.Y + S(4), S(32), S(30));
+                hits.Add(new Hit(sendHit, HitKind.Send, "send"));
             }
         }
 
@@ -1411,10 +1459,11 @@ namespace WorkCountdown
 
         private void DrawHeader(Graphics g, double a)
         {
+            if (SilkStyle) { DrawSilkHeader(g, a); return; }
             var r = HeaderRect();
-            Color hInk = silk != null ? silk.ink : Ink;
-            Color hDim = silk != null ? Alpha(silk.ink, (int)(160 * a)) : Alpha(Dim, (int)(255 * a));
-            Color hAccent = silk != null ? silk.goldL : Accent;
+            Color hInk = Ink;
+            Color hDim = Alpha(Dim, (int)(255 * a));
+            Color hAccent = Accent;
             DrawPlane(g, new RectangleF(r.X, r.Y + S(3), S(24), S(26)), Alpha(hAccent, (int)(255 * a)));
             // 标题字体跟皮肤走（宣纸宋体、仪表 Bahnschrift）；默认皮肤还是原来的加粗中文字体
             DrawText(g, "小纸条", fHeading, Alpha(hInk, (int)(255 * a)), r.X + S(32), r.Y + S(16));
@@ -1439,16 +1488,78 @@ namespace WorkCountdown
                 DrawPill(g, nick, set ? "昵称 " + note.nickname : "＋ 昵称",
                     Alpha(set ? hInk : hDim, (int)(255 * a)), nickBg, a, !set);
                 // 「＋ 新建对话」：强调色淡底 + 强调色字
-                DrawPill(g, new Rectangle(r.Right - S(96), r.Y + S(2), S(96), S(28)), "＋ 新建对话",
+                DrawPill(g, AddRect(), "＋ 新建对话",
                     Alpha(hAccent, (int)(255 * a)),
                     Alpha(hAccent, (int)(255 * a * 0.16)), a, false);
             }
         }
 
-        /// <summary>纸条头绢面：只盖住顶部 56 DIP，下面还是纸面。</summary>
+        /// <summary>
+        /// 绢本标题条：13pt 宋体标题 + 8.5pt 副标题（含未读），右边「昵称」暗色胶囊和「＋ 新建对话」金胶囊，
+        /// 位置和设计稿 .nh 一致（52 高、左右 14、胶囊 24 高、间距 4）。
+        /// </summary>
+        private void DrawSilkHeader(Graphics g, double a)
+        {
+            int bandH = S(BandHDip);
+            int alpha = (int)(255 * a);
+            int left = S(14);
+            // 纸飞机：金色细线
+            DrawPlane(g, new RectangleF(left, (bandH - S(18)) / 2f, S(18), S(18)),
+                Alpha(silk.goldL, alpha));
+            int tx = left + S(18) + S(8);
+            // 标题
+            DrawText(g, "小纸条", fSilkTitle, Alpha(silk.ink, alpha), tx, S(20));
+            // 副标题：我的 ID · 昵称 · N 条未读
+            int unread = note.TotalUnread();
+            string sub = "我的 ID " + note.id;
+            if (!string.IsNullOrEmpty(note.nickname)) sub += " · " + note.nickname;
+            if (unread > 0 && state != PanelState.Add) sub += " · " + unread + " 条未读";
+            int subMax = Math.Max(S(40), AddRect().X - S(10) - tx);
+            DrawText(g, Fit(g, sub, fSilkSub, subMax), fSilkSub, Alpha(silk.ink, (int)(alpha * 0.72)), tx, S(37));
+            if (state == PanelState.Add) return;
+            // 昵称胶囊 + 金「＋ 新建对话」
+            bool set = !string.IsNullOrEmpty(note.nickname);
+            DrawSilkPill(g, NickRect(), set ? "昵称 " + note.nickname : "＋ 昵称", set, false, a);
+            DrawSilkPill(g, AddRect(), "＋ 新建对话", true, true, a);
+        }
+
+        /// <summary>绢本胶囊：昵称 = 墨色淡底 + 细边；新建对话 = 金箔渐变 + 深字。</summary>
+        private void DrawSilkPill(Graphics g, Rectangle r, string text, bool filled, bool plus, double a)
+        {
+            int alpha = (int)(255 * a);
+            using (var path = RoundPath(r, PillRadius(r)))
+            {
+                if (plus)
+                {
+                    using (var br = new LinearGradientBrush(r,
+                        Color.FromArgb(alpha, silk.goldL), Color.FromArgb(alpha, silk.gold), 90f))
+                        g.FillPath(br, path);
+                    using (var pen = new Pen(Color.FromArgb((int)(alpha * 0.55), 255, 246, 226), Math.Max(1f, scale)))
+                        g.DrawPath(pen, path);
+                }
+                else
+                {
+                    using (var b = new SolidBrush(Color.FromArgb((int)(alpha * (filled ? 0.15 : 0.08)), silk.ink)))
+                        g.FillPath(b, path);
+                    using (var pen = new Pen(Color.FromArgb((int)(alpha * (filled ? 0.38 : 0.26)), silk.ink), Math.Max(1f, scale)))
+                        g.DrawPath(pen, path);
+                }
+            }
+            Color ink = plus ? Color.FromArgb(alpha, 58, 32, 12)
+                : Alpha(silk.ink, (int)(alpha * (filled ? 0.94 : 0.70)));
+            DrawTextMid(g, text, fSilkPill, ink, r);
+        }
+
+        /// <summary>纸条头绢面：只盖住顶部（绢本 52 / 原版 56 DIP），下面还是纸面。</summary>
         private void PaintSilkBand(Graphics g, GraphicsPath path, int w, double a)
         {
-            int h = S(56);
+            PaintSilkBand(g, path, w, a, BandHDip);
+        }
+
+        /// <summary>同上，可指定高度（新建对话页的头条矮一点，给下面的字段让位）。</summary>
+        private void PaintSilkBand(Graphics g, GraphicsPath path, int w, double a, int hDip)
+        {
+            int h = S(hDip);
             string key = silk.id + "|" + w + "x" + h;
             if (silkBand == null || silkBandKey != key)
             {
@@ -1478,8 +1589,17 @@ namespace WorkCountdown
         /// <summary>头部「昵称」胶囊的位置（就在「＋ 新建对话」左边）。</summary>
         private Rectangle NickRect()
         {
+            if (SilkStyle) return new Rectangle(AddRect().X - S(4) - S(86), S(14), S(86), S(24));
             var r = HeaderRect();
             return new Rectangle(r.Right - S(96) - S(8) - S(96), r.Y + S(2), S(96), S(28));
+        }
+
+        /// <summary>头部「＋ 新建对话」的位置。</summary>
+        private Rectangle AddRect()
+        {
+            if (SilkStyle) return new Rectangle(winWidth - S(14) - S(92), S(14), S(92), S(24));
+            var r = HeaderRect();
+            return new Rectangle(r.Right - S(96), r.Y + S(2), S(96), S(28));
         }
 
         private void DrawContacts(Graphics g, double a)
@@ -1493,7 +1613,7 @@ namespace WorkCountdown
                     var r = ContactRectAt(i);
                     bool on = c.id == selectedId;
                     bool hover = i == hoverContact;
-                    DrawCapsule(g, r, c, on || hover, a, false);
+                    DrawCapsule(g, r, c, on, on || hover, a, false);
                 }
                 if (note.contacts.Count == 0)
                     DrawText(g, "还没有对话，点右上角「＋ 新建对话」建一个", fContactSub, Alpha(Dim, (int)(255 * a)),
@@ -1502,10 +1622,14 @@ namespace WorkCountdown
                 return;
             }
             for (int i = 0; i < drawnContacts.Count; i++)
-                DrawCapsule(g, ContactRectAt(i), drawnContacts[i], drawnContacts[i].id == selectedId || i == hoverContact, a, true);
-            DrawPill(g, ColumnsAddRect(), "＋ 新建对话",
-                Alpha(Accent, (int)(255 * a)),
-                Alpha(Accent, (int)(255 * a * 0.10)), a, true);
+                DrawCapsule(g, ContactRectAt(i), drawnContacts[i], drawnContacts[i].id == selectedId,
+                    drawnContacts[i].id == selectedId || i == hoverContact, a, true);
+            if (SilkStyle)
+                DrawSilkPill(g, ColumnsAddRect(), "＋ 新建对话", true, true, a);
+            else
+                DrawPill(g, ColumnsAddRect(), "＋ 新建对话",
+                    Alpha(Accent, (int)(255 * a)),
+                    Alpha(Accent, (int)(255 * a * 0.10)), a, true);
             DrawContactScrollHint(g, a);
         }
 
@@ -1556,30 +1680,54 @@ namespace WorkCountdown
             DrawTextMid(g, "删除", fContactSub, Alpha(Color.White, (int)(255 * a)), r);
         }
 
-        private void DrawCapsule(Graphics g, Rectangle r, NoteContact c, bool on, double a, bool vertical)
+        private void DrawCapsule(Graphics g, Rectangle r, NoteContact c, bool on, bool hover, double a, bool vertical)
         {
             var t = note.Thread(c.id);
-            Color fill, edge;
-            // 浅色主题别用半透明白：白底上等于没有，看着像盖了一层白纱；改用极淡的墨色
-            fill = on ? Mix(theme.bgTop, Accent, 0.16)
-                : (Light ? Mix(theme.bgBottom, theme.textMain, 0.05) : Color.FromArgb(20, 255, 255, 255));
-            edge = on ? Accent : theme.edge;
-            using (var path = RoundPath(r, ContactRadius(vertical)))
+            var path = RoundPath(r, ContactRadius(vertical));
+            Font nameFont = SilkStyle ? fSilkName : fName;
+            Color nameInk = SilkStyle ? silk.paperInk : Ink;
+            Color badgeFill = SilkStyle ? silk.goldL : Accent;
+            Color badgeInk = SilkStyle ? Color.FromArgb(74, 42, 18) : OnAccent;
+            if (SilkStyle)
             {
+                // 绢本：选中的对话是 main→deep 的实心色块；其余是近白纸胶囊 + 金线
+                if (on) SilkSkin.PaintSeal(g, r, silk, ContactRadius(vertical), Math.Max(1f, scale), (int)(255 * a));
+                else
+                {
+                    using (var br = new SolidBrush(Alpha(Mix(silk.paper, Color.White, 0.72), (int)(255 * a))))
+                        g.FillPath(br, path);
+                    using (var pen = new Pen(Alpha(silk.line, (int)(255 * a)), Math.Max(1f, scale)))
+                        g.DrawPath(pen, path);
+                    if (hover)
+                    {
+                        using (var br = new SolidBrush(Color.FromArgb((int)(255 * a * 0.10), silk.gold)))
+                            g.FillPath(br, path);
+                    }
+                }
+                if (on) nameInk = silk.sealInk;
+            }
+            else
+            {
+                Color fill, edge;
+                // 浅色主题别用半透明白：白底上等于没有，看着像盖了一层白纱；改用极淡的墨色
+                fill = on ? Mix(theme.bgTop, Accent, 0.16)
+                    : (Light ? Mix(theme.bgBottom, theme.textMain, 0.05) : Color.FromArgb(20, 255, 255, 255));
+                edge = on ? Accent : theme.edge;
                 using (var br = new SolidBrush(Alpha(fill, (int)(255 * a))))
                     g.FillPath(br, path);
                 using (var pen = new Pen(Alpha(edge, (int)(255 * a * (on ? 0.8 : 0.9))), Math.Max(1f, scale)))
                     g.DrawPath(pen, path);
             }
+            path.Dispose();
             var t2 = note.Thread(c.id);
             if (vertical)
             {
                 // 左栏竖排：名字在胶囊里居中（右侧给未读点 / 时间留位，长名字不会被压住）
                 int reserve = t2.unread > 0 ? S(30) : (t2.messages.Count > 0 ? S(56) : S(10));
-                DrawTextCenter(g, c.Display(), fName, Alpha(Ink, (int)(255 * a)),
+                DrawTextCenter(g, c.Display(), nameFont, Alpha(nameInk, (int)(255 * a)),
                     new Rectangle(r.X + S(6), r.Y, r.Width - reserve - S(12), r.Height));
                 if (t2.unread > 0)
-                    DrawBadge(g, r.Right - S(22), r.Y + r.Height / 2 - S(7), t2.unread, a);
+                    DrawBadge(g, r.Right - S(22), r.Y + r.Height / 2 - S(7), t2.unread, a, badgeFill, badgeInk);
                 else if (t2.messages.Count > 0)
                 {
                     string hm = Hm(t2.messages[t2.messages.Count - 1].ts);
@@ -1591,9 +1739,10 @@ namespace WorkCountdown
             {
                 // 抽屉式横排：名字居中，未读点在右边单独占位
                 int badge = t2.unread > 0 ? S(20) : 0;
-                DrawTextCenter(g, c.Display(), fName, Alpha(Ink, (int)(255 * a)),
+                DrawTextCenter(g, c.Display(), nameFont, Alpha(nameInk, (int)(255 * a)),
                     new Rectangle(r.X + S(4), r.Y, r.Width - S(8) - badge, r.Height));
-                if (badge > 0) DrawBadge(g, r.Right - S(20), r.Y + r.Height / 2 - S(7), t2.unread, a);
+                if (badge > 0)
+                    DrawBadge(g, r.Right - S(20), r.Y + r.Height / 2 - S(7), t2.unread, a, badgeFill, badgeInk);
             }
             // 右键选中的这条：右边盖上「删除」按钮
             if (!string.IsNullOrEmpty(deleteId) && deleteId == c.id)
@@ -1602,11 +1751,16 @@ namespace WorkCountdown
 
         private void DrawBadge(Graphics g, int x, int y, int count, double a)
         {
+            DrawBadge(g, x, y, count, a, Accent, OnAccent);
+        }
+
+        private void DrawBadge(Graphics g, int x, int y, int count, double a, Color fill, Color ink)
+        {
             var r = new Rectangle(x, y, S(15), S(14));
             using (var path = RoundPath(r, S(7)))
-            using (var br = new SolidBrush(Alpha(Accent, (int)(255 * a))))
+            using (var br = new SolidBrush(Alpha(fill, (int)(255 * a))))
                 g.FillPath(br, path);
-            DrawText(g, count > 9 ? "9+" : count.ToString(), fTiny, Alpha(OnAccent, (int)(255 * a)), r.X + S(4), r.Y + S(7));
+            DrawText(g, count > 9 ? "9+" : count.ToString(), fTiny, Alpha(ink, (int)(255 * a)), r.X + S(4), r.Y + S(7));
         }
 
         private void DrawBody(Graphics g, double a)
@@ -1630,21 +1784,24 @@ namespace WorkCountdown
             var thread = note.Thread(selectedId);
             bool room = note.IsRoom(selectedId);
             int top = body.Y;
+            // 绢本：名字 + 编号单独占一条（设计稿的 .room），抽屉式也显示；历史页同样显示
+            if (SilkStyle && !columns) DrawSilkRoomRow(g, body, room, at);
             if (columns)
             {
                 var c = note.Contact(selectedId);
-                string name = Fit(g, c == null ? selectedId : c.Display(), fName, body.Width - S(112));
-                DrawText(g, name, fName, Alpha(Ink, at), body.X, body.Y + S(7));
+                Font headFont = SilkStyle ? fSilkName : fName;
+                string name = Fit(g, c == null ? selectedId : c.Display(), headFont, body.Width - S(112));
+                DrawText(g, name, headFont, Alpha(Ink, at), body.X, body.Y + S(7));
                 // ID / 对话码跟着名字走：备注最多 8 个字，以前固定 +92 会被长名字压住
                 bool named = c != null && !string.IsNullOrWhiteSpace(c.remark);
                 string sub = !room ? "ID " + selectedId
                     : note.IsBulletin(selectedId) ? "公共房间 · 所有使用者可见"
                     : (named ? "对话码 " + selectedId : "同码的人都在这里");
                 DrawText(g, sub, fTiny, Alpha(Dim, at),
-                    body.X + Measure(g, name, fName) + S(10), body.Y + S(7));
+                    body.X + Measure(g, name, headFont) + S(10), body.Y + S(7));
                 top += S(22);
             }
-            else if (room && state != PanelState.History)
+            else if (!SilkStyle && room && state != PanelState.History)
             {
                 // 抽屉式没有名字行：对话码对话补一行「名字 + 对话码」，不然不知道自己在哪个对话里
                 var rc = note.Contact(selectedId);
@@ -1663,7 +1820,10 @@ namespace WorkCountdown
                     DrawText(g, "还没聊过，写第一句吧", fMsgSub, Alpha(Dim, (int)(255 * a)), body.X, top + S(14));
                     return;
                 }
-                int rowH = S(34) + S(7);
+                int bubbleH = S(SilkStyle ? 32 : 34);
+                int rowH = bubbleH + S(SilkStyle ? 6 : 7);
+                // 绢本：气泡贴着输入框排（设计稿 .chat 的 flex-end），不再顶在正文最上面
+                if (SilkStyle) top = body.Bottom - (last.Count * bubbleH + (last.Count - 1) * S(6));
                 for (int i = 0; i < last.Count; i++)
                 {
                     int y = top + i * rowH;
@@ -1682,7 +1842,7 @@ namespace WorkCountdown
                             y += (int)Math.Round(rowH * (1 - Ease(enter)));
                         }
                     }
-                    DrawBubble(g, body, last[i], y, S(34), ia, room);
+                    DrawBubble(g, body, last[i], y, bubbleH, ia, room);
                 }
                 return;
             }
@@ -1696,7 +1856,7 @@ namespace WorkCountdown
             int endIdx = count - historyScroll;
             int startIdx = Math.Max(0, endIdx - rowsShow);
             string histPrefix = "";
-            if (room && !columns)
+            if (room && !columns && !SilkStyle)
             {
                 var rc2 = note.Contact(selectedId);
                 string nm2 = rc2 == null ? "对话 " + selectedId : rc2.Display();
@@ -1782,36 +1942,149 @@ namespace WorkCountdown
             return "ID " + m.from;
         }
 
+        /// <summary>
+        /// 绢本对话的名字行（设计稿的 .room）：宋体名字 + 小字编号，上面一条极淡的分隔线。
+        /// 原来只有对话码房间才显示，绢本里 1:1 也显示，方便看「这是谁」。
+        /// </summary>
+        private void DrawSilkRoomRow(Graphics g, Rectangle body, bool room, int a)
+        {
+            var c = note.Contact(selectedId);
+            string nm = c == null ? ("对话 " + selectedId) : c.Display();
+            string sub = note.IsBulletin(selectedId) ? "公共房间 · 所有使用者可见"
+                : room ? "对话码 " + selectedId
+                : "ID " + selectedId;
+            int cy = body.Y - S(12);
+            using (var pen = new Pen(Alpha(silk.lineSoft, a), Math.Max(1f, scale)))
+                g.DrawLine(pen, 0, body.Y - S(24) + 1, winWidth, body.Y - S(24) + 1);
+            string name = Fit(g, nm, fSilkName, Math.Max(S(60), body.Width * 0.58f));
+            DrawText(g, name, fSilkName, Alpha(Ink, a), body.X, cy);
+            float nw = Measure(g, name, fSilkName);
+            DrawText(g, Fit(g, sub, fSilkSub, body.Width - nw - S(10)), fSilkSub,
+                Alpha(Mix(Ink, theme.bgBottom, 0.38), a), body.X + nw + S(8), cy);
+        }
+
+        /// <summary>
+        /// 名字块：我 = 主题色实心块（浅字）；对方 = 主题色淡块（深字）。
+        /// onSeal = true 表示这块压在「我」的实心气泡上，改成浅米小片 + 深字。
+        /// 返回块宽（调用方据此排消息正文）。
+        /// </summary>
+        private int DrawNameChip(Graphics g, string name, bool mine, bool onSeal, int x, int centerY, int a, int maxW)
+        {
+            Font f = SilkStyle ? fSilkChip : fMsgSub;
+            int padX = S(6);
+            int h = S(SilkStyle ? 18 : 17);
+            string text = Fit(g, name ?? "", f, Math.Max(S(18), maxW - padX * 2));
+            int w = (int)Math.Round(Measure(g, text, f) + padX * 2);
+            if (w < S(18)) w = S(18);
+            var r = new Rectangle(x, centerY - h / 2, w, h);
+            Color fill, ink, border;
+            if (SilkStyle)
+            {
+                if (mine && onSeal)
+                {
+                    fill = Color.FromArgb((int)(a * 0.86), silk.sealInk);
+                    ink = Alpha(silk.deep, a);
+                    border = Color.FromArgb((int)(a * 0.45), silk.deep);
+                }
+                else if (mine)
+                {
+                    fill = Color.FromArgb(a, silk.main);
+                    ink = Alpha(silk.sealInk, a);
+                    border = Color.FromArgb((int)(a * 0.55), silk.goldL);
+                }
+                else
+                {
+                    fill = Alpha(Mix(theme.bgTop, silk.main, 0.18), a);
+                    ink = Alpha(silk.deep, a);
+                    border = Alpha(Mix(theme.bgTop, silk.main, 0.55), a);
+                }
+            }
+            else
+            {
+                if (mine)
+                {
+                    fill = Alpha(Accent, a);
+                    ink = Alpha(OnAccent, a);
+                    border = Alpha(Accent, a);
+                }
+                else
+                {
+                    fill = Alpha(Mix(theme.bgBottom, Accent, 0.20), a);
+                    ink = Alpha(Ink, a);
+                    border = Alpha(Mix(theme.bgBottom, Accent, 0.5), a);
+                }
+            }
+            using (var path = RoundPath(r, S(5)))
+            {
+                using (var b = new SolidBrush(fill)) g.FillPath(b, path);
+                using (var pen = new Pen(border, Math.Max(1f, scale * 0.9f))) g.DrawPath(pen, path);
+            }
+            DrawTextMid(g, text, f, ink, r);
+            return w;
+        }
+
+        /// <summary>这条消息的「名字」：我 = 昵称（没填就是「我」）；对方 = 备注 / 昵称 / ID。</summary>
+        private string ChipName(NoteMessage m, bool mine)
+        {
+            if (mine) return string.IsNullOrWhiteSpace(note.nickname) ? "我" : note.nickname.Trim();
+            if (note.IsRoom(selectedId)) return SenderName(m);
+            var c = note.Contact(m.from);
+            if (c != null && !string.IsNullOrWhiteSpace(c.Display())) return c.Display();
+            return "对方";
+        }
+
         private int DrawBubble(Graphics g, Rectangle body, NoteMessage m, int y, int h, int a, bool room = false)
         {
             bool mine = m.IsMine(note.id);
             int gap = S(9);
             int timeW = (int)Math.Ceiling(Measure(g, "00:00", fMsgSub));
             int maxBubble = Math.Max(S(48), body.Width - timeW - gap);
-            int padX = S(12);
-            string text = Fit(g, BubbleText(m, room), fMsg, Math.Max(S(24), maxBubble - padX * 2));
+            int padX = S(SilkStyle ? 9 : 12);
+            int chipGap = S(SilkStyle ? 6 : 5);
+            // 名字块（v5.4）：我 / 对方各占一块主题色，再看正文，正文不再带「小满：」前缀
+            int chipW = (int)Math.Round(Measure(g, Fit(g, ChipName(m, mine), SilkStyle ? fSilkChip : fMsgSub,
+                S(SilkStyle ? 64 : 72)), SilkStyle ? fSilkChip : fMsgSub) + S(12));
+            int textMax = Math.Max(S(24), maxBubble - padX * 2 - chipW - chipGap);
+            string text = Fit(g, m.text ?? "", fMsg, textMax);
             float tw = Measure(g, text, fMsg);
-            int w = (int)Math.Min(maxBubble, tw + padX * 2);
+            int w = (int)Math.Min(maxBubble, tw + padX * 2 + chipW + chipGap);
             int x = mine ? body.Right - w : body.X;
             var r = new Rectangle(x, y, w, h);
-            Color bubbleFill, bubbleInk;
-            // 收到的气泡：浅色主题用淡墨色，不用半透明白（白底上像一层白纱/白遮罩）
-            bubbleFill = mine ? Mix(Accent, theme.bgBottom, 0.78)
-                : (Light ? Mix(theme.bgBottom, theme.textMain, 0.07) : Color.FromArgb(18, 255, 255, 255));
-            bubbleInk = mine ? Ink : Muted;
-            using (var path = RoundPath(r, BubbleRadius))
+            int radius = S(SilkStyle ? 9 : 11);
+            if (SilkStyle && mine)
             {
-                using (var br = new SolidBrush(Alpha(bubbleFill, a)))
-                    g.FillPath(br, path);
+                // 绢本：自己的气泡就是一块 main→deep 的绢色（设计稿 .msg.own）
+                SilkSkin.PaintSeal(g, r, silk, radius, Math.Max(1f, scale), a, false);
             }
+            else
+            {
+                Color bubbleFill;
+                if (SilkStyle)
+                    bubbleFill = Mix(theme.bgTop, Color.White, 0.72);
+                else
+                    bubbleFill = mine ? Mix(Accent, theme.bgBottom, 0.78)
+                        : (Light ? Mix(theme.bgBottom, theme.textMain, 0.07) : Color.FromArgb(18, 255, 255, 255));
+                using (var path = RoundPath(r, radius))
+                {
+                    using (var br = new SolidBrush(Alpha(bubbleFill, a)))
+                        g.FillPath(br, path);
+                    if (SilkStyle)
+                        using (var pen = new Pen(Alpha(silk.lineSoft, a), Math.Max(1f, scale)))
+                            g.DrawPath(pen, path);
+                }
+            }
+            Color bubbleInk = SilkStyle ? (mine ? silk.sealInk : Ink) : (mine ? Ink : Muted);
             // DrawText 的 centerY 是按字体 cell 高度算的，中文 / 数字字形在 cell 里偏上，
             // 直接放在几何中心会显得「字偏上」；这里补一个视觉居中偏移（按字号比例）。
-            float cyText = r.Y + r.Height / 2f + S(4);
-            DrawText(g, text, fMsg, Alpha(bubbleInk, a), r.X + padX, cyText);
+            float centerY = r.Y + r.Height / 2f;
+            DrawNameChip(g, ChipName(m, mine), mine, SilkStyle && mine,
+                r.X + padX, (int)Math.Round(centerY), a, S(SilkStyle ? 64 : 72));
+            float cyText = centerY + S(SilkStyle ? 2 : 4);
+            DrawText(g, text, fMsg, Alpha(bubbleInk, a), r.X + padX + chipW + chipGap, cyText);
             string hm = Hm(m.ts);
             float hw = Measure(g, hm, fMsgSub);
             float hx = mine ? r.X - gap - hw : r.Right + gap;
-            DrawText(g, hm, fMsgSub, Alpha(Dim, a), hx, r.Y + r.Height / 2f + S(3));
+            DrawText(g, hm, fMsgSub, Alpha(Dim, a), hx, centerY + S(3));
             return h;
         }
 
@@ -1823,11 +2096,13 @@ namespace WorkCountdown
             {
                 if (y + rowH - S(6) > body.Bottom) return;
                 int cy = y + rowH / 2;
-                // 对话码对话里显示发送者 ID（5 位数字），个人对话还是「你 / 对方」
-                DrawText(g, WhoLabel(m), fMsgSub, Alpha(mine ? Accent : Muted, a), body.X, cy);
-                DrawText(g, Fit(g, m.text ?? "", fMsg, body.Width - S(120)), fMsg, Alpha(Ink, a), body.X + S(34), cy);
                 string hm = Hm(m.ts);
-                DrawText(g, hm, fMsgSub, Alpha(Dim, a), body.Right - S(4) - Measure(g, hm, fMsgSub), cy);
+                float tW = Measure(g, hm, fMsgSub);
+                int chipW = DrawNameChip(g, ChipName(m, mine), mine, false, body.X, cy, a, S(SilkStyle ? 72 : 64));
+                float tx = body.X + chipW + S(8);
+                float maxW = body.Right - S(4) - tW - S(8) - tx;
+                DrawText(g, Fit(g, m.text ?? "", fMsg, Math.Max(S(30), maxW)), fMsg, Alpha(Ink, a), tx, cy);
+                DrawText(g, hm, fMsgSub, Alpha(Dim, a), body.Right - S(4) - tW, cy);
                 using (var pen = new Pen(Alpha(Ink, a / 12), 1f))
                     g.DrawLine(pen, body.X, y + rowH - S(2), body.Right, y + rowH - S(2));
                 return;
@@ -1840,22 +2115,50 @@ namespace WorkCountdown
         {
             if (state != PanelState.Chat && state != PanelState.History) return;
             var r = InputRect();
-            using (var path = RoundPath(r, InputRadius))
+            int radius = S(SilkStyle ? 9 : 12);
+            using (var path = RoundPath(r, radius))
             {
-                using (var br = new SolidBrush(Alpha(FieldBg, (int)(255 * a))))
-                    g.FillPath(br, path);
-                using (var pen = new Pen(Alpha(FieldBorder, (int)(255 * a)), Math.Max(1f, scale)))
-                    g.DrawPath(pen, path);
+                if (SilkStyle)
+                {
+                    // 设计稿 .nin：近白纸底 + 金线 + 金箔发送键
+                    using (var br = new SolidBrush(Alpha(Mix(theme.bgTop, Color.White, 0.66), (int)(255 * a))))
+                        g.FillPath(br, path);
+                    using (var pen = new Pen(Alpha(silk.line, (int)(255 * a)), Math.Max(1f, scale)))
+                        g.DrawPath(pen, path);
+                }
+                else
+                {
+                    using (var br = new SolidBrush(Alpha(FieldBg, (int)(255 * a))))
+                        g.FillPath(br, path);
+                    using (var pen = new Pen(Alpha(FieldBorder, (int)(255 * a)), Math.Max(1f, scale)))
+                        g.DrawPath(pen, path);
+                }
             }
             DrawText(g, string.IsNullOrEmpty(composeText) ? "写一句，回车发送…" : composeText, fField,
-                Alpha(string.IsNullOrEmpty(composeText) ? Dim : Ink, (int)(255 * a)), r.X + S(12), r.Y + r.Height / 2);
-            var send = new Rectangle(r.Right - S(34), r.Y + S(5), S(28), S(28));
-            using (var path = RoundPath(send, ButtonRadius))
+                Alpha(string.IsNullOrEmpty(composeText)
+                    ? (SilkStyle ? Alpha(Mix(Ink, theme.bgBottom, 0.34), 255) : Dim) : Ink,
+                    (int)(255 * a)), r.X + S(12), r.Y + r.Height / 2);
+            Rectangle send = SilkStyle
+                ? new Rectangle(r.Right - S(5) - S(24), r.Y + (r.Height - S(24)) / 2, S(24), S(24))
+                : new Rectangle(r.Right - S(34), r.Y + S(5), S(28), S(28));
+            if (SilkStyle)
             {
-                using (var br = new SolidBrush(Alpha(Accent, (int)(255 * a))))
+                using (var path = RoundPath(send, S(7)))
+                using (var br = new LinearGradientBrush(send,
+                    Alpha(silk.goldL, (int)(255 * a)), Alpha(silk.gold, (int)(255 * a)), 45f))
                     g.FillPath(br, path);
+                DrawPlane(g, new RectangleF(send.X + S(6), send.Y + S(6), S(12), S(12)),
+                    Alpha(Color.FromArgb(74, 42, 18), (int)(255 * a)));
             }
-            DrawPlane(g, new RectangleF(send.X + S(7), send.Y + S(7), S(14), S(14)), Alpha(OnAccent, (int)(255 * a)));
+            else
+            {
+                using (var path = RoundPath(send, ButtonRadius))
+                {
+                    using (var br = new SolidBrush(Alpha(Accent, (int)(255 * a))))
+                        g.FillPath(br, path);
+                }
+                DrawPlane(g, new RectangleF(send.X + S(7), send.Y + S(7), S(14), S(14)), Alpha(OnAccent, (int)(255 * a)));
+            }
             if (!string.IsNullOrEmpty(status) && Environment.TickCount - statusAt < 6000)
                 DrawText(g, status, fTiny, Alpha(Color.FromArgb(239, 138, 96), (int)(255 * a)),
                     r.X + S(2), r.Y - S(14));
@@ -1866,11 +2169,22 @@ namespace WorkCountdown
             int w = winWidth;
             int h = (int)heightNow;
             using (var path = RoundPath(new Rectangle(0, 0, w, h), NoteRadius))
+            {
                 PaintPanelBackdrop(g, path, new Rectangle(0, 0, w, Math.Max(1, h)), a);
-            DrawText(g, "＋ 新建对话", fHeading, Alpha(Ink, (int)(255 * a)), S(16), S(28));
-            Button(g, new Rectangle(w - S(46), S(14), S(30), S(30)), "×", false, a);
+                if (SilkStyle) PaintSilkBand(g, path, w, a, 40);
+            }
+            if (SilkStyle)
+            {
+                DrawText(g, "＋ 新建对话", fSilkTitle, Alpha(silk.ink, (int)(255 * a)), S(16), S(20));
+                DrawTextMid(g, "×", fButton, Alpha(silk.ink, (int)(210 * a)), new Rectangle(w - S(48), S(6), S(30), S(28)));
+            }
+            else
+            {
+                DrawText(g, "＋ 新建对话", fHeading, Alpha(Ink, (int)(255 * a)), S(16), S(28));
+                Button(g, new Rectangle(w - S(46), S(14), S(30), S(30)), "×", false, a);
+            }
 
-            DrawText(g, "对方的 5 位 ID / 5 位对话码", fTiny, Alpha(Dim, (int)(255 * a)), S(16), S(48));
+            DrawText(g, "对方的 5 位 ID / 5 位对话码", fTiny, Alpha(Dim, (int)(255 * a)), S(16), S(SilkStyle ? 50 : 48));
             FieldBox(g, new Rectangle(S(16), S(56), w - S(32), S(40)), string.IsNullOrEmpty(addId) ? "5 位数字或任意 5 位字符" : addId,
                 Alpha(addId.Length == 0 ? Dim : Accent, (int)(255 * a)), false, a);
             Button(g, new Rectangle(S(16), S(104), S(78), S(30)), "查在线", false, a);
@@ -1901,10 +2215,21 @@ namespace WorkCountdown
 
         private void FieldBox(Graphics g, Rectangle r, string text, Color color, bool mono, double a)
         {
-            using (var path = RoundPath(r, FieldRadius))
+            int radius = S(SilkStyle ? 9 : 10);
+            using (var path = RoundPath(r, radius))
             {
-                using (var br = new SolidBrush(Alpha(FieldBg, (int)(255 * a)))) g.FillPath(br, path);
-                using (var pen = new Pen(Alpha(FieldBorder, (int)(255 * a)), Math.Max(1f, scale))) g.DrawPath(pen, path);
+                if (SilkStyle)
+                {
+                    using (var br = new SolidBrush(Alpha(Mix(theme.bgTop, Color.White, 0.70), (int)(255 * a))))
+                        g.FillPath(br, path);
+                    using (var pen = new Pen(Alpha(silk.line, (int)(255 * a)), Math.Max(1f, scale)))
+                        g.DrawPath(pen, path);
+                }
+                else
+                {
+                    using (var br = new SolidBrush(Alpha(FieldBg, (int)(255 * a)))) g.FillPath(br, path);
+                    using (var pen = new Pen(Alpha(FieldBorder, (int)(255 * a)), Math.Max(1f, scale))) g.DrawPath(pen, path);
+                }
             }
             Font f = mono ? FontMono() : fField;
             DrawText(g, text, f, color, r.X + S(12), r.Y + r.Height / 2);
@@ -1917,6 +2242,26 @@ namespace WorkCountdown
 
         private void Button(Graphics g, Rectangle r, string text, bool primary, double a)
         {
+            if (SilkStyle)
+            {
+                if (primary)
+                {
+                    SilkSkin.PaintSeal(g, r, silk, ButtonRadius, Math.Max(1f, scale), (int)(255 * a));
+                    DrawTextMid(g, text, fButton, Alpha(silk.sealInk, (int)(255 * a)), r);
+                }
+                else
+                {
+                    using (var path = RoundPath(r, ButtonRadius))
+                    {
+                        using (var br = new SolidBrush(Alpha(Mix(theme.bgTop, Color.White, 0.60), (int)(255 * a))))
+                            g.FillPath(br, path);
+                        using (var pen = new Pen(Alpha(silk.line, (int)(255 * a)), Math.Max(1f, scale)))
+                            g.DrawPath(pen, path);
+                    }
+                    DrawTextMid(g, text, fButton, Alpha(Ink, (int)(255 * a)), r);
+                }
+                return;
+            }
             using (var path = RoundPath(r, ButtonRadius))
             {
                 var fill = primary ? Accent

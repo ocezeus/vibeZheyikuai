@@ -17,6 +17,7 @@ namespace WorkCountdown
     {
         public string id;           // zhusha / qingjin / ...
         public string name;         // 朱砂金辉
+        public string shortName;    // 朱砂（色卡 / 胶囊里的两字短名）
         public Color main;          // 主色（绢面主调）
         public Color deep;          // 暗部
         public Color pale;          // 浅色
@@ -27,6 +28,15 @@ namespace WorkCountdown
         public Color paper;         // 纸面（设置/纸条内容区）
         public Color paper2;
         public Color paperInk;      // 纸面上的字（和绢面字色分开）
+        // ---- 设置窗口 / 纸卡用的派生色（对应设计稿 silk-themes.css 里的 --rail / --line / --glass）----
+        public Color rail;          // 左栏底（比纸面深半档）
+        public Color card;          // 纸卡底（接近白，但暖）
+        public Color cardTop;       // 纸卡渐变上端
+        public Color cardBottom;    // 纸卡渐变下端
+        public Color line;          // 金线（卡片描边 / 分隔）
+        public Color lineSoft;      // 极淡分隔线
+        public Color input;         // 输入框底
+        public Color sealInk;       // 压在 main→deep 色块上的字（浅米）
         public bool lightText;      // true = 深色绢、用浅字；false = 浅色绢、用深字
         public string artFile;      // assets\silk\silk-zhusha.jpg
         public ThemeDef theme;      // 给现有绘制代码用的映射
@@ -86,6 +96,7 @@ namespace WorkCountdown
             var s = new SilkTheme();
             s.id = id;
             s.name = name;
+            s.shortName = name != null && name.Length > 2 ? name.Substring(0, 2) : (name ?? "");
             s.main = Hex(main);
             s.deep = Hex(deep);
             s.pale = Hex(pale);
@@ -98,6 +109,15 @@ namespace WorkCountdown
             s.paperInk = Hex(paperInk);
             s.lightText = lightText;
             s.artFile = "silk-" + id + ".jpg";
+            // 纸卡 / 左栏 / 金线：设计稿里都是同一套四色算出来的，这里按同样的比例推
+            s.rail = Mix(s.paper, s.paper2, 0.52);
+            s.card = Mix(s.paper, Color.White, 0.62);
+            s.cardTop = Mix(s.card, Color.White, 0.30);
+            s.cardBottom = Mix(s.card, s.paper2, 0.26);
+            s.line = Color.FromArgb(74, s.goldD);
+            s.lineSoft = Color.FromArgb(26, s.paperInk);
+            s.input = Mix(s.paper, Color.White, 0.52);
+            s.sealInk = s.pale;
 
             Color bottom = lightText ? s.deep : s.paper2;
             var t = new ThemeDef();
@@ -394,6 +414,109 @@ namespace WorkCountdown
             p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
             p.CloseFigure();
             return p;
+        }
+
+        /// <summary>
+        /// 主题色块（main→deep）：选中的左栏项、主按钮、印章、自己的名字块都用它。
+        /// border = true 时描一圈亮金细边（设计稿里的 inset 金线）。
+        /// </summary>
+        public static void PaintSeal(Graphics g, Rectangle r, SilkTheme t, int radius, float scale,
+            int alpha = 255, bool border = true)
+        {
+            if (t == null || r.Width <= 0 || r.Height <= 0 || alpha <= 0) return;
+            alpha = Math.Max(0, Math.Min(255, alpha));
+            using (var path = Round(r, radius))
+            {
+                using (var br = new LinearGradientBrush(r,
+                    Color.FromArgb(alpha, t.main), Color.FromArgb(alpha, t.deep), 35f))
+                    g.FillPath(br, path);
+                if (border)
+                    using (var pen = new Pen(Color.FromArgb((int)(alpha * 0.46), t.goldL), Math.Max(1f, scale)))
+                        g.DrawPath(pen, path);
+            }
+        }
+
+        /// <summary>纸卡：暖白渐变 + 金线细边（设置页的每张卡）。</summary>
+        public static void PaintPaperCard(Graphics g, Rectangle r, SilkTheme t, int radius, float scale, int alpha = 255)
+        {
+            if (t == null || r.Width <= 0 || r.Height <= 0) return;
+            alpha = Math.Max(0, Math.Min(255, alpha));
+            using (var path = Round(r, radius))
+            {
+                using (var br = new LinearGradientBrush(r,
+                    Color.FromArgb(alpha, t.cardTop), Color.FromArgb(alpha, t.cardBottom), 90f))
+                    g.FillPath(br, path);
+                using (var pen = new Pen(Color.FromArgb(alpha, t.line), Math.Max(1f, scale)))
+                    g.DrawPath(pen, path);
+            }
+        }
+
+        /// <summary>绢样小卡：铺绢面 + 底部压深 + 名字压在底部（设置页 7 张、胶囊面板 7 张）。</summary>
+        public static void DrawSampleTile(Graphics g, Rectangle r, SilkTheme t, bool selected, string label,
+            Font font, Color labelInk, float scale, int alpha = 255)
+        {
+            if (t == null || r.Width <= 0 || r.Height <= 0) return;
+            alpha = Math.Max(0, Math.Min(255, alpha));
+            int radius = Math.Max(3, (int)Math.Round(r.Height * (selected ? 0.14f : 0.12f)));
+            Bitmap art = Art(t, r.Width, r.Height);
+            using (var path = Round(r, radius))
+            {
+                if (art != null)
+                {
+                    var saved = g.Save();
+                    g.SetClip(path, CombineMode.Intersect);
+                    using (var ia = new ImageAttributes())
+                    {
+                        var cm = new ColorMatrix();
+                        cm.Matrix33 = alpha / 255f;
+                        ia.SetColorMatrix(cm);
+                        g.DrawImage(art, new Rectangle(r.X, r.Y, r.Width, r.Height),
+                            0, 0, art.Width, art.Height, GraphicsUnit.Pixel, ia);
+                    }
+                    g.Restore(saved);
+                }
+                else
+                {
+                    using (var b = new LinearGradientBrush(r, Color.FromArgb(alpha, t.main),
+                        Color.FromArgb(alpha, t.deep), 90f))
+                        g.FillPath(b, path);
+                }
+                // 底部渐隐：让两字短名压在花绢上也能读（HTML 的 .tile::after）。
+                // 深色绢用深色渐隐 + 浅字；浅色绢用浅色渐隐 + 深字。
+                Color fadeColor = t.lightText ? t.deep : t.pale;
+                int fadeTop = r.Y + (int)Math.Round(r.Height * 0.34f);
+                using (var b = new LinearGradientBrush(new Rectangle(r.X, fadeTop, r.Width, Math.Max(1, r.Bottom - fadeTop)),
+                    Color.FromArgb(0, fadeColor), Color.FromArgb((int)(alpha * (t.lightText ? 0.86 : 0.94)), fadeColor), 90f))
+                {
+                    var saved2 = g.Save();
+                    g.SetClip(path, CombineMode.Intersect);
+                    g.FillRectangle(b, new Rectangle(r.X, fadeTop, r.Width, r.Bottom - fadeTop));
+                    g.Restore(saved2);
+                }
+                if (!string.IsNullOrEmpty(label) && font != null)
+                {
+                    var box = new Rectangle(r.X + 2, r.Bottom - (int)Math.Round(15 * scale) - 2,
+                        r.Width - 4, (int)Math.Round(15 * scale));
+                    var sf = new StringFormat();
+                    sf.Alignment = StringAlignment.Center;
+                    sf.LineAlignment = StringAlignment.Center;
+                    using (var fb = new SolidBrush(Color.FromArgb(alpha, labelInk)))
+                        g.DrawString(label, font, fb, box, sf);
+                }
+                if (selected)
+                {
+                    using (var pen = new Pen(Color.FromArgb(alpha, t.gold), Math.Max(1.6f, 1.6f * scale)))
+                        g.DrawPath(pen, path);
+                    using (var outer = Round(new Rectangle(r.X + 2, r.Y + 2, r.Width - 4, r.Height - 4), Math.Max(2, radius - 1)))
+                    using (var pen = new Pen(Color.FromArgb((int)(alpha * 0.55), t.goldL), Math.Max(1f, scale)))
+                        g.DrawPath(pen, outer);
+                }
+                else
+                {
+                    using (var pen = new Pen(Color.FromArgb((int)(alpha * 0.35), t.goldD), Math.Max(1f, scale)))
+                        g.DrawPath(pen, path);
+                }
+            }
         }
 
         /// <summary>设置页的绢样缩略图：圆角 + 金线。</summary>
