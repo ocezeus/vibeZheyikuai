@@ -6,9 +6,30 @@
 > - **改完仍然编译 + 跑测试 + 装机**：`.\test\build-tests.ps1` 两套全绿，再用 `.\tools\install-dev.ps1` 替换正在跑的悬浮窗。
 > - 每次收尾都要把这一轮改动补进本文件，避免「改了但没人记得」。
 
-## 当前版本：v5.4.1
+## 当前版本：v5.4.2
 
-已发版：`https://github.com/ocezeus/vibeZheyikuai/releases/tag/v5.4.1`
+已发版：`https://github.com/ocezeus/vibeZheyikuai/releases/tag/v5.4.2`
+
+### 2026-11-30 · v5.4.2 · 修复设置页勾选框文字重叠（真窗口才看得见）
+
+v5.4.1 没解决用户报的「设置页大量 UI 重叠」。用户录屏后定位到真正原因：不是排版坐标，而是**绢本自绘勾选框 / 单选钮的透明背景模拟**。
+
+**根因**
+- `SkinCheckBox` / `SkinRadio` 是「`BackColor = Transparent` + `UserPaint` + `OptimizedDoubleBuffer`」的部分绘制控件：只画勾选格和文字，其余像素靠 WinForms 的透明背景模拟（让父容器画进来）。
+- 150% 缩放下这条路径贴错底：窗口别处的像素（左栏选中的红块、底栏「保存」按钮的文字……）会出现在勾选框区域，再叠上控件自己的文字，整页看起来就是「大量 UI 重叠」。
+- 为什么之前没测出来：`DrawToBitmap` 会把每个控件单独画进位图，直接绕开透明模拟，所以离屏截图永远是干净的；只有真窗口（DWM 合成 / PrintWindow）才复现。
+
+**修法（`src/SettingsForm.cs`）**
+- 新增 `SkinPaint.CardBackdrop`：按控件在卡片里的 y 位置，用主题 `cardTop → cardBottom` 竖向渐变铺满自己（和卡片底色完全一致，看不出接缝）。
+- `SyncStyle()` 在绢本下打开 `ControlStyles.Opaque`，让 WinForms 不再走透明背景模拟；原版照旧交给系统绘制（`Opaque` 关掉，`UserPaint` 不动）。
+- 两个控件的 `OnPaint` 先铺底再画勾选格 / 文字；去掉了所有调试代码。
+
+**验证**
+- 新增 Check：真窗口 `PrintWindow` 与离屏 `DrawToBitmap` 对比工作日的七个勾选框区域，**差异 0%（阈值 3%）**；这类「只有真窗口才看得见」的问题以前测不出来。
+- 逐页真窗口截图复查：考勤 / 固定日程 / 提醒 / 外观 / 日程 / 工资 / 纸条全部正常；在设置里切回「原版」也没有残影。
+- `Test 688`；`Check 432`（本机 10 条依赖桌面会话的旧用例在锁屏下失败，与 v5.4.0 干净工作树完全一致）。
+
+**v5.4.1 的内容仍然有效**：设置页排版挤压（对话列表 / 公共中继说明 / 外观页行距）、纸条文字垂直居中，都在这一版里。
 
 ### 2026-11-30 · v5.4.1 · 设置页排版 / 纸条文字垂直居中
 

@@ -421,8 +421,8 @@ internal static class Test
         {
             Check("更新仓库", UpdateService.Owner + "/" + UpdateService.Repo, "ocezeus/vibeZheyikuai");
             Check("更新页地址", UpdateService.RepoUrl, "https://github.com/ocezeus/vibeZheyikuai");
-            Check("当前版本", UpdateService.CurrentVersion + "/" + AppInfo.Version, "5.4.1/5.4.1");
-            Check("程序集版本是 5.4.1.0", typeof(AppInfo).Assembly.GetName().Version.ToString(), "5.4.1.0");
+            Check("当前版本", UpdateService.CurrentVersion + "/" + AppInfo.Version, "5.4.2/5.4.2");
+            Check("程序集版本是 5.4.2.0", typeof(AppInfo).Assembly.GetName().Version.ToString(), "5.4.2.0");
 
             Check("IsNewer 3.6.1 比 3.6.0 新", UpdateService.IsNewer("3.6.1", "3.6.0").ToString(), "True");
             Check("IsNewer 相同版本不算新", UpdateService.IsNewer("3.6.0", "3.6.0").ToString(), "False");

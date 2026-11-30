@@ -3574,6 +3574,33 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
     /// 勾选框：原版走系统画法；绢本时自绘成「暖纸小方框 + 金线 + 主题色勾」，
     /// 不然满页系统蓝会跟绢本的暖纸金线打架。
     /// </summary>
+    /// <summary>
+    /// 自绘勾选框 / 单选钮的公共底：铺一块和卡片一致的暖纸（绢本 = cardTop→cardBottom 竖向渐变）。
+    /// 为什么必须自己铺：这些控件是「透明背景 + 自绘 + 双缓冲」的部分绘制控件，WinForms 的透明模拟
+    /// 在 150% 缩放下会把窗口别处的像素（左栏红块、底栏「保存」等）贴进控件区域，再叠上文字，
+    /// 看上去就是设置页「大量文字重叠」。改成 Opaque 自铺底后不再走那条路径。
+    /// </summary>
+    internal static class SkinPaint
+    {
+        public static void CardBackdrop(Control c, Graphics g)
+        {
+            int w = Math.Max(1, c.Width), h = Math.Max(1, c.Height);
+            if (!Ui.Silk || c.Parent == null)
+            {
+                using (var b = new SolidBrush(Ui.CardBg)) g.FillRectangle(b, 0, 0, w, h);
+                return;
+            }
+            var t = Ui.SilkTheme;
+            float cardH = Math.Max(1f, c.Parent.ClientSize.Height);
+            float y0 = Math.Max(0f, Math.Min(1f, c.Top / cardH));
+            float y1 = Math.Max(0f, Math.Min(1f, (c.Top + c.Height) / cardH));
+            Color top = Themes.Mix(t.cardTop, t.cardBottom, y0);
+            Color bottom = Themes.Mix(t.cardTop, t.cardBottom, y1);
+            using (var br = new LinearGradientBrush(new Rectangle(0, 0, w, h), top, bottom, 90f))
+                g.FillRectangle(br, 0, 0, w, h);
+        }
+    }
+
     public class SkinCheckBox : CheckBox
     {
         public SkinCheckBox()
@@ -3588,15 +3615,18 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         /// </summary>
         public void SyncStyle()
         {
-            if (!Ui.Silk) return;
+            // UserPaint 一直开着（原版 CheckBox / RadioButton 本来就自绘，关掉会整块不画）；
+            // Opaque 只在绢本打开：勾选框自己铺卡片底，不再让 WinForms 模拟透明背景。
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
                 | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            SetStyle(ControlStyles.Opaque, Ui.Silk);
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             if (!Ui.Silk || Width <= 0 || Height <= 0) { base.OnPaint(e); return; }
             Graphics g = e.Graphics;
+            SkinPaint.CardBackdrop(this, g);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             float k = g.DpiX / 96f;
@@ -3642,15 +3672,18 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
         public void SyncStyle()
         {
-            if (!Ui.Silk) return;
+            // UserPaint 一直开着（原版 CheckBox / RadioButton 本来就自绘，关掉会整块不画）；
+            // Opaque 只在绢本打开：勾选框自己铺卡片底，不再让 WinForms 模拟透明背景。
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
                 | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            SetStyle(ControlStyles.Opaque, Ui.Silk);
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             if (!Ui.Silk || Width <= 0 || Height <= 0) { base.OnPaint(e); return; }
             Graphics g = e.Graphics;
+            SkinPaint.CardBackdrop(this, g);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             float k = g.DpiX / 96f;

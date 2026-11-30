@@ -14,6 +14,7 @@ class Check
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hWnd, int nIndex);
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hWnd, IntPtr after,
         int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr hWnd, IntPtr hdc, uint flags);
     static readonly IntPtr HwndTopMost = new IntPtr(-1);
     static readonly IntPtr HwndNotTopMost = new IntPtr(-2);
     const int GwlExStyle = -20;
@@ -3562,6 +3563,57 @@ class Check
                 }
             }
             Ok("纸条单行文字垂直居中（墨迹中线 ±3px：名字块 / 正文 / 时间 / 输入框同一套算法）", allOk, trace);
+        }
+
+        // ---- 5o. v5.4.2 绢本勾选框 / 单选钮的真窗口渲染 = 离屏渲染（防「透明底贴错 → 文字重叠」回归）----
+        {
+            // 这条必须看真窗口：DrawToBitmap 会绕开 WinForms 的透明背景模拟，测不出贴错。
+            var liveSet = new Settings();
+            liveSet.lark.enabled = false;
+            liveSet.calendarEnabled = false;
+            liveSet.ui.silk = true;
+            liveSet.ui.silkTheme = "zhusha";
+            liveSet.Normalize();
+            using (var dlg = new SettingsForm(new SettingsStore(), liveSet))
+            {
+                dlg.Show();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(250);
+                Application.DoEvents();
+                var days = (CheckBox[])Get(dlg, "cbDays");
+                var clientRect = dlg.RectangleToScreen(dlg.ClientRectangle);
+                int w = dlg.Width, h = dlg.Height;
+                using (var live = new Bitmap(w, h))
+                using (var off = new Bitmap(w, h))
+                {
+                    using (var g = Graphics.FromImage(live))
+                    {
+                        IntPtr hdc = g.GetHdc();
+                        PrintWindow(dlg.Handle, hdc, 2);
+                        g.ReleaseHdc(hdc);
+                    }
+                    dlg.DrawToBitmap(off, new Rectangle(0, 0, w, h));
+                    // 工作日那一排勾选框：真窗口和离屏渲染必须长得一样（贴错底时这里会大面积不同）
+                    var r0 = days[0].RectangleToScreen(days[0].ClientRectangle);
+                    var r1 = days[days.Length - 1].RectangleToScreen(days[days.Length - 1].ClientRectangle);
+                    int x0 = r0.Left - clientRect.Left, y0 = r0.Top - clientRect.Top;
+                    int x1 = r1.Right - clientRect.Left, y1 = r1.Bottom - clientRect.Top;
+                    x0 = Math.Max(0, x0); y0 = Math.Max(0, y0);
+                    x1 = Math.Min(w, x1); y1 = Math.Min(h, y1);
+                    int total = 0, diff = 0;
+                    for (int y = y0; y < y1; y++)
+                        for (int x = x0; x < x1; x++)
+                        {
+                            total++;
+                            Color a = live.GetPixel(x, y), b = off.GetPixel(x, y);
+                            if (Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B) > 90) diff++;
+                        }
+                    double ratio = total == 0 ? 1 : diff / (double)total;
+                    Ok("绢本勾选框真窗口渲染与离屏渲染一致（没有贴错底 / 文字重叠）", total > 0 && ratio < 0.03,
+                        "差异 " + (ratio * 100).ToString("0.##") + "%（" + diff + "/" + total + " 像素，阈值 3%）");
+                }
+                dlg.Close();
+            }
         }
 
         // ---- 15. 多份日历订阅 + 晚同步补提醒 ----
