@@ -6,9 +6,25 @@
 > - **改完仍然编译 + 跑测试 + 装机**：`.\test\build-tests.ps1` 两套全绿，再用 `.\tools\install-dev.ps1` 替换正在跑的悬浮窗。
 > - 每次收尾都要把这一轮改动补进本文件，避免「改了但没人记得」。
 
-## 当前版本：v5.2.0
+## 当前版本：v5.3.0
 
-已发版：`https://github.com/ocezeus/vibeZheyikuai/releases/tag/v5.2.0`
+已发版：`https://github.com/ocezeus/vibeZheyikuai/releases/tag/v5.3.0`
+
+### 2026-11-30 · v5.3.0 · 绢本皮肤 / 7 套主题 / 原版·绢本开关
+
+设置 → 外观新增「皮肤风格：原版 / 绢本」。原版保留 39 套配色和原设置界面；绢本用 7 张参考图里裁出的无字绢面（JPG 嵌入 exe），卡片 / 收起条 / 纸条头铺绢面，深色主题浅字、浅色主题深字，进度条按深浅主题换向。
+
+**实现（`src/SilkSkin.cs` / `SilkThemePicker.cs` / `Widget.cs` / `SettingsForm.cs` / `NotePanelForm.cs` / `Models.cs` / `SettingsApplyPlan.cs`）**
+- 7 套：朱砂金辉 / 青金月白 / 石榴绯霞 / 孔雀翠影 / 紫檀香雾 / 琥珀秋赭 / 宝相青珊。
+- `UiSettings.silk` / `silkTheme`；`SettingsChangePlanner.DisplayChanged` 纳入开关和主题，保存后悬浮窗立即换。
+- 绢面 `assets\silk\silk-<id>.jpg`（1200×920）由 `build.ps1` / `test\build-tests.ps1` 以 `WorkCountdown.Silk.<id>.jpg` 编进 exe；外部 `assets\silk` 作为回退。
+- 悬浮卡片 / 收起横条 / 小纸条头：`DrawImage` + 横向/顶部压光 + 右上收光 + 金线；进度条深度：朱砂、琥珀左深右浅，其余 5 套左浅右深。
+- 设置窗口保持原版（只在外观页顶部加「皮肤风格」卡和 7 张绢样）；纸条内容区仍是暖纸深墨。
+
+**验证**：`Test 688 / Check 413` 全绿；`.\package.ps1 -Version 5.3.0` 重新打包并发布；实现截图见 `design\theme-packs-silk\shots\impl-*.png`。
+
+**未做**：提醒卡 / 右键胶囊的绢面版本；`manual-poster.png` 仍是一图说明书的 v5.0 内容。
+
 
 ### 2026-11-26 · v5.2.0 · 大字报 / 对话全铺开 / 圆点闪烁 / 每天 12:00 自动更新
 

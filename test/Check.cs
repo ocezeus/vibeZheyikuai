@@ -3120,25 +3120,29 @@ class Check
                 var look = tabs.TabPages[3];
                 string cardTitles = "";
                 foreach (Control c in look.Controls) cardTitles += (cardTitles.Length == 0 ? "" : "/") + c.Text;
-                Ok("外观页 4 张卡：主题配色 / 外观与提醒 / 配置备份 / 软件更新",
-                    look.Controls.Count == 4 && cardTitles == "主题配色/外观与提醒/配置备份/软件更新",
+                Ok("外观页 6 张卡：皮肤风格 / 主题配色 / 绢本主题 / 外观与提醒 / 配置备份 / 软件更新",
+                    look.Controls.Count == 6 && cardTitles == "皮肤风格/主题配色/绢本主题/外观与提醒/配置备份/软件更新",
                     look.Controls.Count + " 张：" + cardTitles);
 
-                int themeCardY = -1, lookCardY = -1, backupCardY = -1, themeCardH = -1, updateCardY = -1;
+                int skinCardY = -1, themeCardY = -1, silkCardY = -1, lookCardY = -1, backupCardY = -1, themeCardH = -1, updateCardY = -1;
                 foreach (Control c in look.Controls)
                 {
-                    if (c.Text == "主题配色") { themeCardY = c.Top; themeCardH = c.Height; }
+                    if (c.Text == "皮肤风格") skinCardY = c.Top;
+                    else if (c.Text == "主题配色") { themeCardY = c.Top; themeCardH = c.Height; }
+                    else if (c.Text == "绢本主题") silkCardY = c.Top;
                     else if (c.Text == "外观与提醒") lookCardY = c.Top;
                     else if (c.Text == "配置备份") backupCardY = c.Top;
                     else if (c.Text == "软件更新") updateCardY = c.Top;
                 }
-                Ok("「主题配色」卡在 y=8（原「界面风格」位置），外观 / 备份卡整体上移",
-                    Math.Abs(themeCardY - dip(8)) <= 1 && Math.Abs(themeCardH - dip(252)) <= 1
-                    && Math.Abs(lookCardY - dip(268)) <= 1 && Math.Abs(backupCardY - dip(500)) <= 1,
-                    "主题 y=" + themeCardY + " h=" + themeCardH + " / 外观 y=" + lookCardY + " / 备份 y=" + backupCardY
-                    + "（DPI×" + dpiK.ToString("0.##") + "）");
-                Ok("「软件更新」卡在备份卡下面（y=620），自动更新开关可见",
-                    Math.Abs(updateCardY - dip(620)) <= 1 && updateCardY > backupCardY,
+                Ok("「皮肤风格」在 y=8；主题 / 绢本卡在 y=92；外观 y=354 / 备份 y=586",
+                    Math.Abs(skinCardY - dip(8)) <= 1
+                    && Math.Abs(themeCardY - dip(92)) <= 1 && Math.Abs(silkCardY - dip(92)) <= 1
+                    && Math.Abs(themeCardH - dip(252)) <= 1
+                    && Math.Abs(lookCardY - dip(354)) <= 1 && Math.Abs(backupCardY - dip(586)) <= 1,
+                    "皮肤 y=" + skinCardY + " / 主题 y=" + themeCardY + " h=" + themeCardH + " / 绢本 y=" + silkCardY
+                    + " / 外观 y=" + lookCardY + " / 备份 y=" + backupCardY + "（DPI×" + dpiK.ToString("0.##") + "）");
+                Ok("「软件更新」卡在备份卡下面（y=706），自动更新开关可见",
+                    Math.Abs(updateCardY - dip(706)) <= 1 && updateCardY > backupCardY,
                     "update y=" + updateCardY + " backup=" + backupCardY);
 
                 Ok("没有「界面风格」：skinPicker / lblThemeLocked / SkinPicker 类型都不存在",

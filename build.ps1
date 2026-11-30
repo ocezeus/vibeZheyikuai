@@ -111,6 +111,8 @@ $sources = @(
     (Join-Path $src 'Program.cs'),
     (Join-Path $src 'AssemblyInfo.cs'),
     (Join-Path $src 'Models.cs'),
+    (Join-Path $src 'SilkSkin.cs'),
+    (Join-Path $src 'SilkThemePicker.cs'),
     (Join-Path $src 'SettingsStore.cs'),
     (Join-Path $src 'SettingsApplyPlan.cs'),
     (Join-Path $src 'ReminderEngine.cs'),
@@ -162,6 +164,17 @@ $cscArgs = @(
     '/reference:System.Web.Extensions.dll',
     '/reference:System.Security.dll'
 ) + $sources
+
+# ---------- 绢本 7 张绢面：嵌入 exe（SilkSkin 也支持 assets\silk\ 文件回退） ----------
+$silkDir = Join-Path $assets 'silk'
+if (Test-Path $silkDir) {
+    foreach ($id in @('zhusha','qingjin','shiliu','kongque','zitan','hupo','baoxiang')) {
+        $jpg = Join-Path $silkDir ("silk-$id.jpg")
+        if (Test-Path $jpg) {
+            $cscArgs += ('/resource:' + $jpg + ',WorkCountdown.Silk.' + $id + '.jpg')
+        }
+    }
+}
 
 # 正在运行的旧实例会锁住 exe，先按路径精确关掉它（只关这个 dist 里的）
 Get-Process -Name WorkCountdown -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | ForEach-Object {

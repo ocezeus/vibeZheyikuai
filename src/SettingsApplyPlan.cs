@@ -97,6 +97,8 @@ namespace WorkCountdown
             // v5.0 起主题文件（themes\*.theme.json）是独立数据，不参与配置 diff；
             // 导入 / 删除主题后由调用方自己 Themes.Reload() 再刷新显示。
             plan.DisplayChanged = !SameText(prevUi.theme, nextUi.theme, false)
+                || prevUi.silk != nextUi.silk
+                || !SameText(prevUi.silkTheme, nextUi.silkTheme, false)
                 || prevUi.opacity != nextUi.opacity
                 || !SameText(prevUi.bgStyle, nextUi.bgStyle, false)
                 || prevUi.showLunch != nextUi.showLunch

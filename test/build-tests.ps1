@@ -69,6 +69,16 @@ $common = @(
     '/nologo', '/target:exe', '/platform:anycpu', '/optimize+', '/codepage:65001',
     ('/win32manifest:' + $manifest)
 )
+# 绢本绢面：测试程序也带上，截图探针才能看到真实效果（缺图时 SilkSkin 自动回落）
+$silkDir = Join-Path $assets 'silk'
+if (Test-Path $silkDir) {
+    foreach ($id in @('zhusha','qingjin','shiliu','kongque','zitan','hupo','baoxiang')) {
+        $jpg = Join-Path $silkDir ("silk-$id.jpg")
+        if (Test-Path $jpg) {
+            $common += ('/resource:' + $jpg + ',WorkCountdown.Silk.' + $id + '.jpg')
+        }
+    }
+}
 
 # 两套测试共用的可控同步 adapter / 调度器
 $testKit = @((Join-Path $testDir 'SyncFakes.cs'), (Join-Path $testDir 'SettingsStoreFakes.cs'), (Join-Path $testDir 'SettingsApplyFakes.cs'))

@@ -72,6 +72,9 @@ namespace WorkCountdown
         private readonly Func<Settings> settingsProvider;
         private bool glass;                      // 磨砂玻璃底座（背景风格 = glass）
         private ThemeDef theme;
+        private SilkTheme silk;                  // 绢本皮肤（null = 原版）
+        private Bitmap silkBand;                 // 纸条头绢面缓存
+        private string silkBandKey;
         private readonly Rectangle card;
         private bool topMost;
         private bool columns;
@@ -162,8 +165,10 @@ namespace WorkCountdown
             Settings initial = settingsProvider == null ? new Settings() : settingsProvider();
             if (initial == null) initial = new Settings();
             this.glass = Frost.On(initial.ui);
-            // 调用方传进来的主题优先；没传就按设置里的主题。
-            this.theme = theme != null ? theme : Themes.Current(initial.ui);
+            // 绢本：纸条头铺绢面，内容区走纸面主题（深墨字），两套字色分开。
+            this.silk = SilkSkin.On(initial.ui) ? SilkSkin.Current(initial.ui) : null;
+            this.theme = silk != null ? SilkSkin.PaperThemeFor(initial.ui)
+                : (theme != null ? theme : Themes.Current(initial.ui));
             this.card = card;
             this.topMost = topMost;
             this.onSend = onSend;
@@ -266,7 +271,9 @@ namespace WorkCountdown
         {
             if (IsDisposed || next == null) return;
             glass = Frost.On(next.ui);
-            theme = resolvedTheme != null ? resolvedTheme : Themes.Current(next.ui);
+            silk = SilkSkin.On(next.ui) ? SilkSkin.Current(next.ui) : null;
+            theme = silk != null ? SilkSkin.PaperThemeFor(next.ui)
+                : (resolvedTheme != null ? resolvedTheme : Themes.Current(next.ui));
             topMost = next.ui.alwaysOnTop;
             TopMost = topMost;
             columns = next.note != null && string.Equals(next.note.style, "columns", StringComparison.OrdinalIgnoreCase);
@@ -1356,7 +1363,10 @@ namespace WorkCountdown
                 var saved = g.Save();
                 g.TranslateTransform(slide, 0);
                 using (var path = RoundPath(new Rectangle(0, 0, w, h), NoteRadius))
+                {
                     PaintPanelBackdrop(g, path, new Rectangle(0, 0, w, Math.Max(1, h)), alpha);
+                    if (silk != null) PaintSilkBand(g, path, w, alpha);
+                }
 
                 DrawHeader(g, alpha);
                 if (state == PanelState.Add) DrawAddSheet(g, alpha);
@@ -1402,34 +1412,67 @@ namespace WorkCountdown
         private void DrawHeader(Graphics g, double a)
         {
             var r = HeaderRect();
-            DrawPlane(g, new RectangleF(r.X, r.Y + S(3), S(24), S(26)), Alpha(Accent, (int)(255 * a)));
+            Color hInk = silk != null ? silk.ink : Ink;
+            Color hDim = silk != null ? Alpha(silk.ink, (int)(160 * a)) : Alpha(Dim, (int)(255 * a));
+            Color hAccent = silk != null ? silk.goldL : Accent;
+            DrawPlane(g, new RectangleF(r.X, r.Y + S(3), S(24), S(26)), Alpha(hAccent, (int)(255 * a)));
             // 标题字体跟皮肤走（宣纸宋体、仪表 Bahnschrift）；默认皮肤还是原来的加粗中文字体
-            DrawText(g, "小纸条", fHeading, Alpha(Ink, (int)(255 * a)), r.X + S(32), r.Y + S(16));
+            DrawText(g, "小纸条", fHeading, Alpha(hInk, (int)(255 * a)), r.X + S(32), r.Y + S(16));
             Rectangle nick = NickRect();
             // 副标题：有昵称就显示「我的 ID · 昵称」，没有还是「我的 ID · 这台电脑」
             string sub = "我的 ID " + note.id;
             if (!string.IsNullOrEmpty(note.nickname)) sub += " · " + note.nickname;
             double subW = Math.Max(S(40), nick.X - S(8) - (r.X + S(32)));
-            DrawText(g, Fit(g, sub, fSub, (float)subW), fSub, Alpha(Dim, (int)(255 * a)), r.X + S(32), r.Y + S(28));
+            DrawText(g, Fit(g, sub, fSub, (float)subW), fSub, hDim, r.X + S(32), r.Y + S(28));
             int unread = note.TotalUnread();
             if (unread > 0 && state != PanelState.Add)
             {
                 string txt = unread + " 条未读";
-                DrawText(g, txt, fTiny, Alpha(Dim, (int)(255 * a)),
+                DrawText(g, txt, fTiny, hDim,
                     nick.X - S(8) - Measure(g, txt, fTiny), r.Y + S(16));
             }
             if (state != PanelState.Add)
             {
                 // 「新建对话」旁边跟一颗昵称胶囊：双击就能改本机昵称（不用进设置页）
                 bool set = !string.IsNullOrEmpty(note.nickname);
-                Color nickBg = Alpha(Ink, (int)(255 * a * (set ? 0.10 : 0.05)));
+                Color nickBg = Alpha(hInk, (int)(255 * a * (set ? 0.10 : 0.05)));
                 DrawPill(g, nick, set ? "昵称 " + note.nickname : "＋ 昵称",
-                    Alpha(set ? Ink : Muted, (int)(255 * a)), nickBg, a, !set);
+                    Alpha(set ? hInk : hDim, (int)(255 * a)), nickBg, a, !set);
                 // 「＋ 新建对话」：强调色淡底 + 强调色字
                 DrawPill(g, new Rectangle(r.Right - S(96), r.Y + S(2), S(96), S(28)), "＋ 新建对话",
-                    Alpha(Accent, (int)(255 * a)),
-                    Alpha(Accent, (int)(255 * a * 0.16)), a, false);
+                    Alpha(hAccent, (int)(255 * a)),
+                    Alpha(hAccent, (int)(255 * a * 0.16)), a, false);
             }
+        }
+
+        /// <summary>纸条头绢面：只盖住顶部 56 DIP，下面还是纸面。</summary>
+        private void PaintSilkBand(Graphics g, GraphicsPath path, int w, double a)
+        {
+            int h = S(56);
+            string key = silk.id + "|" + w + "x" + h;
+            if (silkBand == null || silkBandKey != key)
+            {
+                if (silkBand != null) silkBand.Dispose();
+                silkBand = new Bitmap(w, h, PixelFormat.Format32bppPArgb);
+                using (var bg = Graphics.FromImage(silkBand))
+                {
+                    bg.Clear(Color.Transparent);
+                    SilkSkin.PaintSurface(bg, null, new Rectangle(0, 0, w, h), silk, (float)scale, true, false);
+                }
+                silkBandKey = key;
+            }
+            var saved = g.Save();
+            g.SetClip(path, CombineMode.Intersect);
+            using (var ia = new ImageAttributes())
+            {
+                var cm = new ColorMatrix();
+                cm.Matrix33 = (float)Math.Max(0, Math.Min(1, a));
+                ia.SetColorMatrix(cm);
+                g.DrawImage(silkBand, new Rectangle(0, 0, w, h), 0, 0, w, h, GraphicsUnit.Pixel, ia);
+            }
+            using (var pen = new Pen(Color.FromArgb((int)(120 * a), silk.goldL), Math.Max(1f, scale)))
+                g.DrawLine(pen, 0, h - 1, w, h - 1);
+            g.Restore(saved);
         }
 
         /// <summary>头部「昵称」胶囊的位置（就在「＋ 新建对话」左边）。</summary>

@@ -1,0 +1,240 @@
+/* ==========================================================================
+   上班工具箱 · 绢本 —— 七套主题令牌
+   绢面直接用参考图裁出的 1200×920 无字绢样（assets/silk-*.jpg），
+   四色仍然原样保留，只负责纸面 / 金线 / 印章 / 标题。
+   切主题 = <body data-theme="...">，子元素可嵌套（色卡、并排对比）。
+   ========================================================================== */
+
+:root{
+  --fUI:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --fSerif:"Noto Serif SC","Songti SC","SimSun",serif;
+  --fDisp:"LXGW Neo ZhiSong Plus","Noto Serif SC","Songti SC",serif;
+  --fNum:"Noto Serif SC","Cambria","Times New Roman",serif;
+  --gold:#C79A55; --goldL:#F0D6A4; --goldD:#8E6430; --goldInk:#F0D6A4;
+}
+
+/* ========================================================================
+   01 · 朱砂金辉  Zhu Sha · Gold     深字/浅字：浅字（红绢偏深）
+   ======================================================================== */
+[data-theme="zhusha"]{
+  --deep:#571408; --main:#B9412E; --mid:#C96A45; --hot:#E2A071;
+  --gold:#C79A55; --goldL:#F0D6A4; --goldD:#8E6430; --goldInk:#F0D6A4;
+  --pale:#F4E7D2; --pale2:#EAD6B6;
+  --paper:#FBF2E2; --paper2:#F6E9D5; --rail:#F4E5CB;
+  --ink:#472B23; --ink2:#7A5747; --ink3:#A98A73;
+  --on:#FFF3DC; --on2:rgba(255,243,220,.74); --on3:rgba(255,243,220,.50);
+  --halo:0 0 12px rgba(30,7,3,.42);
+  --sh1:0 1px 2px rgba(28,6,2,.45);
+  --corner:rgba(30,6,2,.40);
+  --art:url("assets/silk-zhusha.jpg"); --artPos:52% 48%;
+  --veil:linear-gradient(100deg,rgba(30,6,2,.84),rgba(30,6,2,.56) 50%,rgba(30,6,2,.10));
+  --veilTop:linear-gradient(180deg,rgba(30,6,2,.44),rgba(30,6,2,0) 36%);
+  --plateColor:rgba(30,8,4,.58);
+  --pveil:linear-gradient(180deg,rgba(38,8,3,.72),rgba(38,8,3,.06) 44%,rgba(38,8,3,.55));
+  --frame:rgba(240,214,164,.52);
+  --glass:rgba(255,246,226,.10); --glassLine:rgba(255,246,226,.30);
+  --tileFade:rgba(38,8,3,.80);
+  --wallBase:#F3E8D3; --wallTint:#E9D3AF;
+  --line:rgba(158,112,48,.26); --lineSoft:rgba(71,43,35,.09);
+  --acSoft:rgba(185,65,46,.10);
+  --seal:#8E2A1B; --sealTx:#F8E4C1;
+  --sh:0 26px 60px rgba(74,30,18,.30); --shSoft:0 14px 32px rgba(74,30,18,.13);
+}
+
+/* ========================================================================
+   02 · 青金月白  Qing Jin · Moon White   深字（蓝白绢偏亮）
+   ======================================================================== */
+[data-theme="qingjin"]{
+  --deep:#152949; --main:#2C4F8E; --mid:#4A6EA8; --hot:#7C97C2;
+  --gold:#B98A46; --goldL:#C9A063; --goldD:#7A5A28; --goldInk:#8A6A34;
+  --pale:#F3F0E7; --pale2:#E0DED2;
+  --paper:#F8F5EC; --paper2:#F1EDE2; --rail:#EEEAE0;
+  --ink:#22314D; --ink2:#5C6884; --ink3:#8A93A8;
+  --on:#1E3350; --on2:rgba(30,51,80,.78); --on3:rgba(30,51,80,.56);
+  --halo:0 0 12px rgba(255,252,246,.55);
+  --sh1:0 1px 1px rgba(255,253,248,.70);
+  --corner:rgba(252,250,244,.55);
+  --art:url("assets/silk-qingjin.jpg"); --artPos:50% 44%;
+  --veil:linear-gradient(100deg,rgba(250,250,247,.94),rgba(250,250,247,.72) 50%,rgba(250,250,247,.14));
+  --veilTop:linear-gradient(180deg,rgba(252,250,244,.62),rgba(252,250,244,0) 36%);
+  --plateColor:rgba(252,250,244,.84);
+  --pveil:linear-gradient(180deg,rgba(249,250,248,.88),rgba(249,250,248,.06) 40%,rgba(249,250,248,.50));
+  --frame:rgba(150,120,70,.38);
+  --glass:rgba(255,253,246,.36); --glassLine:rgba(120,95,60,.24);
+  --tileFade:rgba(250,250,247,.92);
+  --wallBase:#EFECE2; --wallTint:#D9DFEA;
+  --line:rgba(140,106,52,.28); --lineSoft:rgba(34,49,77,.09);
+  --acSoft:rgba(44,79,142,.09);
+  --seal:#2C4F8E; --sealTx:#F6F1E2;
+  --sh:0 26px 60px rgba(21,41,73,.24); --shSoft:0 14px 32px rgba(21,41,73,.11);
+}
+
+/* ========================================================================
+   03 · 石榴绯霞  Shi Liu · Rosy Cloud   深字（粉白绢偏亮）
+   ======================================================================== */
+[data-theme="shiliu"]{
+  --deep:#6E1C2B; --main:#C84C5A; --mid:#D8797F; --hot:#EBA5A5;
+  --gold:#C08F52; --goldL:#D2AC70; --goldD:#87562A; --goldInk:#8F5F30;
+  --pale:#F6E8DB; --pale2:#E7CDC4;
+  --paper:#FCF1E7; --paper2:#F7E7DB; --rail:#F6E3D7;
+  --ink:#5A2A31; --ink2:#8A5B60; --ink3:#B08A8C;
+  --on:#5A2331; --on2:rgba(90,35,49,.76); --on3:rgba(90,35,49,.55);
+  --halo:0 0 12px rgba(255,252,246,.55);
+  --sh1:0 1px 1px rgba(255,253,248,.70);
+  --corner:rgba(252,250,244,.55);
+  --art:url("assets/silk-shiliu.jpg"); --artPos:50% 46%;
+  --veil:linear-gradient(100deg,rgba(253,247,243,.94),rgba(253,247,243,.72) 50%,rgba(253,247,243,.14));
+  --veilTop:linear-gradient(180deg,rgba(252,250,244,.62),rgba(252,250,244,0) 36%);
+  --plateColor:rgba(252,250,244,.84);
+  --pveil:linear-gradient(180deg,rgba(253,247,242,.88),rgba(253,247,242,.06) 40%,rgba(253,247,242,.52));
+  --frame:rgba(150,104,58,.38);
+  --glass:rgba(255,250,244,.36); --glassLine:rgba(140,100,60,.24);
+  --tileFade:rgba(253,247,242,.92);
+  --wallBase:#F7EADF; --wallTint:#EED2C8;
+  --line:rgba(150,104,58,.26); --lineSoft:rgba(90,42,49,.09);
+  --acSoft:rgba(200,76,90,.09);
+  --seal:#C84C5A; --sealTx:#FDF1E4;
+  --sh:0 26px 60px rgba(90,36,44,.24); --shSoft:0 14px 32px rgba(90,36,44,.11);
+}
+
+/* ========================================================================
+   04 · 孔雀翠影  Kong Que · Peacock   深字（青绿绢里有大片象牙白）
+   ======================================================================== */
+[data-theme="kongque"]{
+  --deep:#0E4A41; --main:#1F7C6D; --mid:#4E9B88; --hot:#8FB7A0;
+  --gold:#B49355; --goldL:#C9AE78; --goldD:#7C6230; --goldInk:#7C6230;
+  --pale:#F1E7D6; --pale2:#DDD2BC;
+  --paper:#F8F1E2; --paper2:#F2EAD8; --rail:#F0E6D4;
+  --ink:#1F3A33; --ink2:#4E6B61; --ink3:#7E968B;
+  --on:#17352F; --on2:rgba(23,53,47,.78); --on3:rgba(23,53,47,.56);
+  --halo:0 0 12px rgba(255,252,246,.55);
+  --sh1:0 1px 1px rgba(255,253,248,.70);
+  --corner:rgba(252,250,244,.55);
+  --art:url("assets/silk-kongque.jpg"); --artPos:50% 46%;
+  --veil:linear-gradient(100deg,rgba(246,245,237,.94),rgba(246,245,237,.72) 50%,rgba(246,245,237,.14));
+  --veilTop:linear-gradient(180deg,rgba(252,250,244,.62),rgba(252,250,244,0) 36%);
+  --plateColor:rgba(252,250,244,.84);
+  --pveil:linear-gradient(180deg,rgba(246,245,236,.88),rgba(246,245,236,.06) 40%,rgba(246,245,236,.52));
+  --frame:rgba(124,98,48,.38);
+  --glass:rgba(252,250,240,.34); --glassLine:rgba(110,90,55,.24);
+  --tileFade:rgba(246,245,236,.92);
+  --wallBase:#F1EADB; --wallTint:#D7E0D3;
+  --line:rgba(138,108,63,.26); --lineSoft:rgba(31,58,51,.09);
+  --acSoft:rgba(31,124,109,.09);
+  --seal:#1F7C6D; --sealTx:#F6EDDB;
+  --sh:0 26px 60px rgba(17,71,62,.24); --shSoft:0 14px 32px rgba(17,71,62,.11);
+}
+
+/* ========================================================================
+   05 · 紫檀香雾  Zi Tan · Sandalwood Mist   深字（紫绢里有屏风暗块，整体偏亮）
+   ======================================================================== */
+[data-theme="zitan"]{
+  --deep:#38223F; --main:#6C4A79; --mid:#8F6C98; --hot:#B79CB9;
+  --gold:#B79A5F; --goldL:#CDB47E; --goldD:#7E6634; --goldInk:#7E6634;
+  --pale:#EFE8E0; --pale2:#DDD2CD;
+  --paper:#F8F2EB; --paper2:#F1E9E2; --rail:#EFE7E0;
+  --ink:#3B2C42; --ink2:#6B5872; --ink3:#9A8A9E;
+  --on:#3A2741; --on2:rgba(58,39,65,.78); --on3:rgba(58,39,65,.56);
+  --halo:0 0 12px rgba(255,252,246,.55);
+  --sh1:0 1px 1px rgba(255,253,248,.70);
+  --corner:rgba(252,250,244,.55);
+  --art:url("assets/silk-zitan.jpg"); --artPos:50% 50%;
+  --veil:linear-gradient(100deg,rgba(248,243,247,.94),rgba(248,243,247,.72) 50%,rgba(248,243,247,.14));
+  --veilTop:linear-gradient(180deg,rgba(252,250,244,.62),rgba(252,250,244,0) 36%);
+  --plateColor:rgba(252,250,244,.84);
+  --pveil:linear-gradient(180deg,rgba(248,243,246,.88),rgba(248,243,246,.06) 40%,rgba(248,243,246,.52));
+  --frame:rgba(126,102,52,.38);
+  --glass:rgba(252,248,250,.36); --glassLine:rgba(120,95,70,.24);
+  --tileFade:rgba(248,243,246,.92);
+  --wallBase:#F1EAE3; --wallTint:#E0D2DC;
+  --line:rgba(151,128,79,.28); --lineSoft:rgba(59,44,66,.09);
+  --acSoft:rgba(108,74,121,.10);
+  --seal:#6C4A79; --sealTx:#F4EBDD;
+  --sh:0 26px 60px rgba(63,39,71,.24); --shSoft:0 14px 32px rgba(63,39,71,.11);
+}
+
+/* ========================================================================
+   06 · 琥珀秋赭  Hu Po · Amber Autumn   浅字（琥珀/深赭偏浓）
+   ======================================================================== */
+[data-theme="hupo"]{
+  --deep:#5E2C12; --main:#A85D2A; --mid:#C9853A; --hot:#E0A85B;
+  --gold:#D3A25C; --goldL:#F0D6A4; --goldD:#8A5D24; --goldInk:#F0D6A4;
+  --pale:#F3DEC0; --pale2:#E3C9A2;
+  --paper:#FBF0DA; --paper2:#F6E6C9; --rail:#F5E4C6;
+  --ink:#402B18; --ink2:#785736; --ink3:#A98A62;
+  --on:#FFF2D8; --on2:rgba(255,242,216,.76); --on3:rgba(255,242,216,.52);
+  --halo:0 0 12px rgba(30,7,3,.42);
+  --sh1:0 1px 2px rgba(28,6,2,.45);
+  --corner:rgba(30,6,2,.40);
+  --art:url("assets/silk-hupo.jpg"); --artPos:50% 48%;
+  --veil:linear-gradient(100deg,rgba(32,10,3,.84),rgba(32,10,3,.56) 50%,rgba(32,10,3,.10));
+  --veilTop:linear-gradient(180deg,rgba(30,6,2,.44),rgba(30,6,2,0) 36%);
+  --plateColor:rgba(30,8,4,.58);
+  --pveil:linear-gradient(180deg,rgba(40,14,4,.72),rgba(40,14,4,.06) 44%,rgba(40,14,4,.55));
+  --frame:rgba(240,214,164,.50);
+  --glass:rgba(255,244,220,.10); --glassLine:rgba(255,244,220,.30);
+  --tileFade:rgba(40,14,4,.80);
+  --wallBase:#F5E7CD; --wallTint:#EAD2A8;
+  --line:rgba(138,93,36,.28); --lineSoft:rgba(64,43,24,.09);
+  --acSoft:rgba(168,93,42,.09);
+  --seal:#A85D2A; --sealTx:#F9ECD3;
+  --sh:0 26px 60px rgba(70,38,16,.26); --shSoft:0 14px 32px rgba(70,38,16,.12);
+}
+
+/* ========================================================================
+   07 · 宝相青珊  Bao Xiang · Teal & Coral   深字（青/珊瑚压米白）
+   ======================================================================== */
+[data-theme="baoxiang"]{
+  --deep:#0F505B; --main:#278C97; --mid:#4FA7A8; --hot:#8FC4BE;
+  --gold:#B99A5B; --goldL:#CDB47E; --goldD:#7E6534; --goldInk:#7E6534;
+  --coral:#C96B4D;
+  --pale:#F3E8D8; --pale2:#E2D2BB;
+  --paper:#FAF2E3; --paper2:#F4E9D7; --rail:#F2E6D3;
+  --ink:#1F3639; --ink2:#4A686B; --ink3:#7E9A99;
+  --on:#17454A; --on2:rgba(23,69,74,.78); --on3:rgba(23,69,74,.56);
+  --halo:0 0 12px rgba(255,252,246,.55);
+  --sh1:0 1px 1px rgba(255,253,248,.70);
+  --corner:rgba(252,250,244,.55);
+  --art:url("assets/silk-baoxiang.jpg"); --artPos:50% 46%;
+  --veil:linear-gradient(100deg,rgba(248,245,238,.94),rgba(248,245,238,.72) 50%,rgba(248,245,238,.14));
+  --veilTop:linear-gradient(180deg,rgba(252,250,244,.62),rgba(252,250,244,0) 36%);
+  --plateColor:rgba(252,250,244,.84);
+  --pveil:linear-gradient(180deg,rgba(248,245,238,.88),rgba(248,245,238,.06) 40%,rgba(248,245,238,.52));
+  --frame:rgba(126,101,52,.38);
+  --glass:rgba(252,248,240,.36); --glassLine:rgba(110,90,55,.24);
+  --tileFade:rgba(248,245,238,.92);
+  --wallBase:#F2E9D9; --wallTint:#D6E1DD;
+  --line:rgba(150,121,74,.26); --lineSoft:rgba(31,54,57,.09);
+  --acSoft:rgba(39,140,151,.09);
+  --seal:#278C97; --sealTx:#F7EDD9;
+  --sh:0 26px 60px rgba(20,90,100,.24); --shSoft:0 14px 32px rgba(20,90,100,.11);
+}
+
+/* ==========================================================================
+   绢面：所有用到丝的地方都铺同一张图，只换压在上面的深浅
+   ========================================================================== */
+.card,.cbar,.rem .ra,.wbar,.nh{
+  background-color:var(--deep);
+  background-image:var(--veilTop),var(--veil),var(--art);
+  background-size:cover;
+  background-position:center,var(--artPos);
+  background-repeat:no-repeat;
+}
+.silk{display:none}
+.silk--wall{
+  display:block;position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:var(--art);background-size:cover;background-position:center;
+  opacity:.12;filter:blur(4px) saturate(1.02);
+}
+.silk--wall::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,var(--wallBase),rgba(255,255,255,0) 34%,rgba(255,255,255,0) 62%,var(--wallTint));
+  opacity:.55;
+}
+
+/* 宝相花暗纹只留给第 8 格纸卡 */
+.peony{position:absolute;right:-34px;bottom:-40px;width:132px;height:132px;z-index:0;opacity:.5;pointer-events:none;transform:rotate(-10deg)}
+.peony.small{right:-40px;bottom:-46px;width:118px;height:118px;opacity:.42}
+.peonySvg{width:100%;height:100%;display:block}
+.peonySvg path,.peonySvg circle{fill:none;stroke:var(--goldD);stroke-width:.9;opacity:.55}
+.peonySvg .pc{fill:var(--goldD);stroke:none;opacity:.5}

@@ -421,8 +421,8 @@ internal static class Test
         {
             Check("更新仓库", UpdateService.Owner + "/" + UpdateService.Repo, "ocezeus/vibeZheyikuai");
             Check("更新页地址", UpdateService.RepoUrl, "https://github.com/ocezeus/vibeZheyikuai");
-            Check("当前版本", UpdateService.CurrentVersion + "/" + AppInfo.Version, "5.2.0/5.2.0");
-            Check("程序集版本是 5.2.0.0", typeof(AppInfo).Assembly.GetName().Version.ToString(), "5.2.0.0");
+            Check("当前版本", UpdateService.CurrentVersion + "/" + AppInfo.Version, "5.3.0/5.3.0");
+            Check("程序集版本是 5.3.0.0", typeof(AppInfo).Assembly.GetName().Version.ToString(), "5.3.0.0");
 
             Check("IsNewer 3.6.1 比 3.6.0 新", UpdateService.IsNewer("3.6.1", "3.6.0").ToString(), "True");
             Check("IsNewer 相同版本不算新", UpdateService.IsNewer("3.6.0", "3.6.0").ToString(), "False");
@@ -1202,6 +1202,26 @@ internal static class Test
             var legacySkin = serializer.Deserialize<Settings>("{\"ui\":{\"theme\":\"ivory\",\"skin\":\"neon\"}}");
             legacySkin.Normalize();
             Check("老配置的 skin 字段被忽略、theme 照常保留", legacySkin.ui.theme, "ivory");
+
+            // ---- 20.1b 绢本 7 套 ----
+            var silkUi = new Settings();
+            Check("默认皮肤是原版", silkUi.ui.silk.ToString(), "False");
+            Check("默认绢本主题 = 朱砂", silkUi.ui.silkTheme, "zhusha");
+            var silkIds = new System.Collections.Generic.List<string>();
+            foreach (var silkT in SilkThemes.All) silkIds.Add(silkT.id);
+            Check("绢本 7 套 id", string.Join(",", silkIds.ToArray()),
+                "zhusha,qingjin,shiliu,kongque,zitan,hupo,baoxiang");
+            Check("朱砂用浅字、青金用深字",
+                SilkThemes.Get("zhusha").lightText.ToString() + "/" + SilkThemes.Get("qingjin").lightText.ToString(),
+                "True/False");
+            silkUi.ui.silk = true;
+            silkUi.ui.silkTheme = "bogus";
+            silkUi.Normalize();
+            Check("未知绢本主题回退朱砂", silkUi.ui.silkTheme, "zhusha");
+            Check("绢本开关归一化后保留", silkUi.ui.silk.ToString(), "True");
+            Check("绢本主题映射到现有绘制主题", SilkSkin.ThemeFor(silkUi.ui).id, "silk-zhusha");
+            Check("纸面主题用深墨字", SilkSkin.PaperThemeFor(silkUi.ui).textMain.R.ToString() + "," +
+                SilkSkin.PaperThemeFor(silkUi.ui).textMain.G.ToString(), "71,43");
             var badTheme = new Settings();
             badTheme.ui.theme = "bogus";
             badTheme.Normalize();

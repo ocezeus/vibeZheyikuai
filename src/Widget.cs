@@ -235,7 +235,7 @@ namespace WorkCountdown
             this.sync.Published += OnSyncPublished;
             this.apply = new SettingsApplyCoordinator(this);
             this.commit = new SettingsCommitCoordinator(store, this.apply);
-            this.theme = Themes.Current(settings.ui);
+            this.theme = SilkSkin.ThemeFor(settings.ui);
 
             using (var screen = Graphics.FromHwnd(IntPtr.Zero))
             {
@@ -565,7 +565,7 @@ namespace WorkCountdown
 
         private void Recompute()
         {
-            theme = Themes.Current(settings.ui);
+            theme = SilkSkin.ThemeFor(settings.ui);
             // 窗口底色必须和卡片一致：圆角抗锯齿边缘会与底色混合，浅灰底会出现一圈白边
             if (BackColor != theme.bgBottom) BackColor = theme.bgBottom;
             DateTime now = DateTime.Now;
@@ -1296,7 +1296,7 @@ namespace WorkCountdown
         /// <summary>提醒的两层色：固定日程按自己的配色；会议、日程等跟随当前主题。</summary>
         private void ReminderColors(out Color a, out Color b, out Color ink)
         {
-            if (theme == null) theme = Themes.Current(settings.ui);
+            if (theme == null) theme = SilkSkin.ThemeFor(settings.ui);
             // 固定日程按自己选的配色（旧规则），其余三类按「该类日程」的配色设置
             string styleId = Reminders.ColorIdOf(settings, remindEvent, FixedOf(remindEvent));
             ReminderStyles.Resolve(styleId, theme, out a, out b, out ink);
@@ -1539,7 +1539,7 @@ namespace WorkCountdown
 
         void ISettingsApplyTarget.ApplyDisplayResources(Settings next)
         {
-            theme = Themes.Current(next.ui);
+            theme = SilkSkin.ThemeFor(next.ui);
             if (BackColor != theme.bgBottom) BackColor = theme.bgBottom;
             frameAlpha = (byte)Math.Round(255 * Math.Max(0.3, Math.Min(1.0, next.ui.opacity / 100.0)));
             RefreshTrayIcon();
@@ -2060,15 +2060,22 @@ namespace WorkCountdown
         private void RenderCard(Graphics g)
         {
             if (status == null) Recompute();
-            if (theme == null) theme = Themes.Current(settings.ui);
+            if (theme == null) theme = SilkSkin.ThemeFor(settings.ui);
+            var silk = SilkSkin.On(settings.ui) ? SilkSkin.Current(settings.ui) : null;
             using (var path = CardPath())
             {
-                if (Frost.On(settings.ui))
-                    Frost.PaintSurface(g, path, new Rectangle(0, 0, Width, Height), theme, 1, 1);
-                else
-                    using (var brush = new LinearGradientBrush(new Rectangle(0, 0, Width, Height), theme.bgTop, theme.bgBottom, 90f))
-                        g.FillPath(brush, path);
-                PaintCardGlow(g, path);
+                bool painted = false;
+                if (silk != null)
+                    painted = SilkSkin.PaintSurface(g, path, new Rectangle(0, 0, Width, Height), silk, (float)scale, true);
+                if (!painted)
+                {
+                    if (Frost.On(settings.ui))
+                        Frost.PaintSurface(g, path, new Rectangle(0, 0, Width, Height), theme, 1, 1);
+                    else
+                        using (var brush = new LinearGradientBrush(new Rectangle(0, 0, Width, Height), theme.bgTop, theme.bgBottom, 90f))
+                            g.FillPath(brush, path);
+                }
+                if (silk == null) PaintCardGlow(g, path);
                 if (!reminding)
                 {
                     if (collapsed) PaintCollapsed(g); else PaintExpanded(g);
@@ -2113,7 +2120,7 @@ namespace WorkCountdown
                     else PaintCardReminder(g, ReminderClock());
                 }
                 // 提醒动画期间不描边：浅色主题下这一圈线会压在色块上显出一条亮边。
-                if (!reminding)
+                if (!reminding && silk == null)
                 {
                     DrawCardBorder(g, path);
                 }
@@ -2945,6 +2952,12 @@ namespace WorkCountdown
         private void DrawProgress(Graphics g, int x, int y, int width, int height, bool glowOn)
         {
             if (barAlpha <= 0.01) return;
+            if (SilkSkin.On(settings.ui))
+            {
+                SilkSkin.PaintProgress(g, new Rectangle(x, y, width, height), SilkSkin.Current(settings.ui),
+                    status.progress, barAlpha, height / 2);
+                return;
+            }
             using (var path = RoundPath(new Rectangle(x, y, width, height), height / 2))
             using (var brush = new SolidBrush(Fade(theme.track, barAlpha)))
                 g.FillPath(brush, path);

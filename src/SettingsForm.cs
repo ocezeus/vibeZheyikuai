@@ -45,6 +45,13 @@ namespace WorkCountdown
         private Button btnImportTheme;      // 导入主题…
         private Button btnExportTheme;      // 导出当前
         private Button btnDeleteTheme;      // 删除（仅用户主题）
+        // 皮肤风格：原版（39 套）/ 绢本（7 套绢面）
+        private RadioButton rbSkinClassic;
+        private RadioButton rbSkinSilk;
+        private Control cardClassic;
+        private Control cardSilk;
+        private SilkThemePicker silkPicker;
+        private Label lblSilkName;
         private int curPage = 0;
         private int tabChrome;              // 表头 + 边框占的高度
         private int tabHeader;              // 表头高度（要裁掉这么多）
@@ -1939,7 +1946,27 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
         private void BuildThemes(TabPage page)
         {
-            var g = CardBox(page, "主题配色", 8, 8, 492, 252);
+            // 皮肤风格：原版保留现有 39 套；绢本切到 7 套参考图绢面。
+            var skinCard = CardBox(page, "皮肤风格", 8, 8, 492, 76);
+            rbSkinClassic = new RadioButton();
+            rbSkinClassic.Text = "原版";
+            rbSkinClassic.SetBounds(14, 30, 70, 24);
+            rbSkinClassic.ForeColor = Ui.Ink;
+            rbSkinClassic.BackColor = Color.Transparent;
+            rbSkinClassic.CheckedChanged += delegate { if (rbSkinClassic.Checked) SetSkin("classic"); };
+            skinCard.Controls.Add(rbSkinClassic);
+
+            rbSkinSilk = new RadioButton();
+            rbSkinSilk.Text = "绢本";
+            rbSkinSilk.SetBounds(92, 30, 70, 24);
+            rbSkinSilk.ForeColor = Ui.Ink;
+            rbSkinSilk.BackColor = Color.Transparent;
+            rbSkinSilk.CheckedChanged += delegate { if (rbSkinSilk.Checked) SetSkin("silk"); };
+            skinCard.Controls.Add(rbSkinSilk);
+            skinCard.Controls.Add(Hint("原版：现有 39 套配色；绢本：7 套参考图绢面 + 金线。保存后悬浮窗生效。", 170, 32, 316, 20));
+
+            var g = CardBox(page, "主题配色", 8, 92, 492, 252);
+            cardClassic = g;
 
             picker = new ThemePicker();
             picker.SetBounds(14, 30, 456, 122);
@@ -1988,6 +2015,52 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             rbBgGlass.BackColor = Color.Transparent;
             g.Controls.Add(rbBgGlass);
             g.Controls.Add(Hint("磨砂玻璃：半透明 + 磨砂颗粒", 258, 216, 222, 20));
+
+            // 绢本：7 张绢样（和原版主题卡同位置，切皮肤时二选一显示）
+            var sk = CardBox(page, "绢本主题", 8, 92, 492, 252);
+            cardSilk = sk;
+            silkPicker = new SilkThemePicker();
+            silkPicker.SetBounds(14, 30, 456, 156);
+            silkPicker.SelectedIdChanged += delegate
+            {
+                s.ui.silkTheme = silkPicker.SelectedId;
+                UpdateSilkName();
+            };
+            sk.Controls.Add(silkPicker);
+            lblSilkName = Lbl("", 14, 190, 456, 20);
+            lblSilkName.ForeColor = Ui.Muted;
+            lblSilkName.Tag = "hint";
+            sk.Controls.Add(lblSilkName);
+            sk.Controls.Add(Hint("浅绢用深字（进度左浅右深），深绢用浅字（进度左深右浅）。", 14, 214, 466, 20));
+            cardSilk.Visible = false;
+        }
+
+        /// <summary>切原版 / 绢本：只改草稿，点保存才落盘；设置窗口本身保持原版配色。</summary>
+        private void SetSkin(string skin)
+        {
+            if (s == null || s.ui == null) return;
+            s.ui.silk = skin == "silk";
+            ApplySkinVisibility();
+        }
+
+        private void ApplySkinVisibility()
+        {
+            bool silk = s != null && s.ui != null && s.ui.silk;
+            if (cardClassic != null) cardClassic.Visible = !silk;
+            if (cardSilk != null) cardSilk.Visible = silk;
+            if (silkPicker != null)
+            {
+                silkPicker.SelectedId = s.ui.silkTheme;
+                silkPicker.Invalidate();
+            }
+            UpdateSilkName();
+        }
+
+        private void UpdateSilkName()
+        {
+            if (lblSilkName == null) return;
+            var t = SilkThemes.Get(s.ui.silkTheme);
+            lblSilkName.Text = "当前：" + t.name + (t.lightText ? " · 浅字（深绢）" : " · 深字（浅绢）");
         }
 
         private void UpdateThemeName()
@@ -2158,7 +2231,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
         private void BuildLook(TabPage page)
         {
-            var g = CardBox(page, "外观与提醒", 8, 268, 492, 224);
+            var g = CardBox(page, "外观与提醒", 8, 354, 492, 224);
 
             g.Controls.Add(Lbl("不透明度", 14, 28, 58, 24));
             numOpacity = Num(94, 76, 28, 56, 30, 100);
@@ -2236,7 +2309,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
         private void BuildBackup(TabPage page)
         {
-            var g = CardBox(page, "配置备份", 8, 500, 492, 112);
+            var g = CardBox(page, "配置备份", 8, 586, 492, 112);
             g.Controls.Add(Hint("换电脑或给同事复用：导出一份，带过去再导入。", 14, 24, 466, 18));
 
             var btnExport = FlatButton("导出配置…", 14, 48, 108, 30);
@@ -2257,7 +2330,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         /// <summary>外观页最下面：每天 12:00 自动检查更新 + 静默升级的开关。</summary>
         private void BuildUpdate(TabPage page)
         {
-            var g = CardBox(page, "软件更新", 8, 620, 492, 96);
+            var g = CardBox(page, "软件更新", 8, 706, 492, 96);
             cbAutoUpdate = new CheckBox();
             cbAutoUpdate.Text = "每天中午 12:00 自动检查更新，有新版本静默升级";
             cbAutoUpdate.SetBounds(14, 26, 400, 22);
@@ -2418,6 +2491,14 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
                 picker.Invalidate();
             }
             UpdateThemeName();
+
+            if (rbSkinClassic != null)
+            {
+                bool silkSkin = s.ui.silk;
+                rbSkinSilk.Checked = silkSkin;
+                rbSkinClassic.Checked = !silkSkin;
+                ApplySkinVisibility();
+            }
 
             if (lstCalendars != null)
             {

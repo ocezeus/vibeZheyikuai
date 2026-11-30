@@ -11,7 +11,7 @@ namespace WorkCountdown
     /// <summary>程序版本：界面标题、关于文案和打包脚本都从这里取。</summary>
     public static class AppInfo
     {
-        public const string Version = "5.2.0";
+        public const string Version = "5.3.0";
     }
 
     public class HolidayEntry
@@ -751,6 +751,10 @@ namespace WorkCountdown
         /// <summary>本次已经庆祝过的日期（yyyy-MM-dd）：同一天只播一次，重启不再重播。</summary>
         public string goalCelebratedDay { get; set; }
         public string bgStyle { get; set; }             // solid | glass：主题背景风格（glass = 磨砂玻璃）
+        /// <summary>是否使用绢本皮肤（true = 7 套绢面；false = 原版 39 套）。</summary>
+        public bool silk { get; set; }
+        /// <summary>绢本主题 id（zhusha / qingjin / shiliu / kongque / zitan / hupo / baoxiang）。</summary>
+        public string silkTheme { get; set; }
         public string lunchReminderStyle { get; set; }   // 午休提醒配色（ReminderStyles 的 id）
         public string eveningReminderStyle { get; set; } // 晚休提醒配色
         public string offReminderStyle { get; set; }     // 下班提醒配色
@@ -788,6 +792,7 @@ namespace WorkCountdown
             goalEffect = GoalVariants.DefaultId;
             goalCelebratedDay = "";
             bgStyle = "solid";
+            silkTheme = SilkThemes.DefaultId;
             lunchReminderStyle = "lan-yuming";
             eveningReminderStyle = "zi-jiegeng";
             offReminderStyle = "forest";
@@ -1563,6 +1568,7 @@ namespace WorkCountdown
             s.ui.goalEffect = GoalVariants.Normalize(s.ui.goalEffect);
             if (s.ui.goalCelebratedDay == null) s.ui.goalCelebratedDay = "";
             if (s.ui.bgStyle != "glass") s.ui.bgStyle = "solid";
+            if (!SilkThemes.Known(s.ui.silkTheme)) s.ui.silkTheme = SilkThemes.DefaultId;
             s.ui.lunchReminderStyle = ReminderStyles.Normalize(s.ui.lunchReminderStyle, "lan-yuming");
             s.ui.eveningReminderStyle = ReminderStyles.Normalize(s.ui.eveningReminderStyle, "zi-jiegeng");
             s.ui.offReminderStyle = ReminderStyles.Normalize(s.ui.offReminderStyle, "forest");
