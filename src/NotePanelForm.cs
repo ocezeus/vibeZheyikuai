@@ -1732,7 +1732,7 @@ namespace WorkCountdown
                 {
                     string hm = Hm(t2.messages[t2.messages.Count - 1].ts);
                     DrawText(g, hm, fContactSub, Alpha(Dim, (int)(255 * a)),
-                        r.Right - S(8) - Measure(g, hm, fContactSub), r.Y + r.Height / 2 + S(2));
+                        r.Right - S(8) - Measure(g, hm, fContactSub), r.Y + r.Height / 2f);
                 }
             }
             else
@@ -1760,7 +1760,10 @@ namespace WorkCountdown
             using (var path = RoundPath(r, S(7)))
             using (var br = new SolidBrush(Alpha(fill, (int)(255 * a))))
                 g.FillPath(br, path);
-            DrawText(g, count > 9 ? "9+" : count.ToString(), fTiny, Alpha(ink, (int)(255 * a)), r.X + S(4), r.Y + S(7));
+            // 角标很小（15×14 DIP），用测量后居中的画法，别走 DrawTextMid 的「两侧留 8px」预裁。
+            string txt = count > 9 ? "9+" : count.ToString();
+            DrawText(g, txt, fTiny, Alpha(ink, (int)(255 * a)),
+                r.X + (r.Width - Measure(g, txt, fTiny)) / 2f, r.Y + r.Height / 2f);
         }
 
         private void DrawBody(Graphics g, double a)
@@ -2074,17 +2077,16 @@ namespace WorkCountdown
                 }
             }
             Color bubbleInk = SilkStyle ? (mine ? silk.sealInk : Ink) : (mine ? Ink : Muted);
-            // DrawText 的 centerY 是按字体 cell 高度算的，中文 / 数字字形在 cell 里偏上，
-            // 直接放在几何中心会显得「字偏上」；这里补一个视觉居中偏移（按字号比例）。
+            // 气泡里所有元素共用同一个几何中线：名字块以它为心、正文和正文外侧的时间都以它为心，
+            // 这样「名字 / 正文 / 时间」在同一行上真正居中对齐（DrawText 内部已按字身中线换算）。
             float centerY = r.Y + r.Height / 2f;
             DrawNameChip(g, ChipName(m, mine), mine, SilkStyle && mine,
                 r.X + padX, (int)Math.Round(centerY), a, S(SilkStyle ? 64 : 72));
-            float cyText = centerY + S(SilkStyle ? 2 : 4);
-            DrawText(g, text, fMsg, Alpha(bubbleInk, a), r.X + padX + chipW + chipGap, cyText);
+            DrawText(g, text, fMsg, Alpha(bubbleInk, a), r.X + padX + chipW + chipGap, centerY);
             string hm = Hm(m.ts);
             float hw = Measure(g, hm, fMsgSub);
             float hx = mine ? r.X - gap - hw : r.Right + gap;
-            DrawText(g, hm, fMsgSub, Alpha(Dim, a), hx, centerY + S(3));
+            DrawText(g, hm, fMsgSub, Alpha(Dim, a), hx, centerY);
             return h;
         }
 
@@ -2298,6 +2300,23 @@ namespace WorkCountdown
             return ff.GetCellAscent(f.Style) * f.Size * g.DpiY / 72f / ff.GetEmHeight(f.Style);
         }
 
+        private static float Descent(Font f, Graphics g)
+        {
+            var ff = f.FontFamily;
+            return ff.GetCellDescent(f.Style) * f.Size * g.DpiY / 72f / ff.GetEmHeight(f.Style);
+        }
+
+        /// <summary>
+        /// 单行文字画在 (x, centerY) 时，DrawString 的 y 取哪个值才真正「垂直居中」。
+        /// DrawString 的 y 是文字行框顶边，基线在 y+ascent；要让字身（ascent+descent）的中线落在 centerY，
+        /// 必须 y = centerY - (ascent+descent)/2。以前用 y = centerY - ascent（基线压在 centerY），
+        /// 字会整体偏高约 (ascent-descent)/2 ≈ 6–9px@150%，看上去就是「文字没居中、贴着上沿」。
+        /// </summary>
+        private static float TopForCenter(Font f, Graphics g, float centerY)
+        {
+            return centerY - (Ascent(f, g) + Descent(f, g)) / 2f;
+        }
+
         private static float Measure(Graphics g, string s, Font f)
         {
             return g.MeasureString(s ?? "", f, 100000, StringFormat.GenericTypographic).Width;
@@ -2315,9 +2334,8 @@ namespace WorkCountdown
         private static void DrawText(Graphics g, string text, Font f, Color color, float x, float centerY)
         {
             if (string.IsNullOrEmpty(text)) return;
-            float asc = Ascent(f, g);
             using (var b = new SolidBrush(color))
-                g.DrawString(text, f, b, x, centerY - asc, StringFormat.GenericTypographic);
+                g.DrawString(text, f, b, x, TopForCenter(f, g, centerY), StringFormat.GenericTypographic);
         }
 
         private static void DrawTextMid(Graphics g, string text, Font f, Color color, Rectangle r)
@@ -2325,18 +2343,17 @@ namespace WorkCountdown
             if (string.IsNullOrEmpty(text)) return;
             string fit = Fit(g, text, f, r.Width - 8);
             float w = Measure(g, fit, f);
-            float asc = Ascent(f, g);
             using (var b = new SolidBrush(color))
-                g.DrawString(fit, f, b, r.X + (r.Width - w) / 2f, r.Y + r.Height / 2f - asc, StringFormat.GenericTypographic);
+                g.DrawString(fit, f, b, r.X + (r.Width - w) / 2f, TopForCenter(f, g, r.Y + r.Height / 2f), StringFormat.GenericTypographic);
         }
 
-        /// <summary>水平 + 垂直居中画一行字（联系人名字用；补 S(2) 视觉居中偏移，中文不会显得贴着上沿）。</summary>
+        /// <summary>水平 + 垂直居中画一行字（联系人名字用）。</summary>
         private void DrawTextCenter(Graphics g, string text, Font f, Color color, Rectangle r)
         {
             if (string.IsNullOrEmpty(text) || r.Width <= 0) return;
             string fit = Fit(g, text, f, r.Width);
             float w = Measure(g, fit, f);
-            DrawText(g, fit, f, color, r.X + (r.Width - w) / 2f, r.Y + r.Height / 2f + S(2));
+            DrawText(g, fit, f, color, r.X + (r.Width - w) / 2f, r.Y + r.Height / 2f);
         }
 
         private void DrawPlane(Graphics g, RectangleF box, Color color)

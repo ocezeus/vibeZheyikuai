@@ -824,7 +824,7 @@ var e = CardBox(page, "这一条", 8, 224, 492, 214);
             e.Controls.Add(Lbl("开始", 196, 26, 34, 24));
             tbSchedStart = Tb("", 234, 26, 56);
             e.Controls.Add(tbSchedStart);
-            e.Controls.Add(Lbl("至", 294, 26, 18, 24));
+            e.Controls.Add(Lbl("至", 292, 26, 20, 24));
             tbSchedEnd = Tb("", 314, 26, 56);
             e.Controls.Add(tbSchedEnd);
             e.Controls.Add(Hint("留空 = 只响一次", 378, 26, 100, 24));
@@ -1452,9 +1452,9 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
                 lblNoteId.Text = editNoteId;
             };
             idCard.Controls.Add(btnNewId);
-            idCard.Controls.Add(Hint("每台电脑一个 5 位数，别人用它直接和你对话", 236, 100, 250, 18));
+            idCard.Controls.Add(Hint("每台电脑一个 5 位数，别人用它加你", 236, 100, 250, 18));
 
-            var relayCard = CardBox(page, "公共中继", 8, 278, 492, 110);
+            var relayCard = CardBox(page, "公共中继", 8, 278, 492, 124);
             relayCard.Controls.Add(Lbl("中继地址", 14, 28, 66, 24));
             tbNoteRelay = Tb("", 84, 28, 246);
             relayCard.Controls.Add(tbNoteRelay);
@@ -1466,24 +1466,26 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             relayCard.Controls.Add(btnRelay);
             lblNoteRelayState = Hint("", 118, 68, 360, 24);
             relayCard.Controls.Add(lblNoteRelayState);
-            relayCard.Controls.Add(Hint("公共 MQTT：只按 ID 转发、不保存，别发敏感内容", 14, 88, 466, 18));
+            // 说明放在按钮下面单独一行：以前和按钮同一个 y，文字压住按钮下边框。
+            relayCard.Controls.Add(Hint("公共 MQTT：只按 ID 转发、不保存，别发敏感内容", 14, 100, 466, 18));
 
-            var ctCard = CardBox(page, "对话", 8, 396, 492, 174);
+            var ctCard = CardBox(page, "对话", 8, 410, 492, 190);
             lstNoteContacts = new ListBox();
-            lstNoteContacts.SetBounds(14, 26, 464, 70);
+            lstNoteContacts.SetBounds(14, 34, 464, 72);
             lstNoteContacts.BorderStyle = BorderStyle.FixedSingle;
             lstNoteContacts.Font = UiFont.Make(9f, FontStyle.Regular);
             ctCard.Controls.Add(lstNoteContacts);
-            var btnAddNote = AccentButton("＋ 新建对话", 14, 104, 96, 28);
+            var btnAddNote = AccentButton("＋ 新建对话", 14, 114, 96, 28);
             btnAddNote.Click += delegate { AddNoteContactDialog(); };
             ctCard.Controls.Add(btnAddNote);
-            var btnRemark = FlatButton("改名字", 118, 104, 84, 28);
+            var btnRemark = FlatButton("改名字", 118, 114, 84, 28);
             btnRemark.Click += delegate { EditNoteRemarkDialog(); };
             ctCard.Controls.Add(btnRemark);
-            var btnDel = FlatButton("删除", 210, 104, 84, 28);
+            var btnDel = FlatButton("删除", 210, 114, 84, 28);
             btnDel.Click += delegate { DeleteNoteContact(); };
             ctCard.Controls.Add(btnDel);
-            ctCard.Controls.Add(Hint("5 位数字 = 单独对话；其它 5 位字符 = 对话码，同码的人进同一个对话", 300, 96, 186, 36));
+            // 说明单独占一行，宽度够写完整（以前挤在按钮右边，只够显示两行还被裁掉）。
+            ctCard.Controls.Add(Hint("5 位数字 = 单独对话；其它 5 位字符 = 对话码，同码的人进同一个对话", 14, 150, 466, 34));
         }
 
         private void FillNoteContacts()
@@ -1755,7 +1757,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             for (int i = 0; i < StyleKinds.Length; i++)
             {
                 int y = 58 + i * 44;
-                st.Controls.Add(Lbl(Reminders.KindName(StyleKinds[i]), 14, y, 100, 24));
+                st.Controls.Add(Lbl(Reminders.KindName(StyleKinds[i]), 14, y, 88, 24));
 
                 cmbSpread[i] = new ComboBox();
                 cmbSpread[i].DropDownStyle = ComboBoxStyle.DropDownList;
@@ -2011,7 +2013,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             rbSkinSilk.BackColor = Color.Transparent;
             rbSkinSilk.CheckedChanged += delegate { if (rbSkinSilk.Checked) SetSkin("silk"); };
             skinCard.Controls.Add(rbSkinSilk);
-            skinCard.Controls.Add(Hint("原版：现有 39 套配色；绢本：7 套参考图绢面 + 金线。保存后悬浮窗生效。", 170, 32, 316, 20));
+            skinCard.Controls.Add(Hint("原版 39 套配色；绢本 7 套绢面 + 金线，保存后生效。", 170, 32, 306, 32));
 
             var g = CardBox(page, "主题配色", 8, 92, 492, 252);
             cardClassic = g;
@@ -2289,71 +2291,72 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
         private void BuildLook(TabPage page)
         {
-            var g = CardBox(page, "外观与提醒", 8, 354, 492, 224);
+            // 每一行 36 DIP（控件 24-28 + 8-12 行距）：以前行距 2-4 DIP，150% 下两行几乎贴在一起。
+            var g = CardBox(page, "外观与提醒", 8, 354, 492, 282);
             g.RightHint = "改完点右下角「保存」";
 
-            g.Controls.Add(Lbl("不透明度", 14, 28, 58, 24));
-            numOpacity = Num(94, 76, 28, 56, 30, 100);
+            g.Controls.Add(Lbl("不透明度", 14, 36, 58, 24));
+            numOpacity = Num(94, 76, 36, 56, 30, 100);
             g.Controls.Add(numOpacity);
-            g.Controls.Add(Lbl("%", 136, 28, 20, 24));
+            g.Controls.Add(Lbl("%", 136, 36, 20, 24));
 
-            g.Controls.Add(Lbl("自动收起", 180, 28, 58, 24));
-            numAutoCollapse = Num(20, 242, 28, 56, 0, 120);
+            g.Controls.Add(Lbl("自动收起", 180, 36, 58, 24));
+            numAutoCollapse = Num(20, 242, 36, 56, 0, 120);
             g.Controls.Add(numAutoCollapse);
-            g.Controls.Add(Lbl("秒（0=不自动）", 302, 28, 110, 24));
+            g.Controls.Add(Lbl("秒（0=不自动）", 302, 36, 110, 24));
 
             cbTopMost = new SkinCheckBox();
             cbTopMost.Text = "窗口置顶";
-            cbTopMost.SetBounds(14, 58, 96, 22);
+            cbTopMost.SetBounds(14, 74, 96, 24);
             g.Controls.Add(cbTopMost);
 
             cbAutoStart = new SkinCheckBox();
             cbAutoStart.Text = "开机自启";
-            cbAutoStart.SetBounds(120, 58, 100, 22);
+            cbAutoStart.SetBounds(120, 74, 100, 24);
             g.Controls.Add(cbAutoStart);
 
             cbShowLunch = new SkinCheckBox();
             cbShowLunch.Text = "显示午休倒计时";
-            cbShowLunch.SetBounds(230, 58, 150, 22);
+            cbShowLunch.SetBounds(230, 74, 150, 24);
             g.Controls.Add(cbShowLunch);
 
 
             cbReducedMotion = new SkinCheckBox();
             cbReducedMotion.Text = "减少动态效果";
-            cbReducedMotion.SetBounds(14, 80, 142, 22);
+            cbReducedMotion.SetBounds(14, 110, 142, 24);
             g.Controls.Add(cbReducedMotion);
-            g.Controls.Add(Hint("少动一点，提醒内容照旧。", 164, 80, 310, 22));
+            g.Controls.Add(Hint("少动一点，提醒内容照旧。", 164, 110, 310, 24));
 
-            g.Controls.Add(Lbl("最短停留", 14, 106, 58, 24));
-            numReminderHold = Num(6, 76, 106, 56, 3, 20);
+            g.Controls.Add(Lbl("最短停留", 14, 146, 58, 24));
+            numReminderHold = Num(6, 76, 146, 56, 3, 20);
             g.Controls.Add(numReminderHold);
-            g.Controls.Add(Lbl("秒（3–20），之后常驻到时段结束", 140, 106, 330, 24));
+            g.Controls.Add(Lbl("秒（3–20），之后常驻到时段结束", 140, 146, 330, 24));
 
-            g.Controls.Add(Lbl("背景光效", 14, 134, 58, 24));
+            g.Controls.Add(Lbl("背景光效", 14, 182, 58, 24));
             cmbGlow = new ComboBox();
             cmbGlow.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbGlow.SetBounds(76, 132, 170, 24);
+            cmbGlow.SetBounds(76, 180, 170, 28);
             cmbGlow.Items.AddRange(new object[] { "原样式（默认）", "角落柔光 A", "进度条同色光 B", "两种都开 A+B" });
             g.Controls.Add(cmbGlow);
-            g.Controls.Add(Lbl("强度 1.6×", 254, 134, 90, 22));
+            g.Controls.Add(Lbl("强度 1.6×", 254, 182, 90, 24));
 
-            var btnFonts = FlatButton("字体…", 350, 132, 116, 28);
+            var btnFonts = FlatButton("字体…", 350, 180, 116, 28);
             btnFonts.Click += delegate { ChooseFonts(); };
             g.Controls.Add(btnFonts);
 
             // 目标达成庆祝：六版动效（01/05/06/07/08/10）
-            g.Controls.Add(Lbl("目标动效", 14, 164, 58, 24));
+            g.Controls.Add(Lbl("目标动效", 14, 218, 58, 24));
             cmbGoal = new ComboBox();
             cmbGoal.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbGoal.SetBounds(76, 162, 200, 24);
+            cmbGoal.SetBounds(76, 216, 200, 28);
             goalIds = GoalVariants.Ids();
             var goalNames = new object[goalIds.Length];
             for (int i = 0; i < goalIds.Length; i++) goalNames[i] = GoalVariants.NameOf(goalIds[i]);
             cmbGoal.Items.AddRange(goalNames);
             g.Controls.Add(cmbGoal);
-            g.Controls.Add(Hint("当天首次达标时播一次", 282, 164, 200, 22));
+            g.Controls.Add(Hint("当天首次达标时播一次", 282, 218, 200, 24));
 
-            g.Controls.Add(Hint("提醒的范围 / 扩散样式 / 配色按四类日程分开设，在「日程」页。", 14, 194, 466, 20));
+            g.Controls.Add(Hint("提醒的范围 / 扩散样式 / 配色按四类日程分开设，在「日程」页。", 14, 252, 466, 20));
         }
 
         private void ChooseFonts()
@@ -2368,7 +2371,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
         private void BuildBackup(TabPage page)
         {
-            var g = CardBox(page, "配置备份", 8, 586, 492, 112);
+            var g = CardBox(page, "配置备份", 8, 644, 492, 112);
             g.RightHint = "导出 → 导入";
             g.Controls.Add(Hint("换电脑或给同事复用：导出一份，带过去再导入。", 14, 24, 466, 18));
 
@@ -2390,7 +2393,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         /// <summary>外观页最下面：每天 12:00 自动检查更新 + 静默升级的开关。</summary>
         private void BuildUpdate(TabPage page)
         {
-            var g = CardBox(page, "软件更新", 8, 706, 492, 96);
+            var g = CardBox(page, "软件更新", 8, 764, 492, 96);
             g.RightHint = "每天一次 · 静默升级";
             cbAutoUpdate = new SkinCheckBox();
             cbAutoUpdate.Text = "每天中午 12:00 自动检查更新，有新版本静默升级";

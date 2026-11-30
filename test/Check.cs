@@ -26,6 +26,27 @@ class Check
         else { fail++; Console.WriteLine("FAIL  " + name + "  " + detail); }
     }
 
+    /// <summary>会自己画文字 / 接受输入、参与「不许重叠」体检的控件。</summary>
+    static bool Textual(Control c)
+    {
+        return c is Label || c is CheckBox || c is RadioButton || c is Button
+            || c is ComboBox || c is TextBox || c is NumericUpDown || c is ListBox
+            || c is CheckedListBox || c is DateTimePicker;
+    }
+
+    static string Name(Control c)
+    {
+        string t = (c.Text ?? "").Replace("\r", " ").Replace("\n", " ");
+        if (t.Length > 16) t = t.Substring(0, 16) + "…";
+        return c.GetType().Name + "[" + t + "]";
+    }
+
+    static string Short(string s)
+    {
+        s = (s ?? "").Replace("\r", " ").Replace("\n", " ");
+        return s.Length > 24 ? s.Substring(0, 24) + "…" : s;
+    }
+
     static object Call(object o, string name, params object[] args)
     {
         MethodInfo found = null;
@@ -2423,11 +2444,11 @@ class Check
                         log1 == log0 + s(BubbleMenuForm.UpdateLogRowHDip) && log1 > 0,
                         log0 + " → " + log1 + "（期望 +" + s(BubbleMenuForm.UpdateLogRowHDip) + "）");
 
-                    for (int i = 0; i < 80; i++)
+                    for (int i = 0; i < 300; i++)
                         Call(m, "OnMouseWheel", new MouseEventArgs(MouseButtons.None, 0,
                             logView.Left + s(6), logView.Top + s(10), -120));
                     int logBottom = (int)Get(m, "changelogScroll");
-                    for (int i = 0; i < 80; i++)
+                    for (int i = 0; i < 300; i++)
                         Call(m, "OnMouseWheel", new MouseEventArgs(MouseButtons.None, 0,
                             logView.Left + s(6), logView.Top + s(10), 120));
                     int logTop = (int)Get(m, "changelogScroll");
@@ -3134,15 +3155,15 @@ class Check
                     else if (c.Text == "配置备份") backupCardY = c.Top;
                     else if (c.Text == "软件更新") updateCardY = c.Top;
                 }
-                Ok("「皮肤风格」在 y=8；主题 / 绢本卡在 y=92；外观 y=354 / 备份 y=586",
+                Ok("「皮肤风格」在 y=8；主题 / 绢本卡在 y=92；外观 y=354 / 备份 y=644",
                     Math.Abs(skinCardY - dip(8)) <= 1
                     && Math.Abs(themeCardY - dip(92)) <= 1 && Math.Abs(silkCardY - dip(92)) <= 1
                     && Math.Abs(themeCardH - dip(252)) <= 1
-                    && Math.Abs(lookCardY - dip(354)) <= 1 && Math.Abs(backupCardY - dip(586)) <= 1,
+                    && Math.Abs(lookCardY - dip(354)) <= 1 && Math.Abs(backupCardY - dip(644)) <= 1,
                     "皮肤 y=" + skinCardY + " / 主题 y=" + themeCardY + " h=" + themeCardH + " / 绢本 y=" + silkCardY
                     + " / 外观 y=" + lookCardY + " / 备份 y=" + backupCardY + "（DPI×" + dpiK.ToString("0.##") + "）");
-                Ok("「软件更新」卡在备份卡下面（y=706），自动更新开关可见",
-                    Math.Abs(updateCardY - dip(706)) <= 1 && updateCardY > backupCardY,
+                Ok("「软件更新」卡在备份卡下面（y=764），自动更新开关可见",
+                    Math.Abs(updateCardY - dip(764)) <= 1 && updateCardY > backupCardY,
                     "update y=" + updateCardY + " backup=" + backupCardY);
 
                 Ok("没有「界面风格」：skinPicker / lblThemeLocked / SkinPicker 类型都不存在",
@@ -3426,6 +3447,121 @@ class Check
                     && (string)Call(np, "ChipName", theirMsg, false) == "阿哲",
                     "mine=" + Call(np, "ChipName", mineMsg, true) + " their=" + Call(np, "ChipName", theirMsg, false));
             }
+        }
+
+        // ---- 5m. v5.4.1 设置页布局体检：卡片里的控件不互相压、Label 文字不被裁 ----
+        {
+            float k3;
+            using (var gg = Graphics.FromHwnd(IntPtr.Zero)) k3 = gg.DpiX / 96f;
+            var audit = new Settings();
+            audit.lark.enabled = false;
+            audit.calendarEnabled = false;
+            audit.Normalize();
+            using (var dlg = new SettingsForm(new SettingsStore(), audit))
+            {
+                dlg.CreateControl();
+                dlg.Show();
+                var tabs3 = (TabControl)Get(dlg, "tabs");
+                int overlaps = 0, clipped = 0;
+                string overlapTrace = "", clipTrace = "";
+                for (int pi = 0; pi < tabs3.TabPages.Count; pi++)
+                {
+                    tabs3.SelectedIndex = pi;
+                    Application.DoEvents();
+                    foreach (Control card in tabs3.TabPages[pi].Controls)
+                    {
+                        if (!card.Visible) continue;
+                        var kids = new System.Collections.Generic.List<Control>();
+                        foreach (Control c in card.Controls) if (c.Visible) kids.Add(c);
+                        for (int a = 0; a < kids.Count; a++)
+                        {
+                            for (int b = a + 1; b < kids.Count; b++)
+                            {
+                                if (!Textual(kids[a]) && !Textual(kids[b])) continue;
+                                var hit = Rectangle.Intersect(kids[a].Bounds, kids[b].Bounds);
+                                if (hit.Width <= 1 || hit.Height <= 1) continue;
+                                overlaps++;
+                                if (overlapTrace.Length < 400)
+                                    overlapTrace += "[" + tabs3.TabPages[pi].Text + "/" + card.Text + "] "
+                                        + Name(kids[a]) + " <> " + Name(kids[b]) + " " + hit.Width + "x" + hit.Height + "; ";
+                            }
+                        }
+                        foreach (Control c in kids)
+                        {
+                            var lb = c as Label;
+                            if (lb == null || lb.Text.Length == 0 || lb.ClientSize.Width <= 1) continue;
+                            int needH = TextRenderer.MeasureText(lb.Text, lb.Font,
+                                new Size(Math.Max(1, lb.ClientSize.Width), 0),
+                                TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
+                            if (needH <= lb.ClientSize.Height + 2) continue;
+                            clipped++;
+                            if (clipTrace.Length < 400)
+                                clipTrace += "[" + tabs3.TabPages[pi].Text + "/" + card.Text + "] "
+                                    + Short(lb.Text) + " 需要 " + needH + "px 只有 " + lb.ClientSize.Height + "px; ";
+                        }
+                    }
+                }
+                Ok("设置页七页里没有控件互相重叠（" + (int)Math.Round(k3 * 100) + "% DPI）", overlaps == 0,
+                    overlaps == 0 ? "7 页 × 全部卡片通过" : overlaps + " 处：" + overlapTrace);
+                Ok("设置页 Label 文字都装得下（没有被裁掉半行）", clipped == 0,
+                    clipped == 0 ? "全部通过" : clipped + " 处：" + clipTrace);
+                dlg.Close();
+            }
+        }
+
+        // ---- 5n. v5.4.1 纸条文字垂直居中：画一行字，量墨迹中线是不是落在矩形 / 指定的中线上 ----
+        {
+            var t0 = typeof(NotePanelForm);
+            var drawMid = t0.GetMethod("DrawTextMid", BindingFlags.NonPublic | BindingFlags.Static);
+            var drawLine = t0.GetMethod("DrawText", BindingFlags.NonPublic | BindingFlags.Static);
+            var testFonts = new Font[]
+            {
+                UiFont.Make(9f), UiFont.Make(12.5f),
+                UiFont.MakeSerif(9.5f, FontStyle.Bold), UiFont.MakeNumber(15f, FontStyle.Bold)
+            };
+            string trace = "";
+            bool allOk = true;
+            foreach (var f in testFonts)
+            {
+                using (var bmp = new Bitmap(240, 120))
+                using (var g = Graphics.FromImage(bmp))
+                {
+                    g.Clear(Color.White);
+                    g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                    var rect = new Rectangle(10, 30, 120, 44);
+                    drawMid.Invoke(null, new object[] { g, "阿哲", f, Color.Black, rect });
+                    int top = -1, bot = -1;
+                    for (int y = rect.Top; y < rect.Bottom; y++)
+                    {
+                        bool hit = false;
+                        for (int x = rect.Left; x < rect.Right; x++)
+                            if (bmp.GetPixel(x, y).R < 128) { hit = true; break; }
+                        if (!hit) continue;
+                        if (top < 0) top = y;
+                        bot = y;
+                    }
+                    float offMid = (top + bot) / 2f - (rect.Top + rect.Height / 2f);
+
+                    g.Clear(Color.White);
+                    float centerY = 52f;
+                    drawLine.Invoke(null, new object[] { g, "17:45", f, Color.Black, 10f, centerY });
+                    top = -1; bot = -1;
+                    for (int y = 0; y < bmp.Height; y++)
+                    {
+                        bool hit = false;
+                        for (int x = 10; x < 200; x++)
+                            if (bmp.GetPixel(x, y).R < 128) { hit = true; break; }
+                        if (!hit) continue;
+                        if (top < 0) top = y;
+                        bot = y;
+                    }
+                    float offLine = (top + bot) / 2f - centerY;
+                    trace += f.SizeInPoints.ToString("0.#") + "pt: 矩形 " + offMid.ToString("0.0")
+                        + " / 中线 " + offLine.ToString("0.0") + "; ";
+                    if (Math.Abs(offMid) > 3f || Math.Abs(offLine) > 3f) allOk = false;
+                }
+            }
+            Ok("纸条单行文字垂直居中（墨迹中线 ±3px：名字块 / 正文 / 时间 / 输入框同一套算法）", allOk, trace);
         }
 
         // ---- 15. 多份日历订阅 + 晚同步补提醒 ----
