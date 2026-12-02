@@ -11,7 +11,7 @@ namespace WorkCountdown
     /// <summary>程序版本：界面标题、关于文案和打包脚本都从这里取。</summary>
     public static class AppInfo
     {
-        public const string Version = "5.4.2";
+        public const string Version = "5.5.0";
     }
 
     public class HolidayEntry
@@ -853,24 +853,41 @@ namespace WorkCountdown
     /// <summary>一条小纸条消息；本地只留最近 16 条。</summary>
     public class NoteMessage
     {
+        public const string KindText = "text";
+        public const string KindComic = "comic";
+        public const string KindEmoji = "emoji";
+
         public string from { get; set; }        // 发送方 5 位 ID
         public string to { get; set; }          // 接收方 5 位 ID
         public string text { get; set; }        // 一行文字，最长 200 字
         public long ts { get; set; }            // Unix 秒
         public string fromNick { get; set; }    // 发送方自己设置的昵称（没有就是 ""）
+        public string kind { get; set; }        // text / comic / emoji（老配置没有 = text）
+        public string emoji { get; set; }       // kind=emoji 时：heart / bang / coffee
 
-        public NoteMessage() { from = ""; to = ""; text = ""; fromNick = ""; }
+        public bool IsComic { get { return string.Equals(kind, KindComic, StringComparison.OrdinalIgnoreCase); } }
+        public bool IsEmoji { get { return string.Equals(kind, KindEmoji, StringComparison.OrdinalIgnoreCase); } }
+
+        public NoteMessage() { from = ""; to = ""; text = ""; fromNick = ""; kind = KindText; emoji = ""; }
 
         public NoteMessage(string from, string to, string text, long ts)
         {
             this.from = from; this.to = to; this.text = text; this.ts = ts;
-            this.fromNick = "";
+            this.fromNick = ""; this.kind = KindText; this.emoji = "";
         }
 
         public NoteMessage(string from, string to, string text, long ts, string fromNick)
         {
             this.from = from; this.to = to; this.text = text; this.ts = ts;
+            this.fromNick = fromNick ?? ""; this.kind = KindText; this.emoji = "";
+        }
+
+        public NoteMessage(string from, string to, string text, long ts, string fromNick, string kind, string emoji)
+        {
+            this.from = from; this.to = to; this.text = text; this.ts = ts;
             this.fromNick = fromNick ?? "";
+            this.kind = string.IsNullOrEmpty(kind) ? KindText : kind;
+            this.emoji = emoji ?? "";
         }
 
         public bool IsMine(string myId)
@@ -1038,6 +1055,11 @@ namespace WorkCountdown
                     if (m.text == null) m.text = "";
                     if (m.text.Length > MaxText) m.text = m.text.Substring(0, MaxText);
                     m.fromNick = CleanNick(m.fromNick);
+                    if (m.kind == null) m.kind = NoteMessage.KindText;
+                    if (!string.Equals(m.kind, NoteMessage.KindComic, StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(m.kind, NoteMessage.KindEmoji, StringComparison.OrdinalIgnoreCase))
+                        m.kind = NoteMessage.KindText;
+                    if (m.emoji == null) m.emoji = "";
                 }
                 t.messages.RemoveAll(delegate(NoteMessage m) { return m == null; });
                 if (t.unread < 0) t.unread = 0;

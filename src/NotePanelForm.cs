@@ -18,12 +18,12 @@ namespace WorkCountdown
     public class NotePanelForm : Form
     {
         public const int DrawerWDip = 392;
-        public const int DrawerHDip = 282;
+        public const int DrawerHDip = 316;          // v3.9：聊天态多一行「快捷表情」，面板 +34
         public const int DrawerContactsHDip = 124;   // 抽屉式「还没选对话」时只留一条：标题 + 对话 + 一句提示，别空一大片
-        public const int DrawerHistoryHDip = 476;
+        public const int DrawerHistoryHDip = 510;    // 历史态 = 476 + 34
         public const int ColumnsWDip = 470;
-        public const int ColumnsHDip = 298;
-        public const int ColumnsHistoryHDip = 512;
+        public const int ColumnsHDip = 332;          // 298 + 34
+        public const int ColumnsHistoryHDip = 546;   // 512 + 34
         public const int RailWDip = 150;
         public const int PadDip = 16;
         public const int CloseMs = 180;
@@ -59,7 +59,7 @@ namespace WorkCountdown
         [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr hObject);
 
         private enum PanelState { Contacts, Chat, History, Add }
-        private enum HitKind { None, Contact, Input, AddContact, Close, IdField, RemarkField, Probe, ConfirmAdd, Send, Delete, Nickname }
+        private enum HitKind { None, Contact, Input, AddContact, Close, IdField, RemarkField, Probe, ConfirmAdd, Send, Delete, Nickname, Emoji }
 
         private class Hit
         {
@@ -86,6 +86,8 @@ namespace WorkCountdown
         private readonly int baseTop;
         private readonly Rectangle workArea;
         private readonly Func<string, string, bool> onSend;
+        private readonly Func<string, string, bool> onSendComic;
+        private readonly Func<string, string, bool> onSendEmoji;
         private readonly Action<string> onRead;
         private readonly Action<string, Action<bool>> onProbe;
         private readonly Func<string, string, bool> onAddContact;
@@ -114,6 +116,10 @@ namespace WorkCountdown
         private bool? addOnline;
         private bool addProbing;
         private string composeText = "";
+        private string emojiKind = "";
+        private int emojiCount;
+        private int emojiLastAt;
+        private Timer emojiT;
         private string status = "";
         private int statusAt;
         private int sentAt;                       // 刚发出去的时间：让新消息「上移 / 进入」只动那两行，不整块重画
@@ -142,9 +148,10 @@ namespace WorkCountdown
             Func<string, string, bool> onSend, Action<string> onRead,
             Action<string, Action<bool>> onProbe, Func<string, string, bool> onAddContact,
             Action onOpenSettings, Action<string, string> onRenameContact = null,
-            Action<string> onDeleteContact = null, Action<string> onSetNickname = null)
+            Action<string> onDeleteContact = null, Action<string> onSetNickname = null,
+            Func<string, string, bool> onSendComic = null, Func<string, string, bool> onSendEmoji = null)
             : this(ConstantSettings(settings), theme, card, topMost, onSend, onRead, onProbe,
-                onAddContact, onOpenSettings, onRenameContact, onDeleteContact, onSetNickname)
+                onAddContact, onOpenSettings, onRenameContact, onDeleteContact, onSetNickname, onSendComic, onSendEmoji)
         {
         }
 
@@ -161,7 +168,8 @@ namespace WorkCountdown
             Func<string, string, bool> onSend, Action<string> onRead,
             Action<string, Action<bool>> onProbe, Func<string, string, bool> onAddContact,
             Action onOpenSettings, Action<string, string> onRenameContact = null,
-            Action<string> onDeleteContact = null, Action<string> onSetNickname = null)
+            Action<string> onDeleteContact = null, Action<string> onSetNickname = null,
+            Func<string, string, bool> onSendComic = null, Func<string, string, bool> onSendEmoji = null)
         {
             this.settingsProvider = settingsProvider;
             Settings initial = settingsProvider == null ? new Settings() : settingsProvider();
@@ -174,6 +182,8 @@ namespace WorkCountdown
             this.card = card;
             this.topMost = topMost;
             this.onSend = onSend;
+            this.onSendComic = onSendComic;
+            this.onSendEmoji = onSendEmoji;
             this.onRead = onRead;
             this.onProbe = onProbe;
             this.onAddContact = onAddContact;
@@ -228,6 +238,18 @@ namespace WorkCountdown
             anim = new Timer();
             anim.Interval = 15;
             anim.Tick += delegate { StepAnim(); };
+
+            emojiT = new Timer();
+            emojiT.Interval = 200;
+            emojiT.Tick += delegate
+            {
+                if (emojiCount <= 0) { emojiT.Stop(); return; }
+                if (Environment.TickCount - emojiLastAt < 1500) return;
+                emojiCount = 0;
+                emojiKind = "";
+                emojiT.Stop();
+                Invalidate();
+            };
         }
 
         private NoteSettings note
@@ -619,9 +641,29 @@ namespace WorkCountdown
             int w = columns ? winWidth - S(RailWDip) - S(SilkStyle ? 28 : PadDip * 2)
                 : winWidth - S(SilkStyle ? 28 : PadDip * 2);
             int top = BodyTop();
-            int bottom = InputRect().Top - S(SilkStyle ? 6 : 8);
+            int bottom = (EmojiRowVisible ? EmojiDockRect().Top : InputRect().Top) - S(SilkStyle ? 6 : 8);
             return new Rectangle(x, top, w, Math.Max(10, bottom - top));
         }
+
+        private int EmojiDockH { get { return S(SilkStyle ? 30 : 28); } }
+        private int EmojiDockGap { get { return S(6); } }
+        /// <summary>“快捷表情”一行：输入框上方，聊天 / 历史态才显示。</summary>
+        private Rectangle EmojiDockRect()
+        {
+            var input = InputRect();
+            return new Rectangle(input.X, input.Y - EmojiDockGap - EmojiDockH, input.Width, EmojiDockH);
+        }
+        /// <summary>一行三个表情按钮的命中区 / 绘制区；从右往左排。</summary>
+        private Rectangle EmojiButtonRect(int index)
+        {
+            var dock = EmojiDockRect();
+            int bw = S(30), bh = S(25), gap = S(5);
+            int total = bw * 3 + gap * 2;
+            int x = dock.Right - total + index * (bw + gap);
+            int y = dock.Y + (dock.Height - bh) / 2;
+            return new Rectangle(x, y, bw, bh);
+        }
+        private bool EmojiRowVisible { get { return state == PanelState.Chat || state == PanelState.History; } }
 
         private Rectangle ContactRectAt(int index)
         {
@@ -912,6 +954,8 @@ namespace WorkCountdown
                         headBody.Width, S(24)), HitKind.Contact, selectedId));
                 }
                 var input = InputRect();
+                for (int i = 0; i < NoteEmoji.All.Length; i++)
+                    hits.Add(new Hit(EmojiButtonRect(i), HitKind.Emoji, NoteEmoji.All[i]));
                 hits.Add(new Hit(new Rectangle(input.X, input.Y, input.Width - S(40), input.Height), HitKind.Input, "input"));
                 Rectangle sendHit = SilkStyle
                     ? new Rectangle(input.Right - S(6) - S(26), input.Y + S(4), S(28), input.Height - S(8))
@@ -1016,7 +1060,10 @@ namespace WorkCountdown
                     EditCompose();      // 长高和开编辑窗都交给 EditCompose：先长高、动画完再开窗，位置才对得上
                     return;
                 case HitKind.Send:
-                    SendCompose();
+                    SendCompose(false);
+                    return;
+                case HitKind.Emoji:
+                    SendEmoji(hit.key);
                     return;
                 case HitKind.IdField:
                     EditAddField(true);
@@ -1050,6 +1097,7 @@ namespace WorkCountdown
         {
             if (string.IsNullOrEmpty(id)) return;
             if (!string.Equals(selectedId, id, StringComparison.Ordinal)) composeText = "";   // 换人别把上一人的草稿带过去
+            if (!string.Equals(selectedId, id, StringComparison.Ordinal)) { emojiKind = ""; emojiCount = 0; }
             selectedId = id;
             sentAt = 0;
             sentPrevCount = 0;
@@ -1162,7 +1210,8 @@ namespace WorkCountdown
                 composeText, NoteSettings.MaxText,
                 delegate(string v) { composeText = v; },
                 null, false, 12.5f, false,
-                delegate { return SendCompose(); });
+                delegate { return SendCompose(false); },
+                delegate { return SendCompose(true); });
         }
 
         /// <summary>
@@ -1170,7 +1219,8 @@ namespace WorkCountdown
         /// keepOpenSubmit 非空时（聊天输入框）：回车发送成功后清空文字、保持焦点，可以接着打下一句，不用再点一次。
         /// </summary>
         private void OpenField(Rectangle screen, string value, int maxLen, Action<string> onText, Action onSubmit,
-            bool centered = false, float fontPx = 12.5f, bool commitOnBlur = false, Func<bool> keepOpenSubmit = null)
+            bool centered = false, float fontPx = 12.5f, bool commitOnBlur = false, Func<bool> keepOpenSubmit = null,
+            Func<bool> submitComic = null)
         {
             editingField = true;
             var ed = new NoteField(value, screen, FieldSolid(true), Ink, Accent, scale, topMost, centered, Pt(fontPx),
@@ -1181,6 +1231,7 @@ namespace WorkCountdown
             ed.Submitted = onSubmit;
             ed.CommitOnBlur = commitOnBlur;
             ed.SubmitKeepsOpen = keepOpenSubmit;
+            ed.SubmitComic = submitComic;
             ed.FormClosed += editor_FormClosed;
             ed.Show(this);
         }
@@ -1224,7 +1275,7 @@ namespace WorkCountdown
             return lastMouseInside;
         }
 
-        private bool SendCompose()
+        private bool SendCompose(bool comic)
         {
             string text = (composeText ?? "").Trim();
             if (text.Length == 0)
@@ -1239,7 +1290,8 @@ namespace WorkCountdown
             NoteThread th = string.IsNullOrEmpty(selectedId) ? null : note.Thread(selectedId);
             if (th != null) prevCount = th.messages.Count;
             bool ok = false;
-            if (onSend != null) ok = onSend(selectedId, text);
+            if (comic && onSendComic != null) ok = onSendComic(selectedId, text);
+            else if (onSend != null) ok = onSend(selectedId, text);
             if (ok)
             {
                 // 不 SetState、不改高度：会话原有的消息整体上移一位，新这条淡入进来，
@@ -1262,6 +1314,35 @@ namespace WorkCountdown
             statusAt = Environment.TickCount;
             Invalidate();
             return false;
+        }
+
+        private bool SendCompose() { return SendCompose(false); }
+
+        /// <summary>快捷表情：点一下发一条 emoji 事件；接收方按到达时间累计连击。</summary>
+        private void SendEmoji(string kind)
+        {
+            kind = NoteEmoji.Normalize(kind);
+            if (kind.Length == 0 || string.IsNullOrEmpty(selectedId)) return;
+            bool ok = onSendEmoji != null && onSendEmoji(selectedId, kind);
+            if (!ok)
+            {
+                status = "表情未发出：检查中继连接";
+                statusAt = Environment.TickCount;
+                Invalidate();
+                return;
+            }
+            int now = Environment.TickCount;
+            if (!string.Equals(kind, emojiKind, StringComparison.Ordinal) || now - emojiLastAt > 800)
+            {
+                emojiKind = kind;
+                emojiCount = 1;
+            }
+            else emojiCount++;
+            emojiLastAt = now;
+            status = "";
+            statusAt = now;
+            if (emojiT != null) emojiT.Start();
+            Invalidate();
         }
 
         /// <summary>发完消息输入框继续可用：回车路径编辑窗本来就留着；点发送按钮那条路径被点掉的，这里补开。</summary>
@@ -1422,6 +1503,7 @@ namespace WorkCountdown
                 {
                     DrawContacts(g, alpha);
                     DrawBody(g, alpha);
+                    DrawEmojiDock(g, alpha);
                     DrawInput(g, alpha);
                 }
                 // 整张卡片的细边框：主题色沿圆角走一圈。必须在所有内容之后画——
@@ -1825,8 +1907,9 @@ namespace WorkCountdown
                 }
                 int bubbleH = S(SilkStyle ? 32 : 34);
                 int rowH = bubbleH + S(SilkStyle ? 6 : 7);
-                // 绢本：气泡贴着输入框排（设计稿 .chat 的 flex-end），不再顶在正文最上面
+                // 气泡贴着输入框（含表情条）从底部排：加高面板后上方不留一大块空白
                 if (SilkStyle) top = body.Bottom - (last.Count * bubbleH + (last.Count - 1) * S(6));
+                else top = Math.Max(top, body.Bottom - last.Count * rowH);
                 for (int i = 0; i < last.Count; i++)
                 {
                     int y = top + i * rowH;
@@ -1922,6 +2005,7 @@ namespace WorkCountdown
         {
             if (m == null) return "";
             string raw = m.text ?? "";
+            if (m.IsComic) raw = "漫画 · " + raw;
             if (room && !m.IsMine(note.id)) return SenderName(m) + "：" + raw;
             return raw;
         }
@@ -2103,7 +2187,7 @@ namespace WorkCountdown
                 int chipW = DrawNameChip(g, ChipName(m, mine), mine, false, body.X, cy, a, S(SilkStyle ? 72 : 64));
                 float tx = body.X + chipW + S(8);
                 float maxW = body.Right - S(4) - tW - S(8) - tx;
-                DrawText(g, Fit(g, m.text ?? "", fMsg, Math.Max(S(30), maxW)), fMsg, Alpha(Ink, a), tx, cy);
+                DrawText(g, Fit(g, m.IsComic ? "漫画 · " + (m.text ?? "") : (m.text ?? ""), fMsg, Math.Max(S(30), maxW)), fMsg, Alpha(Ink, a), tx, cy);
                 DrawText(g, hm, fMsgSub, Alpha(Dim, a), body.Right - S(4) - tW, cy);
                 using (var pen = new Pen(Alpha(Ink, a / 12), 1f))
                     g.DrawLine(pen, body.X, y + rowH - S(2), body.Right, y + rowH - S(2));
@@ -2111,6 +2195,50 @@ namespace WorkCountdown
             }
             // C：气泡历史（和聊天气泡同一套：文字居中、时间在气泡外侧）
             DrawBubble(g, body, m, y + S(3), S(32), a, room);
+        }
+
+        private void DrawEmojiDock(Graphics g, double a)
+        {
+            if (!EmojiRowVisible || string.IsNullOrEmpty(selectedId)) return;
+            var dock = EmojiDockRect();
+            var first = EmojiButtonRect(0);
+            int textW = Math.Max(S(40), first.X - dock.X - S(8));
+            bool showStatus = !string.IsNullOrEmpty(status) && Environment.TickCount - statusAt < 6000;
+            string left;
+            Color leftColor;
+            if (showStatus)
+            {
+                left = status;
+                leftColor = Color.FromArgb(239, 138, 96);
+            }
+            else if (emojiCount > 0 && emojiKind.Length > 0)
+            {
+                left = NoteEmoji.Label(emojiKind) + " ×" + emojiCount;
+                leftColor = Accent;
+            }
+            else
+            {
+                left = "快捷表情 · 连点有连击 · Shift+回车漫画";
+                leftColor = Dim;
+            }
+            DrawText(g, Fit(g, left, fTiny, textW), fTiny, Alpha(leftColor, (int)(255 * a)),
+                dock.X, dock.Y + dock.Height / 2);
+
+            for (int i = 0; i < NoteEmoji.All.Length; i++)
+            {
+                var r = EmojiButtonRect(i);
+                using (var path = RoundPath(r, FieldRadius))
+                {
+                    using (var br = new SolidBrush(Alpha(FieldBg, (int)(200 * a))))
+                        g.FillPath(br, path);
+                    using (var pen = new Pen(Alpha(FieldBorder, (int)(255 * a)), Math.Max(1f, scale)))
+                        g.DrawPath(pen, path);
+                }
+                int inset = S(4);
+                NoteEmoji.Draw(g, NoteEmoji.All[i],
+                    new RectangleF(r.X + inset, r.Y + inset, r.Width - inset * 2, r.Height - inset * 2),
+                    (float)a, Accent);
+            }
         }
 
         private void DrawInput(Graphics g, double a)
@@ -2161,9 +2289,6 @@ namespace WorkCountdown
                 }
                 DrawPlane(g, new RectangleF(send.X + S(7), send.Y + S(7), S(14), S(14)), Alpha(OnAccent, (int)(255 * a)));
             }
-            if (!string.IsNullOrEmpty(status) && Environment.TickCount - statusAt < 6000)
-                DrawText(g, status, fTiny, Alpha(Color.FromArgb(239, 138, 96), (int)(255 * a)),
-                    r.X + S(2), r.Y - S(14));
         }
 
         private void DrawAddSheet(Graphics g, double a)
@@ -2432,6 +2557,7 @@ namespace WorkCountdown
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             anim.Stop();
+            if (emojiT != null) { emojiT.Stop(); emojiT.Dispose(); emojiT = null; }
             if (wheelFilter != null)
             {
                 Application.RemoveMessageFilter(wheelFilter);
@@ -2469,6 +2595,7 @@ namespace WorkCountdown
             public Action<string> ValueChanged;   // 每次输入回调（面板里实时更新 composeText / addId / addRemark）
             public Action Submitted;              // Enter 收起后执行（发消息 / 查在线 / 改备注）
             public Func<bool> SubmitKeepsOpen;    // 非空：回车不收起；返回 true 表示已发出，清空后接着输入
+            public Func<bool> SubmitComic;       // Shift+回车：发漫画气泡；返回 true 表示已发出
             public bool CommitOnBlur;             // 点到别处收起时也提交（改备注用）
             public bool ClosedByKey;              // 由 Enter / Esc 主动收起
             public bool Cancelled;
@@ -2510,8 +2637,10 @@ namespace WorkCountdown
                         e.SuppressKeyPress = true;
                         if (SubmitKeepsOpen != null)
                         {
-                            // 聊天输入框：发出去不清场，清空文字接着打下一句（不用再点一次输入框）
-                            if (SubmitKeepsOpen())
+                            // 聊天输入框：发出去不清场，清空文字接着打下一句（不用再点一次输入框）。
+                            // Shift+回车：发漫画气泡；普通回车：普通纸条。
+                            bool ok = (e.Shift && SubmitComic != null) ? SubmitComic() : SubmitKeepsOpen();
+                            if (ok)
                             {
                                 if (box.TextLength > 0) box.Text = "";
                                 box.SelectionStart = 0;

@@ -17,6 +17,8 @@ namespace WorkCountdown
         public string text;
         public long ts;
         public string nick;     // 发送方自己设置的昵称（没有就是 ""）
+        public string kind;     // text / comic / emoji
+        public string emoji;    // kind=emoji 时：heart / bang / coffee
     }
 
     /// <summary>
@@ -271,12 +273,28 @@ namespace WorkCountdown
         /// </summary>
         public bool SendMessage(string toId, string text)
         {
+            return SendMessage(toId, text, NoteMessage.KindText, "");
+        }
+
+        /// <summary>发一条带类型的小纸条（comic = 漫画气泡，emoji = 表情连击）。</summary>
+        public bool SendMessage(string toId, string text, string kind, string emoji)
+        {
             string code = NoteSettings.NormalizeCode(toId);
-            if (!connected || !NoteSettings.ValidCode(code) || string.IsNullOrEmpty(text)) return false;
+            if (!connected || !NoteSettings.ValidCode(code)) return false;
+            kind = string.IsNullOrEmpty(kind) ? NoteMessage.KindText : kind.Trim().ToLowerInvariant();
+            if (kind != NoteMessage.KindComic && kind != NoteMessage.KindEmoji) kind = NoteMessage.KindText;
+            emoji = kind == NoteMessage.KindEmoji ? NoteEmoji.Normalize(emoji) : "";
+            if (kind == NoteMessage.KindEmoji)
+            {
+                if (emoji.Length == 0) return false;
+                // 旧客户端会把 text 当普通消息显示：给它一个人话标签，别显示空/花码
+                text = NoteEmoji.Label(emoji);
+            }
+            if (string.IsNullOrEmpty(text)) return false;
             try
             {
                 bool room = !NoteSettings.ValidId(code);
-                string payload = BuildMessageJson(Cfg.id, code, text, Now(), Cfg.nickname);
+                string payload = BuildMessageJson(Cfg.id, code, text, Now(), Cfg.nickname, kind, emoji);
                 Send(PublishPacket(room ? RoomTopic(code) : InboxTopic(code), payload, false));
                 return true;
             }
@@ -478,8 +496,18 @@ namespace WorkCountdown
 
         internal static string BuildMessageJson(string from, string to, string text, long ts, string nick)
         {
+            return BuildMessageJson(from, to, text, ts, nick, NoteMessage.KindText, "");
+        }
+
+        internal static string BuildMessageJson(string from, string to, string text, long ts, string nick, string kind, string emoji)
+        {
             var ser = new JavaScriptSerializer();
-            return ser.Serialize(new MessagePayload { v = 1, from = from, to = to, text = text, ts = ts, nick = nick ?? "" });
+            return ser.Serialize(new MessagePayload
+            {
+                v = 1, from = from, to = to, text = text, ts = ts, nick = nick ?? "",
+                kind = string.IsNullOrEmpty(kind) ? NoteMessage.KindText : kind,
+                emoji = emoji ?? ""
+            });
         }
 
         internal static string PresenceJson(string id)
@@ -501,7 +529,15 @@ namespace WorkCountdown
                 var p = ser.Deserialize<MessagePayload>(payload);
                 // from 永远是发送者的个人 5 位 ID；to 可以是个人 ID（1:1）或 5 位对话码
                 if (p == null || !NoteSettings.ValidId(p.from) || !NoteSettings.ValidCode(p.to)) return null;
+                string kind = (p.kind ?? "").Trim().ToLowerInvariant();
+                if (kind != NoteMessage.KindComic && kind != NoteMessage.KindEmoji) kind = NoteMessage.KindText;
+                string emoji = kind == NoteMessage.KindEmoji ? NoteEmoji.Normalize(p.emoji) : "";
                 string text = (p.text ?? "").Trim();
+                if (kind == NoteMessage.KindEmoji)
+                {
+                    if (emoji.Length == 0) return null;
+                    if (text.Length == 0) text = NoteEmoji.Label(emoji);
+                }
                 if (text.Length == 0) return null;
                 if (text.Length > NoteSettings.MaxText) text = text.Substring(0, NoteSettings.MaxText);
                 var m = new NoteIncoming();
@@ -510,6 +546,8 @@ namespace WorkCountdown
                 m.text = text;
                 m.ts = p.ts > 0 ? p.ts : Now();
                 m.nick = NoteSettings.CleanNick(p.nick);
+                m.kind = kind;
+                m.emoji = emoji;
                 return m;
             }
             catch { return null; }
@@ -523,6 +561,8 @@ namespace WorkCountdown
             public string text { get; set; }
             public long ts { get; set; }
             public string nick { get; set; }
+            public string kind { get; set; }
+            public string emoji { get; set; }
         }
 
         internal class PresencePayload

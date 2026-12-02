@@ -12,7 +12,7 @@ using System.Windows.Forms;
 
 namespace WorkCountdown
 {
-    public class WidgetForm : Form, ISyncConfigSink, ISettingsApplyTarget
+    public partial class WidgetForm : Form, ISyncConfigSink, ISettingsApplyTarget
     {
         // 96 DPI 下的设计尺寸，实际按 scale 放大
         private const int DesignExpandedW = 280;
@@ -121,6 +121,12 @@ namespace WorkCountdown
         private int tapeAt;                // 上面两个阶段的触发时刻（Environment.TickCount）
         private bool tapeActive;           // 本次提醒走警戒带：卡片不做覆盖
         private readonly System.Windows.Forms.Timer tapeT;
+        private readonly System.Windows.Forms.Timer noteFxT;
+        private string noteComboFrom = "";
+        private string noteComboEmoji = "";
+        private int noteComboCount;
+        private int noteComboMode;
+        private int noteComboLastHit;
 
         private bool animating;
         private int animFromW, animFromH, animFromX, animToW, animToH, animToX;
@@ -154,6 +160,7 @@ namespace WorkCountdown
         private readonly ContextMenuStrip menu;
         private BubbleMenuForm bubbleMenu;
         private NotePanelForm notePanel;
+        private NoteBubbleForm noteBubble;
         private NoteRelay noteRelay;
         private int noteFlashAt;
         private int noteBlinkAt;                  // 未读左上角快闪：这一轮两次快闪的起点（0 = 没在闪）
@@ -338,6 +345,11 @@ namespace WorkCountdown
             tapeT.Interval = 50;
             tapeT.Tick += delegate { StepTapeFlow(); };
 
+            // 表情连击 / 卡片左上角效果：只在有连击时跑（高精度节拍器优先，Timer 兜底）
+            noteFxT = new System.Windows.Forms.Timer();
+            noteFxT.Interval = 16;
+            noteFxT.Tick += delegate { StepNoteCombo(); };
+
             // 目标达成庆祝：入场 / 停留 / 退场都是自己算时钟，这里只负责按帧推进
             goalT = new System.Windows.Forms.Timer();
             goalT.Interval = 33;
@@ -438,6 +450,7 @@ namespace WorkCountdown
             fontRemindMeta = UiFont.Make(10f, FontStyle.Regular);
             fontRemindTime = UiFont.Make(12f, FontStyle.Bold);
             fontSalary = UiFont.MakeNumber(22f, FontStyle.Bold);
+            CreateNoteComboFonts();
             // 卡片右上角那颗 ¥：用常规字重。字号只决定轮廓精度，DrawGlyph 会把字形墨迹缩放到约 13.4 DIP 高，
             // 粗体在这一档会显得比旁边 1.5 DIP 的线条图标重。
             fontGlyphSalary = UiFont.MakeNumber(13f, FontStyle.Regular);
@@ -445,6 +458,7 @@ namespace WorkCountdown
 
         private void DisposeCoreFonts()
         {
+            DisposeNoteComboFonts();
             foreach (var font in new Font[] { fontBig, fontBigText, fontStatus, fontTiny, fontSmall,
                 fontCollapsedNum, fontCollapsedLabel, fontCollapsedText, fontRemindBig, fontRemindSmall,
                 fontRemindTitle, fontRemindMeta, fontRemindTime, fontSalary, fontGlyphSalary })
@@ -528,6 +542,8 @@ namespace WorkCountdown
             if (cardGlow != null) { cardGlow.CloseNow(); cardGlow = null; }
             if (tray != null) { tray.Visible = false; tray.Dispose(); tray = null; }
             tick.Stop(); poll.Stop(); autoCollapse.Stop(); animT.Stop(); flowT.Stop(); topT.Stop(); calPoll.Stop(); olPoll.Stop(); remindT.Stop(); tapeT.Stop();
+            if (noteFxT != null) noteFxT.Stop();
+            NoteFxEnd();
             sync.Dispose();
             CloseDrawer();
             base.OnFormClosing(e);
@@ -539,7 +555,7 @@ namespace WorkCountdown
             {
                 reminderTip.Dispose();
                 if (tray != null) { tray.Visible = false; tray.Dispose(); tray = null; }
-                foreach (var timer in new System.Windows.Forms.Timer[] { tick, poll, autoCollapse, animT, calPoll, olPoll, remindT, flowT, topT, tapeT, goalT })
+                foreach (var timer in new System.Windows.Forms.Timer[] { tick, poll, autoCollapse, animT, calPoll, olPoll, remindT, flowT, topT, tapeT, goalT, noteFxT })
                     if (timer != null) timer.Dispose();
                 foreach (var font in new Font[] { fontBig, fontBigText, fontStatus, fontTiny, fontSmall,
                     fontCollapsedNum, fontCollapsedLabel, fontCollapsedText, fontRemindBig, fontRemindSmall,
@@ -550,8 +566,10 @@ namespace WorkCountdown
                 CloseDrawer();
                 if (screenCardUnder != null) { screenCardUnder.Dispose(); screenCardUnder = null; }
                 if (frame != null) { frame.Dispose(); frame = null; }
+                DisposeNoteComboCache();
                 CloseBubbleMenu();
                 CloseNotePanel();
+                CloseNoteBubble();
                 if (noteRelay != null) { noteRelay.Dispose(); noteRelay = null; }
                 if (cardGlow != null) { cardGlow.CloseNow(); cardGlow = null; }
                 if (goalOverlay != null) { try { goalOverlay.CloseNow(); } catch { } goalOverlay.Dispose(); goalOverlay = null; }
@@ -2004,8 +2022,8 @@ namespace WorkCountdown
                 size.cy = screenReminder ? screenH : frame.Height;
                 var src = new NativePoint();
                 var dst = new NativePoint();
-                dst.X = screenReminder ? screenBounds.Left : Left;
-                dst.Y = screenReminder ? screenBounds.Top : Top;
+                dst.X = screenReminder ? screenBounds.Left : Left + (int)Math.Round(noteShakeDx);
+                dst.Y = screenReminder ? screenBounds.Top : Top + (int)Math.Round(noteShakeDy);
                 var blend = new BlendFunction();
                 blend.BlendOp = 0;
                 blend.SourceConstantAlpha = frameAlpha;
@@ -2029,7 +2047,16 @@ namespace WorkCountdown
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (Width <= 0 || Height <= 0) return;
+            if (!RenderFrame()) return;
+            // 离屏渲染（测试探针）拿到的就是这个位图；真实窗口再由 PushFrame 推像素
+            if (e.Graphics != null) e.Graphics.DrawImage(frame, 0, 0);
+            if (IsHandleCreated && Visible) PushFrame();
+        }
+
+        /// <summary>把一整帧画进 frame。连击 / 气泡这类高频动画直接调它再推屏，不绕 WM_PAINT。</summary>
+        private bool RenderFrame()
+        {
+            if (Width <= 0 || Height <= 0) return false;
             int fw = screenReminder ? screenRenderW : Width;
             int fh = screenReminder ? screenRenderH : Height;
             if (frame == null || frame.Width != fw || frame.Height != fh)
@@ -2051,9 +2078,7 @@ namespace WorkCountdown
                 g.TextRenderingHint = screenReminder || !UseClearType ? TextRenderingHint.AntiAliasGridFit : TextRenderingHint.ClearTypeGridFit;
                 if (screenReminder) RenderScreenReminder(g); else RenderCard(g);
             }
-            // 离屏渲染（测试探针）拿到的就是这个位图；真实窗口再由 PushFrame 推像素
-            if (e.Graphics != null) e.Graphics.DrawImage(frame, 0, 0);
-            if (IsHandleCreated && Visible) PushFrame();
+            return true;
         }
 
         /// <summary>整张卡片的内容：底色、文字、图标、提醒层，全在这一个 Graphics 上完成。</summary>
@@ -2078,7 +2103,11 @@ namespace WorkCountdown
                 if (silk == null) PaintCardGlow(g, path);
                 if (!reminding)
                 {
-                    if (collapsed) PaintCollapsed(g); else PaintExpanded(g);
+                    // 表情连击（B/C）：正文降到 12% 让 ×N / 射线 / 星爆不跟时钟打架
+                    double contentA = NoteContentAlpha();
+                    if (contentA < 0.995 && !collapsed) PaintNoteContentDimmed(g, contentA);
+                    else if (collapsed) PaintCollapsed(g);
+                    else PaintExpanded(g);
                 }
                 else if (remindEvent != null && remindEvent.source == "alert")
                 {
@@ -2120,9 +2149,24 @@ namespace WorkCountdown
                     else PaintCardReminder(g, ReminderClock());
                 }
                 // 提醒动画期间不描边：浅色主题下这一圈线会压在色块上显出一条亮边。
-                if (!reminding && silk == null)
+                if (!reminding)
                 {
-                    DrawCardBorder(g, path);
+                    DrawNoteCombo(g, path);
+                    if (silk == null) DrawCardBorder(g, path);
+                    if (noteBubble != null && !noteBubble.IsDisposed)
+                    {
+                        // 气泡在外面说话：卡片只加一圈细主题色 glow + 箭头落点的小金点，不压暗正文
+                        using (var pen = new Pen(Fade(theme.accent, 0.55), Math.Max(1.5f, S(1.6f))))
+                            g.DrawPath(pen, path);
+                        Point anchor = noteBubble.CardAnchor;
+                        float d = S(7);
+                        using (var ring = new SolidBrush(Fade(theme.bgBottom, 0.9)))
+                            g.FillEllipse(ring, anchor.X - d / 2 - S(2), anchor.Y - d / 2 - S(2), d + S(4), d + S(4));
+                        using (var glow = new SolidBrush(Fade(theme.accent, 0.35)))
+                            g.FillEllipse(glow, anchor.X - d, anchor.Y - d, d * 2, d * 2);
+                        using (var dot = new SolidBrush(Fade(theme.accent, 0.95)))
+                            g.FillEllipse(dot, anchor.X - d / 2, anchor.Y - d / 2, d, d);
+                    }
                 }
                 // 目标达成庆祝压在最上层：底色/文字/装饰都印在卡面里，只有出框部分交给独立透明层。
                 // 常驻「该下班啦」也在这几秒里让位——它不会因此消失，庆祝放完它还在。
@@ -2617,8 +2661,10 @@ namespace WorkCountdown
                 double a = p[1];
                 int dy = (int)Math.Round((1 - a) * S(6));
                 int head=S(HeadHDip);
-                DrawStatusDot(g, pad + S(3), y + head / 2f + dy, 3f, a);
-                Line(g,status.headline,fontStatus,muted,new RectangleF(pad+S(13),y+dy,w-S(13),head),a,false);
+                // A 连击的内联表情占左上角，状态点 / 文案临时右移让位
+                int noteShift = NoteInlineShiftPx();
+                DrawStatusDot(g, pad + S(3) + noteShift, y + head / 2f + dy, 3f, a);
+                Line(g,status.headline,fontStatus,muted,new RectangleF(pad+S(13)+noteShift,y+dy,w-S(13)-noteShift,head),a,false);
                 int iconSize=S(24); int iconY=y+(head-iconSize)/2+dy;
                 rectSalary=new Rectangle(Width-S(118),iconY,iconSize,iconSize);
                 rectNote=new Rectangle(Width-S(146),iconY,iconSize,iconSize);
@@ -3078,8 +3124,8 @@ namespace WorkCountdown
         {
             int pad=S(14); float w=Width-pad*2;
             Color muted=MixColor(theme.textMain,theme.bgBottom,MutedMix);
-            DrawStatusDot(g, pad + S(2.5f), S(17.5f), 2.5f, 1);
-            Line(g,status.bigLabel,fontCollapsedLabel,muted,new RectangleF(pad+S(10),S(7),S(90),S(20)),1,false);
+            DrawStatusDot(g, pad + S(2.5f) + NoteCollapsedShiftPx(), S(17.5f), 2.5f, 1);
+            Line(g,status.bigLabel,fontCollapsedLabel,muted,new RectangleF(pad+S(10)+NoteCollapsedShiftPx(),S(7),S(90),S(20)),1,false);
             string right=string.IsNullOrEmpty(status.targetText)?"":"下班 "+status.targetText;
             if(ShowLunchRow && status.lunchCounting && !string.IsNullOrEmpty(status.lunchValue))
             {
@@ -3458,7 +3504,8 @@ namespace WorkCountdown
             var p = new NotePanelForm(delegate { return settings; }, theme, Bounds, settings.ui.alwaysOnTop,
                 SendNoteText, ReadNoteThread, ProbeNoteId, AddNoteContact,
                 delegate { CloseNotePanel(); OpenSettings(6); },
-                RenameNoteContact, DeleteNoteContact, SetNoteNickname);
+                RenameNoteContact, DeleteNoteContact, SetNoteNickname,
+                SendNoteComic, SendNoteEmoji);
             notePanel = p;
             p.FormClosed += delegate
             {
@@ -3480,19 +3527,48 @@ namespace WorkCountdown
 
         private bool SendNoteText(string toId, string text)
         {
+            return SendNote(toId, text, NoteMessage.KindText, "");
+        }
+
+        /// <summary>Shift+回车：漫画气泡；消息照常存进会话，接收方卡片外面弹气泡。</summary>
+        private bool SendNoteComic(string toId, string text)
+        {
+            return SendNote(toId, text, NoteMessage.KindComic, "");
+        }
+
+        /// <summary>快捷表情：只发一个轻量事件，不进 16 条历史，也不置未读。</summary>
+        private bool SendNoteEmoji(string toId, string emoji)
+        {
+            emoji = NoteEmoji.Normalize(emoji);
+            if (string.IsNullOrEmpty(toId) || emoji.Length == 0) return false;
+            if (noteRelay == null || !noteRelay.Connected)
+            {
+                store.Log("小纸条表情失败: 中继未连接");
+                return false;
+            }
+            bool ok = noteRelay.SendMessage(toId, NoteEmoji.Label(emoji), NoteMessage.KindEmoji, emoji);
+            if (!ok) store.Log("小纸条表情失败: publish 失败");
+            else store.Log("小纸条表情: " + emoji + " -> " + toId);
+            return ok;
+        }
+
+        private bool SendNote(string toId, string text, string kind, string emoji)
+        {
             if (string.IsNullOrEmpty(toId) || string.IsNullOrEmpty(text)) return false;
             if (noteRelay == null || !noteRelay.Connected)
             {
                 store.Log("小纸条发送失败: 中继未连接");
                 return false;
             }
-            bool ok = noteRelay.SendMessage(toId, text);
+            bool ok = noteRelay.SendMessage(toId, text, kind, emoji);
             if (!ok)
             {
                 store.Log("小纸条发送失败: publish 失败");
                 return false;
             }
-            settings.note.Append(new NoteMessage(settings.note.id, toId, text, NoteRelay.Now()), false);
+            string cleanKind = string.Equals(kind, NoteMessage.KindComic, StringComparison.OrdinalIgnoreCase)
+                ? NoteMessage.KindComic : NoteMessage.KindText;
+            settings.note.Append(new NoteMessage(settings.note.id, toId, text, NoteRelay.Now(), "", cleanKind, ""), false);
             SaveSettingsQuietly("设置变化");
             Invalidate();
             return true;
@@ -3608,6 +3684,9 @@ namespace WorkCountdown
                 {
                     if (settings.note == null) return;
                     var note = settings.note;
+                    string kind = (msg.kind ?? NoteMessage.KindText).ToLowerInvariant();
+                    bool emojiMsg = kind == NoteMessage.KindEmoji;
+                    bool comicMsg = kind == NoteMessage.KindComic;
                     bool room = note.IsRoom(msg.to);
                     string key;
                     if (room)
@@ -3625,14 +3704,25 @@ namespace WorkCountdown
                         // 陌生人发来的纸条：先按 ID 建一个对话（备注空着，显示 ID），不然用户读不到
                         if (note.Contact(key) == null) note.AddContact(key, "");
                     }
-                    var m = new NoteMessage(msg.from, room ? key : note.id, msg.text, msg.ts, msg.nick);
+                    if (emojiMsg)
+                    {
+                        if (NoteEmoji.Normalize(msg.emoji).Length == 0) return;
+                        StartNoteCombo(msg.from, msg.emoji);
+                        store.Log((room ? "收到对话码表情: " : "收到表情: ") + msg.from + " / " + msg.emoji);
+                        return;
+                    }
+                    var m = new NoteMessage(msg.from, room ? key : note.id, msg.text, msg.ts, msg.nick,
+                        comicMsg ? NoteMessage.KindComic : NoteMessage.KindText, "");
                     note.Append(m, true);
                     // 顺手把发送者昵称补到本机对话上（个人对话会显示成名字；群聊气泡里用消息自带的昵称）
                     if (!string.IsNullOrEmpty(msg.nick)) note.SetContactNick(msg.from, msg.nick);
                     SaveSettingsQuietly("设置变化");
-                    noteFlashAt = Environment.TickCount;
-                    noteBlinkLast = Environment.TickCount;
-                    noteBlinkAt = Environment.TickCount;
+                    if (!comicMsg)
+                    {
+                        noteFlashAt = Environment.TickCount;
+                        noteBlinkLast = Environment.TickCount;
+                        noteBlinkAt = Environment.TickCount;
+                    }
                     if (notePanel != null)
                     {
                         if (notePanel.SelectedId == key)
@@ -3642,11 +3732,65 @@ namespace WorkCountdown
                         }
                         notePanel.RefreshData();
                     }
+                    if (comicMsg) ShowNoteBubble(m);
                     Invalidate();
-                    store.Log((room ? "收到对话码消息: " : "收到小纸条: ") + msg.from + " / " + msg.text);
+                    store.Log((comicMsg ? "收到漫画纸条: " : room ? "收到对话码消息: " : "收到小纸条: ") + msg.from + " / " + msg.text);
                 });
             }
             catch { }
+        }
+
+        /// <summary>漫画纸条：在卡片外面弹一个独立的气泡窗；位置随机但会避开屏幕边缘/面板。</summary>
+        private void ShowNoteBubble(NoteMessage m)
+        {
+            if (m == null || settings.note == null || reminding || screenReminder) return;
+            CloseNoteBubble();
+            string label = "";
+            if (!string.IsNullOrEmpty(m.fromNick)) label = m.fromNick;
+            else
+            {
+                var c = settings.note.Contact(m.from);
+                label = c != null ? c.Display() : "ID " + m.from;
+            }
+            string time = NoteTimeLabel(m.ts);
+            try
+            {
+                var f = new NoteBubbleForm(settings, theme,
+                    delegate { return IsDisposed ? Rectangle.Empty : Bounds; },
+                    settings.ui.alwaysOnTop, m.text, label, time,
+                    delegate { return notePanel != null && !notePanel.IsDisposed ? notePanel.Bounds : Rectangle.Empty; });
+                noteBubble = f;
+                f.FormClosed += delegate
+                {
+                    if (noteBubble == f) noteBubble = null;
+                    Invalidate();
+                };
+                f.Show();
+                Invalidate();
+                store.Log("漫画气泡: " + f.Placement + " / " + m.from);
+            }
+            catch (Exception ex)
+            {
+                store.Log("漫画气泡打开失败: " + ex.Message);
+            }
+        }
+
+        private void CloseNoteBubble()
+        {
+            NoteBubbleForm b = noteBubble;
+            noteBubble = null;
+            if (b != null && !b.IsDisposed) b.CloseBubble();
+            Invalidate();
+        }
+
+        private static string NoteTimeLabel(long ts)
+        {
+            try
+            {
+                if (ts <= 0) return "";
+                return DateTimeOffset.FromUnixTimeSeconds(ts).ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture);
+            }
+            catch { return ""; }
         }
 
         // ---------------- 纸条提醒：卡片状态点高亮闪烁 ----------------

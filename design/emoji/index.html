@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小纸条 · 表情连击 + /kuizei 漫画气泡（三套设计稿）</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif;
+    color:#1b2230;background:
+      radial-gradient(80% 50% at 8% 0%,rgba(255,255,255,.9),transparent 60%),
+      radial-gradient(60% 55% at 96% 8%,rgba(206,218,240,.55),transparent 65%),
+      #eef1f6;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  input{font:inherit;border:0;outline:0;background:none;color:inherit}
+  code{font:600 11.5px/1.4 Consolas,"Cascadia Mono",monospace;color:#2b2410;background:#e6e0c8;border-radius:4px;padding:1px 5px}
+  .sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+  /* ============ 页面 ============ */
+  .topbar{max-width:1364px;margin:0 auto;padding:30px 24px 4px}
+  .kicker{font:700 10.5px/1 "Bahnschrift","Segoe UI",sans-serif;letter-spacing:.24em;color:#7c8799}
+  h1{margin:11px 0 8px;font-size:26px;letter-spacing:-.015em}
+  .lede{margin:0;max-width:1140px;font-size:13.5px;line-height:1.85;color:#556176}
+  .lede b{color:#1b2230;font-weight:600}
+  .rules{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 0}
+  .rules span{font-size:11.5px;color:#4e596c;background:#fff;border:1px solid #e5eaf2;border-radius:999px;padding:6px 11px;box-shadow:0 1px 2px rgba(20,28,44,.05)}
+  .rules b{color:#1b2230}
+  .pickbar{display:flex;align-items:center;gap:8px;margin:15px 0 0;flex-wrap:wrap}
+  .pickbar .tip{font-size:12px;color:#7c8799}
+  .pickbar button{height:31px;padding:0 13px;border-radius:999px;background:#fff;border:1px solid #dce3ee;font-size:12px;color:#4e596c;box-shadow:0 1px 2px rgba(20,28,44,.04)}
+  .pickbar button:hover{border-color:#b9c4d6;color:#1b2230}
+  .pickbar button.dark{background:#1b2230;border-color:#1b2230;color:#fff}
+  .pickbar a{height:31px;padding:0 13px;border-radius:999px;background:#fff8e1;border:1px dashed #e3cf92;
+    display:inline-flex;align-items:center;font-size:12px;color:#8a5a00;text-decoration:none}
+  .pickbar a:hover{background:#fff3c9;border-color:#c9a94e}
+
+  /* ============ 每个方案 ============ */
+  .stage{max-width:1364px;margin:34px auto 0;padding:0 24px}
+  .stage-head{display:flex;align-items:flex-start;gap:12px;margin:0 0 10px;flex-wrap:wrap}
+  .stage-no{flex:none;font:800 10px/1 "Bahnschrift",sans-serif;letter-spacing:.16em;color:#7b869a;background:#fff;border:1px solid #e0e6f0;border-radius:999px;padding:7px 10px;margin-top:2px}
+  .stage-copy{flex:1;min-width:0}
+  .stage-head h2{margin:0 0 3px;font-size:17px;letter-spacing:-.01em}
+  .stage-head p{margin:0;font-size:12.5px;line-height:1.75;color:#5c6779;max-width:860px}
+  .stage-tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0;justify-content:flex-start}
+  .stage-tags span{font-size:10.5px;color:#5c6779;background:#fff;border:1px solid #e0e6f0;border-radius:999px;padding:5px 9px;white-space:nowrap}
+  .stage-tags b{color:#1b2230}
+  .stage-tags .hot{color:#8a5a00;background:#fff8e1;border-color:#f0e2b0}
+
+  .viewport{width:1280px;max-width:100%;border-radius:18px;overflow:auto;background:#fff;
+    box-shadow:0 26px 64px rgba(15,20,32,.2),0 2px 0 rgba(255,255,255,.8) inset}
+  .screen{
+    position:relative;width:1280px;height:720px;overflow:hidden;isolation:isolate;
+    --ac:#f2cc13;--ac2:rgba(242,204,19,.15);--ac3:rgba(242,204,19,.34);
+    --ct:#1d1802;--cb:#302904;--trk:#615208;--tx:#fefae7;--mu:#d9d4be;--dm:#c0bba3;
+    background:
+      radial-gradient(70% 80% at 4% 0%,rgba(255,255,255,.96),transparent 58%),
+      radial-gradient(55% 65% at 98% 92%,rgba(188,206,235,.72),transparent 60%),
+      linear-gradient(152deg,#f3f5f9 0%,#e6eaf2 52%,#dce2ec 100%);
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif;
+  }
+  .screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(76,92,120,.12) 100%)}
+
+  /* 假桌面窗口 */
+  .win{position:absolute;z-index:0;border-radius:12px;background:rgba(255,255,255,.62);
+    border:1px solid rgba(255,255,255,.92);box-shadow:0 22px 46px rgba(30,42,64,.11)}
+  .win .wbar{height:32px;display:flex;align-items:center;gap:6px;padding:0 12px;border-bottom:1px solid rgba(20,28,44,.06)}
+  .win .wbar i{width:7px;height:7px;border-radius:50%;background:#cbd3e1}
+  .win .wbody{padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+  .win .wbody b{display:block;height:8px;border-radius:4px;background:#e4e9f1}
+  .win .wbody b.h{height:13px;background:#d8dfea}
+  .w1{left:34px;top:72px;width:520px;height:296px}
+  .w1 .wbody b:nth-child(1){width:38%}.w1 .wbody b:nth-child(2){width:82%}.w1 .wbody b:nth-child(3){width:66%}
+  .w1 .wbody b:nth-child(4){width:74%}.w1 .wbody b:nth-child(5){width:45%}
+  .w2{left:96px;top:432px;width:430px;height:212px;background:rgba(255,255,255,.48)}
+  .w2 .wbody b:nth-child(1){width:52%}.w2 .wbody b:nth-child(2){width:76%}.w2 .wbody b:nth-child(3){width:61%}.w2 .wbody b:nth-child(4){width:40%}
+  .w3{left:742px;top:40px;width:500px;height:236px;background:rgba(255,255,255,.46);border-color:rgba(255,255,255,.8);
+    box-shadow:0 26px 54px rgba(30,42,64,.08)}
+  .w3 .wbody{padding:16px 18px;gap:11px}
+  .w3 .wbody b:nth-child(1){width:26%}.w3 .wbody b:nth-child(2){width:64%}.w3 .wbody b:nth-child(3){width:80%}
+  .w3 .wbody b:nth-child(4){width:52%}.w3 .wbody b:nth-child(5){width:70%}
+
+  /* 标注 */
+  .zone-label{position:absolute;z-index:6;font:700 9.5px/1 "Bahnschrift","Microsoft YaHei UI",sans-serif;
+    letter-spacing:.14em;color:#7d8799;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.96);
+    border-radius:999px;padding:5px 9px;box-shadow:0 3px 10px rgba(24,34,52,.06)}
+  .flow{position:absolute;left:490px;width:360px;z-index:2;transform:translateY(-50%)}
+  .flow-tags{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-bottom:7px}
+  .flow-tags span{font-size:9.5px;color:#5c6779;background:rgba(255,255,255,.9);border:1px solid #e0e6f0;border-radius:999px;padding:3px 7px;white-space:nowrap}
+  .flow-line{position:relative;height:1px;border-top:1.5px dashed #aab5c7}
+  .flow-line::after{content:"";position:absolute;right:-1px;top:-4.5px;border-left:8px solid #aab5c7;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+
+  .stage-notes{position:absolute;left:64px;right:64px;bottom:34px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;z-index:2}
+  .stage-notes div{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.92);border-radius:12px;
+    padding:10px 12px;font-size:10.5px;line-height:1.65;color:#5c6779;box-shadow:0 10px 24px rgba(30,42,64,.06)}
+  .stage-notes b{display:block;font:800 9px/1 "Bahnschrift",sans-serif;letter-spacing:.14em;color:#8a94a8;margin-bottom:5px}
+  .stage-notes em{font-style:normal;color:#1b2230;font-weight:600}
+
+  /* ============ 小纸条面板 ============ */
+  .panel{position:absolute;left:64px;top:var(--panel-top);width:392px;height:var(--panel-h);z-index:5;
+    display:flex;flex-direction:column;border-radius:18px;color:var(--tx);
+    background:linear-gradient(180deg,#1c1702 0%,#302904 62%,#2a2303 100%);
+    border:1px solid rgba(242,204,19,.5);
+    box-shadow:0 26px 60px rgba(22,16,2,.42),inset 0 1px 0 rgba(255,255,255,.06)}
+  .p-head{display:flex;align-items:center;gap:9px;padding:12px 14px 7px;flex:none}
+  .p-badge{width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;color:var(--ac);
+    background:var(--ac2);border:1px solid var(--ac3)}
+  .p-badge svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .p-title{min-width:0}
+  .p-title b{display:block;font-size:13.5px;font-weight:600;letter-spacing:.01em}
+  .p-title em{display:block;font-style:normal;font-size:9.5px;color:var(--dm);margin-top:2px}
+  .p-title .id{font:600 9.5px Consolas,"Cascadia Mono",monospace;color:var(--ac);letter-spacing:.08em}
+  .p-ghost{margin-left:auto;height:25px;padding:0 9px;border-radius:999px;font-size:10.5px;color:var(--ac);
+    border:1px solid var(--ac3);background:rgba(242,204,19,.07)}
+  .p-ghost:hover{background:rgba(242,204,19,.14)}
+  .p-contacts{display:flex;align-items:center;gap:6px;padding:0 14px 7px;flex:none}
+  .p-chip{height:25px;padding:0 9px;border-radius:999px;font-size:10.5px;color:var(--mu);
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .p-chip:hover{border-color:var(--ac3);color:var(--tx)}
+  .p-chip.on{color:var(--tx);background:rgba(242,204,19,.14);border-color:rgba(242,204,19,.62)}
+  .p-chip .dot{width:4px;height:4px;border-radius:50%;background:var(--ac);box-shadow:0 0 6px var(--ac)}
+  .p-chip.add{width:25px;justify-content:center;border-style:dashed;color:var(--dm);padding:0}
+  .p-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 14px 9px}
+  .p-chat{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;overflow:hidden;padding:2px 0 6px}
+  .msg{max-width:86%;padding:5px 8px;border-radius:10px;font-size:11px;line-height:1.5;position:relative;flex:none;animation:msgIn .26s cubic-bezier(.2,.9,.3,1) both}
+  .msg.them{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-bottom-left-radius:3px}
+  .msg.me{align-self:flex-end;background:rgba(242,204,19,.14);border:1px solid rgba(242,204,19,.3);border-bottom-right-radius:3px}
+  .msg .who{display:block;font-size:8.5px;color:var(--dm);margin-bottom:1px}
+  .msg .tag{display:inline-block;margin-left:4px;font-size:7.5px;color:#1b1500;background:var(--ac);border-radius:3px;padding:1px 3px;vertical-align:1px;font-weight:700}
+  .p-combo{position:absolute;right:15px;bottom:53px;z-index:4;display:flex;align-items:center;gap:5px;height:22px;
+    padding:0 8px;border-radius:999px;background:rgba(16,12,0,.92);border:1px solid rgba(242,204,19,.5);
+    color:var(--ac);font:600 10px/1 "Microsoft YaHei UI",sans-serif;opacity:0;transform:translateY(4px);
+    transition:opacity .16s ease,transform .2s ease;pointer-events:none;overflow:hidden}
+  .s-b .p-combo,.s-c .p-combo{bottom:94px}
+  .p-combo.on{opacity:1;transform:none}
+  .p-combo .ico{width:13px;height:13px;display:block;flex:none}
+  .p-combo .bar{position:absolute;left:8px;right:8px;bottom:2px;height:2px;border-radius:1px;background:rgba(242,204,19,.2);overflow:hidden}
+  .p-combo .bar i{display:block;height:100%;width:100%;background:var(--ac);transform-origin:left;animation:comboBar 1.5s linear forwards}
+  .p-input{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 5px 0 8px;border-radius:11px;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
+    transition:border-color .16s ease,background .16s ease}
+  .p-input:focus-within{border-color:rgba(242,204,19,.52);background:rgba(255,255,255,.075)}
+  .p-input input{flex:1;min-width:0;font-size:11.5px;color:var(--tx)}
+  .p-input input::placeholder{color:#a8a28b}
+  .p-send{width:26px;height:26px;border-radius:8px;flex:none;display:grid;place-items:center;background:var(--ac);color:#1b1500;
+    transition:transform .14s ease,filter .14s ease}
+  .p-send svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .p-send:hover{filter:brightness(1.07);transform:translateY(-1px)}
+  .p-send:active{transform:scale(.92)}
+  .p-hint{flex:none;margin-top:4px;font-size:8.5px;line-height:1.3;color:#8f8a75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-hint b{color:#d8c98c;font-weight:600}
+
+  /* 表情按钮 */
+  .emoji-set{display:flex;align-items:center;gap:3px;flex:none}
+  .emoji-btn{position:relative;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;
+    transition:background .15s ease,transform .15s ease,border-color .15s ease;border:1px solid transparent}
+  .emoji-btn svg{width:17px;height:17px;display:block;pointer-events:none}
+  .emoji-btn:hover{background:rgba(242,204,19,.14);border-color:rgba(242,204,19,.34);transform:translateY(-1px)}
+  .emoji-btn:active{transform:scale(.84)}
+  .emoji-btn::after{content:"";position:absolute;inset:-3px;border-radius:9px;border:1px solid rgba(242,204,19,.7);opacity:0;pointer-events:none}
+  .emoji-btn.pop::after{animation:tapRing .4s ease-out}
+  .p-divider{width:1px;height:15px;background:rgba(255,255,255,.12);margin:0 1px;flex:none}
+
+  .emoji-dock{flex:none;display:flex;align-items:center;gap:6px;height:29px;margin-bottom:6px}
+  .s-c .emoji-dock{height:31px;margin:6px 0 0;padding-top:5px;border-top:1px dashed rgba(255,255,255,.11)}
+  .dock-label{font-size:8.5px;letter-spacing:.08em;color:#a8a28b;margin-right:auto;white-space:nowrap}
+  .emoji-dock .emoji-set{gap:5px}
+  .emoji-dock .emoji-btn{width:30px;height:25px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+  .emoji-dock .emoji-btn svg{width:18px;height:18px}
+  .s-c .emoji-dock .emoji-btn{border-style:dashed;border-color:rgba(242,204,19,.38);background:rgba(242,204,19,.055);transform:rotate(-2.5deg)}
+  .s-c .emoji-dock .emoji-btn:nth-child(2){transform:rotate(1.6deg)}
+  .s-c .emoji-dock .emoji-btn:nth-child(3){transform:rotate(-1.2deg)}
+  .s-c .emoji-dock .emoji-btn:hover{transform:translateY(-1px) rotate(0)}
+
+  /* ============ 接收方卡片 ============ */
+  .card{position:absolute;left:880px;top:var(--card-top);width:280px;height:188px;z-index:5;border-radius:16px;
+    color:var(--tx);background:linear-gradient(180deg,#1d1802 0%,#302904 100%);
+    box-shadow:0 22px 48px rgba(28,20,4,.4),inset 0 1px 0 rgba(255,255,255,.06);
+    overflow:hidden}
+  .card-inner{position:absolute;inset:0;padding:13px 14px 12px;z-index:1;transition:opacity .22s ease,filter .22s ease}
+  .card.comboing .card-inner{opacity:.12}
+  .card.comboing.has-bubble .card-inner{opacity:.16}
+  .status{display:flex;align-items:center;gap:6px;height:20px;position:relative;z-index:2}
+  .s-b .status{padding-left:34px}
+  .s-c .status{padding-left:44px}
+  .sdot{width:5px;height:5px;border-radius:50%;background:var(--ac);box-shadow:0 0 7px var(--ac);flex:none}
+  .st{font-size:11px;color:var(--mu);letter-spacing:.02em;white-space:nowrap}
+  .card .icons{margin-left:auto;display:flex;align-items:center;gap:2px;color:var(--dm)}
+  .card .icons svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .card .label{margin-top:8px;font-size:11px;color:var(--mu)}
+  .card .clock{margin-top:1px;font:700 40px/42px Consolas,"Cascadia Mono",monospace;letter-spacing:.01em;color:var(--tx)}
+  .card .progress{margin-top:7px;height:6px;border-radius:3px;background:var(--trk);overflow:hidden}
+  .card .progress i{display:block;width:46%;height:100%;border-radius:3px;
+    background:linear-gradient(90deg,rgba(242,204,19,.5),var(--ac));box-shadow:0 0 10px rgba(242,204,19,.4)}
+  .card .row1{margin-top:7px;font-size:10px;color:var(--mu);white-space:nowrap}
+  .card .row2{margin-top:5px;font-size:10px;color:var(--mu)}
+  .card .row2 b{color:var(--tx);font-weight:600;margin-right:5px}
+  .card .row3{margin-top:4px;font-size:9px;color:var(--dm);white-space:nowrap}
+
+  /* 左上角表情槽 */
+  .slot{display:none;position:relative;z-index:3;opacity:1;transition:opacity .24s ease}
+  .s-a .slot-inline{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none}
+  .s-a .slot-inline .ic{width:22px;height:22px;display:block}
+  .s-a .card.has-emoji .slot-inline .ic{filter:drop-shadow(0 0 6px rgba(242,204,19,.8))}
+  .s-b .slot-sticker,.s-c .slot-sticker{display:grid;place-items:center;position:absolute;left:10px;top:8px;width:34px;height:34px;z-index:3}
+  .s-b .slot-sticker{background:linear-gradient(180deg,#fff9e3,#ffe7ad);border:2px solid #fffdf4;border-radius:50%;
+    box-shadow:0 3px 9px rgba(20,14,0,.35),0 0 0 1px rgba(120,90,10,.22);}
+  .s-b .slot-sticker .ic{width:27px;height:27px;display:block}
+  .s-c .slot-sticker{left:9px;top:7px;width:38px;height:38px;background:#fff7e2;border:2px solid #fff;border-radius:9px;
+    transform:rotate(-7deg);box-shadow:0 3px 0 rgba(24,16,0,.45),0 0 0 1px rgba(40,28,4,.35);z-index:6}
+  .s-c .slot-sticker .ic{width:30px;height:30px;display:block}
+  .card:not(.has-emoji) .slot{opacity:0}
+  .card.emoji-fade .slot{opacity:0}
+  .slot.shake{animation:emojiShake .55s cubic-bezier(.36,.07,.19,.97) both}
+  .slot-inline.shake{animation:emojiShake .5s cubic-bezier(.36,.07,.19,.97) both}
+
+  /* 连击层 */
+  .combo-layer{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .16s ease}
+  .combo-layer.on{opacity:1}
+  .s-b .combo-layer::before,.s-c .combo-layer::before{content:"";position:absolute;left:-16px;top:-16px;width:170px;height:140px;
+    background:radial-gradient(closest-side,rgba(10,7,0,.62),rgba(10,7,0,.34) 55%,transparent 78%);pointer-events:none}
+  .s-a .combo-layer::before{content:"";position:absolute;left:-4px;top:-4px;width:74px;height:64px;
+    background:radial-gradient(closest-side,rgba(10,7,0,.5),transparent 76%);pointer-events:none}
+  .rays{position:absolute;left:-48px;top:-48px;width:160px;height:160px;border-radius:50%;opacity:0;
+    background:repeating-conic-gradient(from 0deg,rgba(255,216,107,.52) 0deg 5deg,transparent 5deg 16deg);
+    -webkit-mask:radial-gradient(circle,#000 0 24%,rgba(0,0,0,.5) 45%,transparent 70%);
+    mask:radial-gradient(circle,#000 0 24%,rgba(0,0,0,.5) 45%,transparent 70%);
+    transition:opacity .18s ease}
+  .s-b .combo-layer.on .rays{opacity:1;animation:raysSpin 9s linear infinite}
+  .combo-layer.t5 .rays{background:repeating-conic-gradient(from 0deg,rgba(255,214,96,.72) 0deg 6deg,transparent 6deg 15deg)}
+  .ring{position:absolute;border-radius:50%;border:1.5px solid rgba(242,204,19,.65);opacity:0;pointer-events:none}
+  .ring1{left:8px;top:8px;width:26px;height:26px}
+  .ring2{left:2px;top:2px;width:38px;height:38px;border-color:rgba(255,235,160,.35)}
+  .combo-layer.hit .ring1{animation:ringOut .62s ease-out}
+  .combo-layer.hit .ring2{animation:ringOut .82s ease-out .06s}
+
+  .combo-num{position:absolute;display:flex;align-items:baseline;gap:1px;font-family:"Bahnschrift","Segoe UI",sans-serif;
+    font-weight:800;color:#ffe9a6;text-shadow:0 2px 0 #5a3f00,0 0 14px rgba(255,190,40,.6);
+    opacity:0;transform:scale(.72);transform-origin:20% 60%;transition:opacity .14s ease,transform .2s cubic-bezier(.2,1.5,.5,1)}
+  .combo-layer.on .combo-num{opacity:1;transform:scale(1)}
+  .combo-layer.hit .combo-num{animation:numBump .3s cubic-bezier(.2,1.5,.5,1)}
+  .combo-num em{font-style:normal;font-size:.55em;opacity:.9}
+  .combo-label{display:none}
+  .combo-word{position:absolute;font-family:"Bahnschrift Condensed","Bahnschrift","Arial Black",sans-serif;
+    letter-spacing:.12em;color:#ffe9a6;text-shadow:0 1px 0 #5a3f00;opacity:0;transition:opacity .16s ease}
+  .combo-banner{position:absolute;opacity:0;transform:rotate(-3deg) scale(.9);transition:opacity .18s ease,transform .2s ease}
+  .combo-layer.t3 .combo-banner{opacity:1;transform:rotate(-3deg) scale(1)}
+  .combo-layer.t5 .combo-word{opacity:1}
+  .combo-burst{display:none}
+  .combo-burst{pointer-events:none}
+
+  .s-a .combo-num{left:31px;top:9px;min-width:19px;height:15px;padding:0 3px;border-radius:8px;background:var(--ac);color:#2a1e00;
+    font-size:9px;line-height:15px;display:flex;align-items:center;justify-content:center;text-shadow:none;box-shadow:0 0 0 1.5px #241a02,0 0 8px rgba(242,204,19,.6)}
+  .s-a .combo-num::before{content:"×";font-size:.85em;margin-right:1px}
+  .s-a .combo-num em,.s-a .combo-num .combo-label{display:none}
+  .s-a .combo-word,.s-a .combo-banner,.s-a .rays{display:none}
+  .s-a .ring1{left:5px;top:5px;width:32px;height:32px;border-width:2px;border-color:rgba(242,204,19,.9)}
+  .s-a .ring2{left:1px;top:1px;width:40px;height:40px;border-color:rgba(255,235,160,.45)}
+  .s-a .combo-layer.t2 .combo-num{opacity:1}
+  .s-a .combo-layer::after{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:0;
+    box-shadow:inset 0 0 0 1.5px rgba(242,204,19,.5),0 0 22px rgba(242,204,19,.2)}
+  .s-a .combo-layer.hit::after{animation:comboRim .72s ease-out}
+
+  .s-b .combo-num{left:12px;top:45px;font-size:42px;line-height:1;letter-spacing:-.02em}
+  .s-b .combo-num em{font-size:22px;margin-right:1px}
+  .s-b .combo-word{left:14px;top:84px;font-size:10px;letter-spacing:.2em}
+  .s-b .combo-banner{left:61px;top:9px;height:18px;padding:0 7px;border-radius:4px;display:flex;align-items:center;
+    background:linear-gradient(90deg,#ff9d5c,#ffd86b);color:#3a2200;font:800 9px/18px "Microsoft YaHei UI",sans-serif;
+    letter-spacing:.04em;box-shadow:0 2px 0 rgba(70,40,0,.28)}
+  .s-b .ring1{left:9px;top:7px;width:36px;height:36px}
+  .s-b .ring2{left:3px;top:1px;width:48px;height:48px}
+
+  .s-b .combo-layer.t10 .combo-num{font-size:46px;color:#fff;
+    text-shadow:0 0 16px #ffb347,0 0 30px #ff5c3d,0 2px 0 #5a3f00}
+  .s-b .combo-layer.t10 .combo-word{color:#fff;text-shadow:0 0 10px #ffb347}
+  .s-b .combo-layer.t10 .combo-banner{background:linear-gradient(90deg,#ffd86b,#ff7a4d,#ffd86b);color:#3a1600}
+  .s-c .combo-layer.t10 .combo-num{font-size:21px;background:#ffd86b;border-color:#8a1f12;color:#8a1f12;
+    box-shadow:2px 2px 0 #241a05,0 0 14px rgba(255,120,60,.75)}
+  .s-c .combo-layer.t10 .combo-word{color:#8a1f12}
+  .s-c .combo-layer.t10 .combo-banner{background:#ff7a4d;color:#2a1400}
+
+  .s-c .combo-burst{display:block;position:absolute;left:-2px;top:-6px;width:112px;height:90px;overflow:visible;z-index:0}
+  .s-c .combo-num{left:44px;top:27px;height:27px;padding:0 5px;display:flex;align-items:center;gap:1px;font-size:19px;
+    color:#241a05;background:#fff7e2;border:2px solid #241a05;border-radius:6px;
+    box-shadow:2px 2px 0 rgba(36,26,5,.85);text-shadow:none;z-index:2}
+  .s-c .combo-num em{font-size:12px}
+  .s-c .combo-word{left:45px;top:59px;font-size:7.5px;color:#2a1d03;letter-spacing:.13em;text-shadow:none;font-weight:800;z-index:2}
+  .s-c .combo-banner{left:7px;top:79px;font:800 8px/1 "Bahnschrift",sans-serif;letter-spacing:.14em;color:#2a1d03;
+    background:var(--ac);padding:3px 5px;border-radius:3px;box-shadow:0 1px 0 rgba(40,28,0,.5);z-index:2}
+  .s-c .ring1,.s-c .ring2{display:none}
+  .s-c .combo-layer.t2 .combo-banner{opacity:1;transform:rotate(-3deg) scale(1)}
+
+  .particle{position:absolute;width:4px;height:4px;border-radius:50%;pointer-events:none;opacity:0;
+    animation:particleFly .9s cubic-bezier(.16,.7,.3,1) forwards}
+  .card.shake{animation:cardShake .34s ease}
+  .lash{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:8;opacity:0;
+    box-shadow:inset 0 0 0 2px rgba(242,204,19,.92),0 0 22px rgba(242,204,19,.45)}
+  .card.flash .lash{animation:rimFlash 1.25s ease-out}
+
+  /* 漫画气泡 */
+  .bubble-layer{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;
+    transform:translateY(7px) scale(.9);transform-origin:18% 18%;
+    transition:opacity .18s ease,transform .34s cubic-bezier(.2,1.45,.5,1)}
+  .bubble-layer.on{opacity:1;transform:none;pointer-events:auto}
+  .card.has-bubble .card-inner{opacity:.34;filter:blur(.3px)}
+  .bubble{position:absolute;left:12px;right:12px;top:38px;min-height:98px;padding:9px 11px 8px;color:#2a2206;
+    background:#fff9e8;border:1.5px solid rgba(242,204,19,.62);border-radius:13px;
+    box-shadow:0 10px 26px rgba(15,12,2,.38);overflow:visible}
+  .bubble-cap{display:none}
+  .bubble-mark{display:none}
+  .burst-art{display:none}
+  .bubble-x{position:absolute;right:4px;top:3px;width:17px;height:17px;border-radius:50%;color:#8a7a4a;font-size:12px;line-height:17px;text-align:center;z-index:2}
+  .bubble-x:hover{background:rgba(40,30,0,.09);color:#2a2206}
+  .bubble-kicker{font:800 7.5px/1 "Bahnschrift",sans-serif;letter-spacing:.15em;color:#a8862a;margin:0 16px 4px 0}
+  .bubble-text{margin:0;font-size:12.5px;line-height:1.55;font-weight:600;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .bubble-meta{margin-top:4px;font-size:8px;color:#a08a55}
+  .bubble-tail{position:absolute;left:18px;top:-6px;width:11px;height:11px;background:#fff9e8;
+    border-left:1.5px solid rgba(242,204,19,.62);border-top:1.5px solid rgba(242,204,19,.62);
+    transform:rotate(45deg);border-top-left-radius:1px}
+  .bubble::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background-image:radial-gradient(rgba(60,42,4,.16) 1px,transparent 1.1px);background-size:5px 5px;opacity:0}
+  .s-a .bubble::after{opacity:0}
+
+  /* B：爆炸星 */
+  .s-b .bubble{left:6px;right:6px;top:4px;height:180px;min-height:0;padding:0;background:none;border:0;box-shadow:none;overflow:visible}
+  .s-b .burst-art{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+    filter:drop-shadow(0 9px 16px rgba(20,12,0,.45))}
+  .s-b .bubble-body{position:absolute;left:48px;right:48px;top:45px;bottom:22px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+  .s-b .bubble-kicker{position:absolute;left:50%;top:-9px;transform:translateX(-50%) rotate(-2deg);
+    background:#241a05;color:#ffe9a6;font-size:8px;letter-spacing:.18em;padding:4px 8px;border-radius:3px;white-space:nowrap;margin:0}
+  .s-b .bubble-text{font-size:12.5px;line-height:1.45;font-weight:800;color:#2a1d03}
+  .s-b .bubble-meta{margin-top:4px;font-size:7.5px;color:#7a6326}
+  .s-b .bubble-x{right:39px;top:33px;color:#5a4a1a}
+  .s-b .bubble-tail{display:none}
+  .s-b .bubble::after{display:none}
+
+  /* C：漫画分镜 */
+  .s-c .bubble{left:9px;right:9px;top:22px;height:auto;min-height:138px;max-height:162px;padding:0;background:#fbf2d2;
+    border:3px solid #241a05;border-radius:3px;box-shadow:5px 5px 0 rgba(36,26,5,.8);transform:rotate(-1deg);overflow:visible}
+  .s-c .bubble-cap{display:block}
+  .s-c .bubble-cap{height:21px;background:#241a05;color:#ffe9a6;font:800 8px/21px "Bahnschrift",sans-serif;
+    letter-spacing:.16em;padding:0 8px;white-space:nowrap}
+  .s-c .bubble-body{padding:6px 9px 0;position:relative;z-index:1}
+  .s-c .bubble-mark{display:block;position:absolute;right:7px;bottom:18px;font:800 27px/1 "Bahnschrift","Arial Black",sans-serif;
+    letter-spacing:.04em;color:transparent;-webkit-text-stroke:1.4px rgba(36,26,5,.16);transform:rotate(-4deg);
+    pointer-events:none;z-index:0;white-space:nowrap}
+  .s-c .bubble-cap{position:relative;z-index:2}
+  .s-c .bubble-kicker{display:none}
+  .s-c .bubble-text{font-family:"KaiTi","STKaiti","Microsoft YaHei",serif;font-size:15px;line-height:1.4;font-weight:700;
+    -webkit-line-clamp:3;color:#241a05}
+  .s-c .bubble-meta{position:absolute;right:8px;bottom:4px;font-size:7.5px;color:#6d5a26}
+  .s-c .bubble-x{right:2px;top:0;width:20px;height:21px;line-height:21px;color:#ffe9a6;font-size:13px;z-index:3}
+  .s-c .bubble-x:hover{background:rgba(255,255,255,.13);color:#fff}
+  .s-c .bubble-tail{left:20px;top:-10px;width:12px;height:12px;background:#fbf2d2;
+    border-top:3px solid #241a05;border-left:3px solid #241a05;border-right:0;border-bottom:0;transform:rotate(45deg)}
+  .s-c .bubble::after{opacity:.5}
+
+  @keyframes msgIn{0%{opacity:0;transform:translateY(5px)}100%{opacity:1;transform:none}}
+  @keyframes comboBar{0%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+  @keyframes tapRing{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.25)}}
+  @keyframes emojiShake{
+    10%{transform:translate(-1.5px,1px) rotate(-9deg) scale(1.06)}
+    25%{transform:translate(1.5px,-1px) rotate(8deg) scale(1.04)}
+    40%{transform:translate(-1px,1.5px) rotate(-6deg)}
+    55%{transform:translate(1px,-1px) rotate(5deg)}
+    70%{transform:translate(-.5px,1px) rotate(-3deg)}
+    85%{transform:translate(.5px,0) rotate(1.5deg)}
+    100%{transform:none}}
+  @keyframes cardShake{
+    0%,100%{transform:translate(0,0) rotate(0)}
+    18%{transform:translate(-2px,1px) rotate(-.5deg)}
+    36%{transform:translate(2px,-1px) rotate(.5deg)}
+    54%{transform:translate(-1.5px,1px) rotate(-.3deg)}
+    72%{transform:translate(1.5px,0) rotate(.3deg)}
+    88%{transform:translate(-.5px,0)}}
+  @keyframes ringOut{0%{opacity:.9;transform:scale(.55)}70%{opacity:.35}100%{opacity:0;transform:scale(2.2)}}
+  @keyframes numBump{0%{transform:scale(1)}40%{transform:scale(1.22) rotate(-2deg)}100%{transform:scale(1)}}
+  @keyframes raysSpin{to{transform:rotate(360deg)}}
+  @keyframes particleFly{
+    0%{opacity:0;transform:translate(0,0) scale(.3)}
+    12%{opacity:1}
+    100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--s))}}
+  @keyframes rimFlash{
+    0%{opacity:0}10%{opacity:1}26%{opacity:.12}42%{opacity:.9}58%{opacity:.1}76%{opacity:.42}100%{opacity:0}}
+  @keyframes comboRim{
+    0%{opacity:0}12%{opacity:1}46%{opacity:.35}100%{opacity:0}}
+
+  @media (prefers-reduced-motion: reduce){
+    .slot.shake,.slot-inline.shake,.card.shake{animation:none!important}
+    .combo-layer.hit .ring1,.combo-layer.hit .ring2,.combo-layer.hit .combo-num,
+    .s-a .combo-layer.hit::after{animation:none!important}
+    .rays{animation:none!important}
+    .particle{display:none!important}
+    .bubble-layer{transition:opacity .01s linear!important;transform:none!important}
+  }
+
+  /* 舞台操作条 */
+  .stage-bar{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .stage-bar .btn{height:30px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid #dbe2ed;
+    font-size:12px;color:#4e596c;box-shadow:0 1px 2px rgba(20,28,44,.04)}
+  .stage-bar .btn:hover{border-color:#b9c4d6;color:#1b2230}
+  .stage-bar .btn.primary{background:#1b2230;border-color:#1b2230;color:#fff}
+  .stage-bar .log{margin-left:auto;font-size:11.5px;color:#7c8799;font-variant-numeric:tabular-nums;min-height:16px;text-align:right}
+  .stage-bar .mix{font-size:10.5px;color:#98a2b4;padding-left:2px}
+
+  /* clean / 单方案 / 静帧截图 */
+  body.clean .topbar,body.clean .stage-head,body.clean .stage-bar{display:none}
+  body.clean .stage{margin:0;padding:0;max-width:none}
+  body.clean .viewport{border-radius:0;box-shadow:none;overflow:hidden;width:1280px}
+  body.clean .screen{border-radius:0}
+  body.clean .stage:not(.only){display:none}
+  body.still .slot,body.still .combo-layer,body.still .bubble-layer{transition:none!important}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9aa8"/><stop offset=".5" stop-color="#ff5068"/><stop offset="1" stop-color="#d21c3d"/>
+    </linearGradient>
+    <linearGradient id="g-bang" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9a76"/><stop offset=".48" stop-color="#ff5c3d"/><stop offset="1" stop-color="#d62c1b"/>
+    </linearGradient>
+    <linearGradient id="g-cup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e8cfa2"/>
+    </linearGradient>
+    <linearGradient id="g-coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b57a45"/><stop offset="1" stop-color="#6b3f1d"/>
+    </linearGradient>
+    <pattern id="halftone" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="1.4" cy="1.4" r="1.05" fill="#2a1c05" opacity=".32"/>
+    </pattern>
+  </defs>
+
+  <symbol id="e-heart" viewBox="0 0 24 24">
+    <path d="M12 20.6C9.1 18.4 2.6 13.9 2.6 9.2 2.6 6.1 5 3.7 8 3.7c1.7 0 3.2.9 4 2.3.8-1.4 2.3-2.3 4-2.3 3 0 5.4 2.4 5.4 5.5 0 4.7-6.5 9.2-9.4 11.4z"
+      fill="url(#g-heart)" stroke="#9e122b" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M7.4 7.7c.6-1 1.6-1.6 2.7-1.5" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".72"/>
+  </symbol>
+
+  <symbol id="e-bang" viewBox="0 0 24 24">
+    <rect x="9.6" y="3.1" width="4.8" height="11.3" rx="2.4" fill="url(#g-bang)" stroke="#a31d12" stroke-width=".7"/>
+    <circle cx="12" cy="18.5" r="2.45" fill="url(#g-bang)" stroke="#a31d12" stroke-width=".7"/>
+    <rect x="10.6" y="4.5" width="1.2" height="6.2" rx=".6" fill="#fff" opacity=".38"/>
+  </symbol>
+
+  <symbol id="e-coffee" viewBox="0 0 24 24">
+    <path d="M4.6 9.6h11.2v4.2a5.6 5.6 0 0 1-11.2 0z" fill="url(#g-cup)" stroke="#7a4a22" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M15.8 10.6h1.5a2.5 2.5 0 0 1 0 5h-1.8" fill="none" stroke="#7a4a22" stroke-width="1.3" stroke-linecap="round"/>
+    <ellipse cx="10.2" cy="9.6" rx="5.6" ry="1.35" fill="url(#g-coffee)"/>
+    <path d="M7.8 3.4c-.9 1.1-.9 1.9 0 3M11.2 2.8c-.9 1.1-.9 1.9 0 3M14.4 3.6c-.8 1-.8 1.8 0 2.8"
+      fill="none" stroke="#fff8e6" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>
+    <path d="M3.6 19.6h13.6" stroke="#7a4a22" stroke-width="1.4" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="i-plane" viewBox="0 0 24 24">
+    <path d="M21 3 3.6 10.3c-.8.3-.7 1.4.1 1.6l6 1.8 1.8 6c.2.8 1.3.9 1.6.1L21 3z"/>
+    <path d="m9.7 13.7 4.9-4.9"/>
+  </symbol>
+  <symbol id="i-yuan" viewBox="0 0 24 24">
+    <path d="M6.5 5.5 12 12l5.5-6.5M12 12v7M8 12.6h8M8 16.2h8"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3.2"/>
+    <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>
+  </symbol>
+  <symbol id="i-send" viewBox="0 0 24 24">
+    <path d="M21 3 3.6 10.3c-.8.3-.7 1.4.1 1.6l6 1.8 1.8 6c.2.8 1.3.9 1.6.1L21 3z"/>
+    <path d="m9.7 13.7 4.9-4.9"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div class="kicker">DESIGN DRAFT · 2026-12-02 · v1</div>
+  <h1>小纸条 · 表情连击 ＋ <code>/kuizei</code> 漫画气泡</h1>
+  <p class="lede">
+    三套完整方案（A / B / C），每套都能直接玩：点面板里的 <b>❤ / ❗ / ☕</b>，同一个表情连点会累计连击，
+    接收方卡片左上角出现表情 + 连击特效；在输入框敲 <code>/kuizei 内容</code> 回车，接收方卡片弹出漫画气泡（前缀自动去掉）。
+    <b>也可以混搭</b>：三块分别编号为 <b>1 表情位 / 2 连击 / 3 气泡</b>，比如「A1 + B2 + C3」，选好后我再改 C# 代码。
+  </p>
+  <div class="rules">
+    <span><b>真实尺寸</b> 卡片 280×188 / 面板 392</span>
+    <span><b>连击窗口</b> 同一表情 ≤ 0.8s</span>
+    <span><b>结算</b> 停手 1.5s，表情再停 2.2s 淡出</span>
+    <span><b>气泡</b> 8s 自动收，点 × 立即收</span>
+    <span><b>表情</b> 矢量绘制，不依赖彩色 emoji 字体</span>
+  </div>
+  <div class="pickbar">
+    <span class="tip"><b>v1 设计稿说明</b>：这一页当时用 <code>/kuizei</code> 触发气泡；生产版已改为 <b>Shift+回车</b>，见 <a href="bubble-3a.html" style="color:#8a5a00">bubble-3a.html</a>。</span>
+  </div>
+  <div class="pickbar">
+    <span class="tip">演示：</span>
+    <button data-demo="a">跑一遍 A</button>
+    <button data-demo="b">跑一遍 B</button>
+    <button data-demo="c">跑一遍 C</button>
+    <button class="dark" id="demoAll">三套一起演示</button>
+    <button id="resetAll">全部重置</button>
+    <a href="bubble-3a.html">3A 外置气泡 · 三种 →</a>
+    <span class="tip">选型建议：想稳、改动最小 → A；要「热闹感」→ B；要梗、要彩蛋 → C。</span>
+  </div>
+</header>
+
+<main id="stages"></main>
+
+<script>
+/* ============================================================
+   小纸条 · 表情连击 & /kuizei 漫画气泡 · 设计稿
+   ============================================================ */
+const ICON = {
+  heart : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#e-heart"/></svg>',
+  bang  : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#e-bang"/></svg>',
+  coffee: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#e-coffee"/></svg>'
+};
+const NAME = { heart:'爱心', bang:'叹号', coffee:'咖啡' };
+
+const SCHEMES = {
+  a: {
+    label:'A', tag:'INLINE',
+    title:'A · 内敛：表情住在输入框里',
+    desc:'不新增面板高度：三个 24px 表情塞在输入框左端。连击只做「表情右下角小计数器 + 一圈细光环」，不抢卡片的时钟。漫画气泡是干净的圆角对白泡，最像产品原生控件。',
+    tags:['<b>A1</b> 输入框内联','<b>A2</b> 细光环 + 小计数','<b>A3</b> 圆角对白泡','成本 低'],
+    hot: 3,
+    panelTop:190, panelH:282, cardTop:240,
+    dock:'inline',
+    bubbleText:'今晚吃火锅！记得点毛肚',
+    demo:[['heart',4,240],['coffee',5,210]],
+    comboWord:'', comboBanner:''
+  },
+  b: {
+    label:'B', tag:'GIFT COMBO',
+    title:'B · 连击特效：把直播那套搬过来',
+    desc:'输入框上方一排快捷表情，点击面积更大。连击按直播的节奏：金色放射光、粒子、×N 大数字和「连击」小旗，5 连起卡片轻震。气泡是爆炸星形 + 半调网点。',
+    tags:['<b>B1</b> 上方表情条','<b>B2</b> 射线 + 粒子 + 震卡','<b>B3</b> 爆炸星气泡','面板 +34 DIP'],
+    hot: 3,
+    panelTop:168, panelH:316, cardTop:234,
+    dock:'above',
+    bubbleText:'今晚吃火锅！记得点毛肚',
+    demo:[['heart',4,240],['coffee',5,210]],
+    comboWord:'', comboBanner:'连击'
+  },
+  c: {
+    label:'C', tag:'COMIC STICKER',
+    title:'C · 漫画贴纸：表情是盖上去的章',
+    desc:'输入框下方一排虚线贴纸框，三个表情各带一点旋转。收到后像盖章一样压在卡片左上角，连击是漫画冲击波 + BOOM；气泡是厚黑边、错位投影、手写体的漫画分镜框。',
+    tags:['<b>C1</b> 下方贴纸排','<b>C2</b> 冲击波 + BOOM','<b>C3</b> 漫画分镜框','成本 中高'],
+    hot: 3,
+    panelTop:168, panelH:316, cardTop:234,
+    dock:'below',
+    bubbleText:'今晚吃火锅！记得点毛肚',
+    demo:[['heart',4,240],['coffee',5,210]],
+    comboWord:'', comboBanner:'连击!'
+  }
+};
+
+const emojiBtn = t => `<button class="emoji-btn" data-emoji="${t}" title="${NAME[t]}" aria-label="发送${NAME[t]}">${ICON[t]}</button>`;
+const emojiSet = () => `<span class="emoji-set">${emojiBtn('heart')}${emojiBtn('bang')}${emojiBtn('coffee')}</span>`;
+
+function stageHTML(key){
+  const s = SCHEMES[key];
+  const center = Math.round(s.panelTop + s.panelH / 2);
+  const tags = s.tags.map((t,i)=>`<span class="${i===s.hot?'hot':''}">${t}</span>`).join('');
+  const inlineSet = `<span class="p-divider"></span>${emojiSet()}`;
+  const aboveDock = `<div class="emoji-dock"><span class="dock-label">快捷表情 · 连点有连击</span>${emojiSet()}</div>`;
+  const belowDock = `<div class="emoji-dock"><span class="dock-label">贴纸 · 盖在对方左上角</span>${emojiSet()}</div>`;
+  const dockAbove = s.dock === 'above' ? aboveDock : '';
+  const dockBelow = s.dock === 'below' ? belowDock : '';
+
+  return `
+  <section class="stage s-${key}" data-key="${key}">
+    <div class="stage-head">
+      <span class="stage-no">PLAN ${s.label} · ${s.tag}</span>
+      <div class="stage-copy">
+        <h2>${s.title}</h2>
+        <p>${s.desc}</p>
+        <div class="stage-tags">${tags}</div>
+      </div>
+    </div>
+    <div class="viewport"><div class="screen">
+      <div class="win w1"><div class="wbar"><i></i><i></i><i></i></div><div class="wbody"><b class="h"></b><b></b><b></b><b></b><b></b></div></div>
+      <div class="win w2"><div class="wbar"><i></i><i></i><i></i></div><div class="wbody"><b class="h"></b><b></b><b></b><b></b></div></div>
+      <div class="win w3"><div class="wbar"><i></i><i></i><i></i></div><div class="wbody"><b class="h"></b><b></b><b></b><b></b><b></b></div></div>
+
+      <div class="zone-label" style="left:64px;top:${s.panelTop-27}px">发送方 · 小纸条面板</div>
+      <div class="zone-label" style="left:880px;top:${s.cardTop-27}px">接收方 · 悬浮卡片 280×188</div>
+
+      <div class="flow" style="top:${center}px">
+        <div class="flow-tags"><span>① 点表情</span><span>② 连点 = 连击</span><span>③ /kuizei + 回车</span></div>
+        <div class="flow-line"></div>
+      </div>
+
+      <aside class="panel" style="--panel-top:${s.panelTop}px;--panel-h:${s.panelH}px">
+        <div class="p-head">
+          <span class="p-badge"><svg viewBox="0 0 24 24"><use href="#i-plane"/></svg></span>
+          <div class="p-title"><b>小纸条</b><em>我的 ID <span class="id">48372</span> · 小明</em></div>
+          <button class="p-ghost">＋ 新建</button>
+        </div>
+        <div class="p-contacts">
+          <button class="p-chip on"><span class="dot"></span>小满</button>
+          <button class="p-chip">阿哲</button>
+          <button class="p-chip">老周</button>
+          <button class="p-chip add">＋</button>
+        </div>
+        <div class="p-body">
+          <div class="p-chat">
+            <div class="msg them"><span class="who">小满 · 17:41</span>今晚吃啥？</div>
+            <div class="msg me">都行，你定</div>
+            <div class="msg them"><span class="who">小满 · 17:42</span>那火锅？</div>
+          </div>
+          ${dockAbove}
+          <div class="p-input">
+            ${s.dock === 'inline' ? inlineSet : ''}
+            <input type="text" placeholder="写一句，回车发送…" autocomplete="off" aria-label="小纸条输入框">
+            <button class="p-send" aria-label="发送"><svg viewBox="0 0 24 24"><use href="#i-send"/></svg></button>
+          </div>
+          ${dockBelow}
+          <div class="p-hint">回车发送 · 输入 <b>/kuizei</b> + 内容 = 漫画气泡</div>
+        </div>
+        <div class="p-combo"><span class="p-cico"></span><span class="p-ctext"></span><span class="bar"><i></i></span></div>
+      </aside>
+
+      <div class="card" style="--card-top:${s.cardTop}px">
+        <div class="card-inner">
+          <div class="status">
+            <span class="slot slot-inline" data-slot="inline"></span>
+            <span class="sdot"></span><span class="st">工作中</span>
+            <span class="icons">
+              <svg viewBox="0 0 24 24"><use href="#i-plane"/></svg>
+              <svg viewBox="0 0 24 24"><use href="#i-yuan"/></svg>
+              <svg viewBox="0 0 24 24"><use href="#i-gear"/></svg>
+            </span>
+          </div>
+          <div class="label">距离下班</div>
+          <div class="clock">07:50:50</div>
+          <div class="progress"><i></i></div>
+          <div class="row1">上班 09:52 · 预计下班 20:22</div>
+          <div class="row2"><b>距午休</b> 1h05m</div>
+          <div class="row3">已工作 52m · 应勤 10h30m</div>
+        </div>
+
+        <span class="slot slot-sticker" data-slot="sticker"></span>
+
+        <div class="combo-layer">
+          <div class="rays"></div>
+          <div class="ring ring1"></div><div class="ring ring2"></div>
+          <div class="combo-num"><span class="combo-label">连击</span><em>×</em><b data-count>2</b></div>
+          <div class="combo-word">${s.comboWord}</div>
+          <div class="combo-banner">${s.comboBanner}</div>
+          <svg class="combo-burst" viewBox="0 0 120 96" aria-hidden="true">
+            <path d="M60 2 L72 26 L98 14 L92 40 L118 46 L94 60 L108 84 L80 78 L72 94 L56 76 L36 92 L32 68 L6 74 L18 50 L0 40 L24 32 L14 8 L40 20 Z"
+              fill="#ffd86b" stroke="#241a05" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M60 2 L72 26 L98 14 L92 40 L118 46 L94 60 L108 84 L80 78 L72 94 L56 76 L36 92 L32 68 L6 74 L18 50 L0 40 L24 32 L14 8 L40 20 Z"
+              fill="url(#halftone)" opacity=".34"/>
+          </svg>
+        </div>
+
+        <div class="bubble-layer">
+          <div class="bubble">
+            <div class="bubble-cap">漫画纸条</div>
+            <div class="bubble-mark">漫画!</div>
+            <svg class="burst-art" viewBox="0 0 260 160" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M130 3 L148 26 L177 13 L184 39 L214 34 L211 61 L243 69 L230 92 L255 111 L227 124 L237 151 L205 146 L191 157 L167 138 L147 156 L125 138 L103 156 L85 136 L59 151 L53 124 L23 132 L31 105 L3 97 L19 75 L0 55 L27 45 L18 19 L49 28 L59 5 L85 20 L101 1 L121 20 Z"
+                fill="#fff6dd" stroke="#241a05" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M130 3 L148 26 L177 13 L184 39 L214 34 L211 61 L243 69 L230 92 L255 111 L227 124 L237 151 L205 146 L191 157 L167 138 L147 156 L125 138 L103 156 L85 136 L59 151 L53 124 L23 132 L31 105 L3 97 L19 75 L0 55 L27 45 L18 19 L49 28 L59 5 L85 20 L101 1 L121 20 Z"
+                fill="url(#halftone)" opacity=".38"/>
+            </svg>
+            <div class="bubble-body">
+              <div class="bubble-kicker">漫画纸条</div>
+              <p class="bubble-text"></p>
+              <div class="bubble-meta">小明 → 你 · 17:43</div>
+            </div>
+            <button class="bubble-x" aria-label="收起气泡">×</button>
+            <span class="bubble-tail"></span>
+          </div>
+        </div>
+
+        <div class="lash"></div>
+      </div>
+
+      <div class="stage-notes">
+        <div><b>01 · 点一下</b><em>卡片左上角</em>出现这个表情，抖 3 下，再停 2.2s 淡出。</div>
+        <div><b>02 · 连点</b>同一个表情 0.8s 内连点累加；<em>3 / 5 / 10 连</em>逐级加码，停手 1.5s 结算。</div>
+        <div><b>03 · /kuizei</b>回车后对方卡片弹漫画气泡，<em>前缀不显示</em>；8s 自动收，点 × 立即收。</div>
+      </div>
+    </div></div>
+    <div class="stage-bar">
+      <button class="btn primary" data-act="demo">▶ 自动演示</button>
+      <button class="btn" data-act="reset">重置</button>
+      <span class="log">就绪 · 点表情，或输入 /kuizei + 内容回车</span>
+      <span class="mix">混搭代号 ${s.label}1 / ${s.label}2 / ${s.label}3</span>
+    </div>
+  </section>`;
+}
+
+document.getElementById('stages').innerHTML = Object.keys(SCHEMES).map(stageHTML).join('');
+
+/* ---------- 每个方案的交互 ---------- */
+const COMBO_GAP = 800;     // 连击窗口：同一表情
+const COMBO_IDLE = 1500;   // 停手结算
+const EMOJI_HOLD = 2200;   // 结算后表情停留
+const BUBBLE_MS = 8000;
+
+function initStage(root){
+  const key = root.dataset.key;
+  const $ = sel => root.querySelector(sel);
+  const card = $('.card');
+  const combo = $('.combo-layer');
+  const countEl = $('[data-count]');
+  const slots = [$('[data-slot="inline"]'), $('[data-slot="sticker"]')];
+  const bubble = $('.bubble-layer');
+  const bubbleText = $('.bubble-text');
+  const chat = $('.p-chat');
+  const initialChat = chat.innerHTML;
+  const input = $('.p-input input');
+  const chip = $('.p-combo');
+  const log = $('.log');
+  const maxMsg = 5;
+
+  const st = {
+    type:null, count:0, last:0, idle:0, clear:0, bubble:0, demoToken:0, hold:false, origin:{x:28,y:28}
+  };
+
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const say = msg => { log.textContent = msg; };
+
+  function setLogFor(type, count){
+    const comboText = count > 1 ? ` · 连击 ×${count}` : '';
+    say(`接收方 · ${NAME[type]}${comboText}${count >= 5 ? ' · 连击特效' : ''}`);
+  }
+
+  function setEmoji(type){
+    const html = ICON[type];
+    card.dataset.emoji = type;
+    card.classList.remove('emoji-fade');
+    slots.forEach(el => {
+      el.innerHTML = html;
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+    });
+    card.classList.add('has-emoji');
+  }
+
+  function clearEmojiSoon(){
+    clearTimeout(st.clear);
+    st.clear = setTimeout(() => {
+      card.classList.add('emoji-fade');
+      setTimeout(() => {
+        if (st.count > 0) return;
+        card.classList.remove('has-emoji', 'emoji-fade');
+        slots.forEach(el => { el.innerHTML = ''; });
+      }, 280);
+    }, EMOJI_HOLD);
+  }
+
+  function clearCombo(){
+    combo.classList.remove('on','hit','t2','t3','t5','t10');
+    card.classList.remove('comboing');
+    st.count = 0; st.type = null;
+    chip.classList.remove('on');
+    if (!st.hold) clearEmojiSoon();
+  }
+
+  function senderChip(type, count){
+    chip.classList.add('on');
+    $('.p-cico').innerHTML = ICON[type];
+    $('.p-ctext').textContent = count > 1 ? `${NAME[type]} ×${count}` : NAME[type];
+    const bar = $('.p-combo .bar i');
+    bar.style.animation = 'none';
+    void bar.offsetWidth;
+    bar.style.animation = '';
+  }
+
+  function spawnParticles(type, n){
+    const colors = { heart:['#ff6b7d','#ffd86b','#fff0c9'], bang:['#ff7a4d','#ffd86b','#fff0c9'], coffee:['#ffc46b','#e8cfa2','#fff0c9'] }[type];
+    const o = st.origin;
+    for (let i = 0; i < n; i++){
+      const p = document.createElement('i');
+      p.className = 'particle';
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 26 + Math.random() * 62;
+      const dx = Math.cos(ang) * dist;
+      const dy = Math.sin(ang) * dist * .8 - 14;
+      const size = 3.2 + Math.random() * 4;
+      p.style.left = (o.x - 2) + 'px';
+      p.style.top = (o.y - 2) + 'px';
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--dx', dx.toFixed(1) + 'px');
+      p.style.setProperty('--dy', dy.toFixed(1) + 'px');
+      p.style.setProperty('--s', (0.4 + Math.random()).toFixed(2));
+      p.style.animationDelay = (Math.random() * 60).toFixed(0) + 'ms';
+      if (type === 'heart' && i % 3 === 0) p.style.borderRadius = '42% 58% 55% 45%';
+      combo.appendChild(p);
+      if (!st.hold) setTimeout(() => p.remove(), 1100);
+    }
+  }
+
+  function bump(){
+    combo.classList.remove('hit');
+    void combo.offsetWidth;
+    combo.classList.add('hit');
+    setTimeout(() => combo.classList.remove('hit'), 360);
+  }
+
+  function tap(type){
+    if (bubble.classList.contains('on')) hideBubble();
+    const now = performance.now();
+    if (st.type === type && now - st.last <= COMBO_GAP) st.count++;
+    else { st.count = 1; st.type = type; }
+    st.last = now;
+
+    const onCombo = st.count >= 2;
+    setEmoji(type);
+    combo.classList.toggle('on', onCombo);
+    if (onCombo && key !== 'a') card.classList.add('comboing');
+    else card.classList.remove('comboing');
+    countEl.textContent = st.count;
+    combo.classList.toggle('t2', st.count >= 2);
+    combo.classList.toggle('t3', st.count >= 3);
+    combo.classList.toggle('t5', st.count >= 5);
+    combo.classList.toggle('t10', st.count >= 10);
+    if (onCombo){
+      bump();
+      spawnParticles(type, key === 'a' ? 5 : (key === 'c' ? 6 : 9));
+    }
+    senderChip(type, st.count);
+    setLogFor(type, st.count);
+
+    if ((key === 'b' && st.count >= 5) || (key === 'c' && st.count >= 3)){
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+      setTimeout(() => card.classList.remove('shake'), 380);
+    }
+
+    clearTimeout(st.clear);
+    clearTimeout(st.idle);
+    if (!st.hold){
+      st.idle = setTimeout(() => {
+        clearCombo();
+        say('接收方 · 连击结束' + (st.count ? '' : ''));
+      }, COMBO_IDLE);
+    }
+  }
+
+  function hideBubble(){
+    bubble.classList.remove('on');
+    card.classList.remove('has-bubble');
+    clearTimeout(st.bubble);
+  }
+
+  function showBubble(text){
+    if (combo.classList.contains('on')) clearCombo();
+    bubbleText.textContent = text;
+    card.classList.add('has-bubble');
+    bubble.classList.add('on');
+    clearTimeout(st.bubble);
+    if (!st.hold) st.bubble = setTimeout(hideBubble, BUBBLE_MS);
+  }
+
+  function addMyMsg(text, tag){
+    const div = document.createElement('div');
+    div.className = 'msg me';
+    div.innerHTML = `${escapeHtml(text)}${tag ? '<span class="tag">漫画</span>' : ''}`;
+    chat.appendChild(div);
+    while (chat.children.length > 3) chat.removeChild(chat.firstElementChild);
+  }
+
+  function flashCard(){
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+    setTimeout(() => card.classList.remove('flash'), 1300);
+  }
+
+  function send(raw){
+    const text = raw.trim();
+    if (!text) return;
+    const m = text.match(/^\/kuizei\b\s*([\s\S]*)$/i);
+    if (m){
+      const content = m[1].trim();
+      if (!content){
+        say('命令后面还没有内容 · 例如 /kuizei 今晚吃火锅');
+        input.focus();
+        return;
+      }
+      addMyMsg(content, true);
+      showBubble(content);
+      say('接收方 · 收到 /kuizei 漫画气泡');
+    } else {
+      addMyMsg(text, false);
+      flashCard();
+      say('接收方 · 普通纸条，只闪边框（不会弹气泡）');
+    }
+    input.value = '';
+    input.focus();
+  }
+
+  const escapeHtml = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function reset(){
+    st.demoToken++;
+    st.hold = false;
+    clearTimeout(st.idle); clearTimeout(st.clear); clearTimeout(st.bubble);
+    st.count = 0; st.type = null;
+    combo.classList.remove('on','hit','t2','t3','t5','t10');
+    bubble.classList.remove('on');
+    card.classList.remove('has-emoji','has-bubble','emoji-fade','flash','shake','comboing');
+    slots.forEach(el => { el.innerHTML = ''; });
+    chip.classList.remove('on');
+    input.value = '';
+    chat.innerHTML = initialChat;
+    $('.bubble-text').textContent = '';
+    say('就绪 · 点表情，或输入 /kuizei + 内容回车');
+  }
+
+  async function demo(){
+    reset();
+    const token = ++st.demoToken;
+    const alive = () => token === st.demoToken;
+    try {
+      await wait(320); if (!alive()) return;
+      for (let i = 0; i < 4; i++){ tap('heart'); await wait(240); if (!alive()) return; }
+      await wait(900); if (!alive()) return;
+      for (let i = 0; i < 5; i++){ tap('coffee'); await wait(205); if (!alive()) return; }
+      await wait(1450); if (!alive()) return;
+      input.value = '/kuizei ' + SCHEMES[key].bubbleText;
+      send(input.value);
+    } catch(e){}
+  }
+
+  /* 事件 */
+  root.addEventListener('click', e => {
+    const em = e.target.closest('.emoji-btn');
+    if (em){ tap(em.dataset.emoji); return; }
+    const sendBtn = e.target.closest('.p-send');
+    if (sendBtn){ send(input.value); return; }
+    const act = e.target.closest('[data-act]');
+    if (act){
+      if (act.dataset.act === 'demo') demo();
+      if (act.dataset.act === 'reset') reset();
+      return;
+    }
+    if (e.target.closest('.bubble-x')){ hideBubble(); return; }
+    if (e.target.closest('.bubble')){ hideBubble(); return; }
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(input.value); }
+  });
+  input.addEventListener('focus', () => { /* preview only */ });
+
+  if (SCHEMES[key].dock === 'above') st.origin = {x:31, y:30};
+  else if (SCHEMES[key].dock === 'below') st.origin = {x:31, y:27};
+  else st.origin = {x:22, y:21};
+
+  return {root, tap, demo, reset, showBubble, hideBubble, state:st, send};
+}
+
+const stages = {};
+document.querySelectorAll('.stage').forEach(root => {
+  stages[root.dataset.key] = initStage(root);
+});
+window.__stages = stages;
+
+document.querySelectorAll('[data-demo]').forEach(btn => {
+  btn.addEventListener('click', () => stages[btn.dataset.demo].demo());
+});
+document.getElementById('demoAll').addEventListener('click', () => {
+  Object.values(stages).forEach(s => s.demo());
+});
+document.getElementById('resetAll').addEventListener('click', () => {
+  Object.values(stages).forEach(s => s.reset());
+});
+
+/* ---------- 静态出图：?only=a&state=combo|bubble&clean=1 ---------- */
+const params = new URLSearchParams(location.search);
+const only = params.get('only');
+const state = params.get('state');
+if (only){
+  document.querySelectorAll('.stage').forEach(sec => {
+    if (sec.dataset.key !== only) sec.remove();
+    else sec.classList.add('only');
+  });
+  if (params.get('clean') === '1') document.body.classList.add('clean');
+}
+
+function pauseAnimations(root, at){
+  root.getAnimations({subtree:true}).forEach(a => {
+    try { a.currentTime = at; a.pause(); } catch(e){}
+  });
+}
+
+if (state === 'combo' && stages[only]){
+  const s = stages[only];
+  s.state.hold = true;
+  s.state.demoToken++;
+  const type = 'heart';
+  for (let i = 0; i < 7; i++){
+    // 手动把时间戳拉开，确保 7 连
+    s.state.last = performance.now();
+    s.tap(type);
+  }
+  setTimeout(() => pauseAnimations(s.root, 280), 90);
+}
+if (state === 'bubble' && stages[only]){
+  const s = stages[only];
+  s.state.hold = true;
+  s.state.demoToken++;
+  s.send('/kuizei ' + SCHEMES[only].bubbleText);
+  setTimeout(() => pauseAnimations(s.root, 330), 90);
+}
+</script>
+</body>
+</html>

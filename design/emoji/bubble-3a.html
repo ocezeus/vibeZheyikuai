@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3A 重做 · 气泡挂在卡片外（三种）</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif;color:#1b2230;
+    background:
+      radial-gradient(80% 50% at 8% 0%,rgba(255,255,255,.9),transparent 60%),
+      radial-gradient(60% 55% at 96% 8%,rgba(206,218,240,.55),transparent 65%),
+      #eef1f6;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  input{font:inherit;border:0;outline:0;background:none;color:inherit}
+  code{font:600 11.5px/1.4 Consolas,"Cascadia Mono",monospace;color:#2b2410;background:#e6e0c8;border-radius:4px;padding:1px 5px}
+  .sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+  /* ---------- 页面 ---------- */
+  .topbar{max-width:1364px;margin:0 auto;padding:30px 24px 4px}
+  .kicker{font:700 10.5px/1 "Bahnschrift","Segoe UI",sans-serif;letter-spacing:.24em;color:#7c8799}
+  h1{margin:11px 0 8px;font-size:26px;letter-spacing:-.015em}
+  .lede{margin:0;max-width:1140px;font-size:13.5px;line-height:1.85;color:#556176}
+  .lede b{color:#1b2230;font-weight:600}
+  .rules{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 0}
+  .rules span{font-size:11.5px;color:#4e596c;background:#fff;border:1px solid #e5eaf2;border-radius:999px;padding:6px 11px;box-shadow:0 1px 2px rgba(20,28,44,.05)}
+  .rules b{color:#1b2230}
+  .picked{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:14px 0 0;font-size:12px;color:#5c6779}
+  .picked .lab{font:800 9.5px/1 "Bahnschrift",sans-serif;letter-spacing:.16em;color:#8a94a8}
+  .picked b{font-weight:600;color:#1b2230;background:#fff;border:1px solid #dce3ee;border-radius:999px;padding:5px 9px}
+  .picked b.y{background:#fff8e1;border-color:#f0e2b0;color:#8a5a00}
+  .picked a{color:#8a5a00;text-decoration:none;border-bottom:1px solid rgba(138,90,0,.25);padding-bottom:1px}
+
+  /* ---------- 方案 ---------- */
+  .stage{max-width:1364px;margin:34px auto 0;padding:0 24px}
+  .stage-head{display:flex;align-items:flex-start;gap:12px;margin:0 0 10px;flex-wrap:wrap}
+  .stage-no{flex:none;font:800 10px/1 "Bahnschrift",sans-serif;letter-spacing:.16em;color:#7b869a;background:#fff;border:1px solid #e0e6f0;border-radius:999px;padding:7px 10px;margin-top:2px}
+  .stage-copy{flex:1;min-width:0}
+  .stage-head h2{margin:0 0 3px;font-size:17px;letter-spacing:-.01em}
+  .stage-head p{margin:0;font-size:12.5px;line-height:1.75;color:#5c6779;max-width:900px}
+  .stage-tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+  .stage-tags span{font-size:10.5px;color:#5c6779;background:#fff;border:1px solid #e0e6f0;border-radius:999px;padding:5px 9px;white-space:nowrap}
+  .stage-tags b{color:#1b2230}
+  .stage-tags .hot{color:#8a5a00;background:#fff8e1;border-color:#f0e2b0}
+
+  .viewport{width:1280px;max-width:100%;border-radius:18px;overflow:auto;background:#fff;
+    box-shadow:0 26px 64px rgba(15,20,32,.2),0 2px 0 rgba(255,255,255,.8) inset}
+  .screen{
+    position:relative;width:1280px;height:720px;overflow:hidden;isolation:isolate;
+    --ac:#f2cc13;--ac2:rgba(242,204,19,.15);--ac3:rgba(242,204,19,.34);
+    --ct:#1d1802;--cb:#302904;--trk:#615208;--tx:#fefae7;--mu:#d9d4be;--dm:#c0bba3;
+    background:
+      radial-gradient(70% 80% at 4% 0%,rgba(255,255,255,.96),transparent 58%),
+      radial-gradient(55% 65% at 98% 92%,rgba(188,206,235,.72),transparent 60%),
+      linear-gradient(152deg,#f3f5f9 0%,#e6eaf2 52%,#dce2ec 100%);
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif;
+  }
+  .screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(76,92,120,.12) 100%)}
+
+  .win{position:absolute;z-index:0;border-radius:12px;background:rgba(255,255,255,.62);
+    border:1px solid rgba(255,255,255,.92);box-shadow:0 22px 46px rgba(30,42,64,.11)}
+  .win .wbar{height:32px;display:flex;align-items:center;gap:6px;padding:0 12px;border-bottom:1px solid rgba(20,28,44,.06)}
+  .win .wbar i{width:7px;height:7px;border-radius:50%;background:#cbd3e1}
+  .win .wbody{padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+  .win .wbody b{display:block;height:8px;border-radius:4px;background:#e4e9f1}
+  .win .wbody b.h{height:13px;background:#d8dfea}
+  .w1{left:34px;top:72px;width:520px;height:296px}
+  .w1 .wbody b:nth-child(1){width:38%}.w1 .wbody b:nth-child(2){width:82%}.w1 .wbody b:nth-child(3){width:66%}
+  .w1 .wbody b:nth-child(4){width:74%}.w1 .wbody b:nth-child(5){width:45%}
+  .w2{left:96px;top:432px;width:430px;height:212px;background:rgba(255,255,255,.48)}
+  .w2 .wbody b:nth-child(1){width:52%}.w2 .wbody b:nth-child(2){width:76%}.w2 .wbody b:nth-child(3){width:61%}.w2 .wbody b:nth-child(4){width:40%}
+  .w3{left:742px;top:40px;width:500px;height:236px;background:rgba(255,255,255,.46);border-color:rgba(255,255,255,.8)}
+  .w3 .wbody b:nth-child(1){width:26%}.w3 .wbody b:nth-child(2){width:64%}.w3 .wbody b:nth-child(3){width:80%}
+  .w3 .wbody b:nth-child(4){width:52%}.w3 .wbody b:nth-child(5){width:70%}
+
+  .zone{position:absolute;z-index:6;font:700 9.5px/1 "Bahnschrift","Microsoft YaHei UI",sans-serif;
+    letter-spacing:.14em;color:#7d8799;background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.96);
+    border-radius:999px;padding:5px 9px;box-shadow:0 3px 10px rgba(24,34,52,.06)}
+  .zone.left{left:64px;top:139px}
+  .zone.right{left:880px;top:440px}
+
+  /* ---------- 小纸条面板（B1：输入框上方表情条） ---------- */
+  .panel{position:absolute;left:64px;top:168px;width:392px;height:316px;z-index:5;
+    display:flex;flex-direction:column;border-radius:18px;color:var(--tx);
+    background:linear-gradient(180deg,#1c1702 0%,#302904 62%,#2a2303 100%);
+    border:1px solid rgba(242,204,19,.5);
+    box-shadow:0 26px 60px rgba(22,16,2,.42),inset 0 1px 0 rgba(255,255,255,.06)}
+  .p-head{display:flex;align-items:center;gap:9px;padding:12px 14px 7px;flex:none}
+  .p-badge{width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;color:var(--ac);
+    background:var(--ac2);border:1px solid var(--ac3)}
+  .p-badge svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .p-title b{display:block;font-size:13.5px;font-weight:600}
+  .p-title em{display:block;font-style:normal;font-size:9.5px;color:var(--dm);margin-top:2px}
+  .p-title .id{font:600 9.5px Consolas,"Cascadia Mono",monospace;color:var(--ac);letter-spacing:.08em}
+  .p-ghost{margin-left:auto;height:25px;padding:0 9px;border-radius:999px;font-size:10.5px;color:var(--ac);
+    border:1px solid var(--ac3);background:rgba(242,204,19,.07)}
+  .p-ghost:hover{background:rgba(242,204,19,.14)}
+  .p-contacts{display:flex;align-items:center;gap:6px;padding:0 14px 7px;flex:none}
+  .p-chip{height:25px;padding:0 9px;border-radius:999px;font-size:10.5px;color:var(--mu);
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .p-chip.on{color:var(--tx);background:rgba(242,204,19,.14);border-color:rgba(242,204,19,.62)}
+  .p-chip .dot{width:4px;height:4px;border-radius:50%;background:var(--ac);box-shadow:0 0 6px var(--ac)}
+  .p-chip.add{width:25px;justify-content:center;border-style:dashed;color:var(--dm);padding:0}
+  .p-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 14px 9px}
+  .p-chat{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;overflow:hidden;padding:2px 0 6px}
+  .msg{max-width:88%;padding:5px 8px;border-radius:10px;font-size:11px;line-height:1.5;position:relative;flex:none;animation:msgIn .26s cubic-bezier(.2,.9,.3,1) both}
+  .msg.them{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-bottom-left-radius:3px}
+  .msg.me{align-self:flex-end;background:rgba(242,204,19,.14);border:1px solid rgba(242,204,19,.3);border-bottom-right-radius:3px}
+  .msg .who{display:block;font-size:8.5px;color:var(--dm);margin-bottom:1px}
+  .msg .tag{display:inline-block;margin-left:4px;font-size:7.5px;color:#1b1500;background:var(--ac);border-radius:3px;padding:1px 3px;vertical-align:1px;font-weight:700}
+  .emoji-dock{flex:none;display:flex;align-items:center;gap:6px;height:29px;margin-bottom:6px}
+  .dock-label{font-size:8.5px;letter-spacing:.08em;color:#a8a28b;margin-right:auto;white-space:nowrap}
+  .dock-note{font-size:8px;color:#8f8a75;white-space:nowrap}
+  .emoji-set{display:flex;align-items:center;gap:5px;flex:none}
+  .emoji-btn{width:30px;height:25px;border-radius:8px;display:grid;place-items:center;flex:none;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+    transition:background .15s ease,transform .15s ease,border-color .15s ease}
+  .emoji-btn svg{width:18px;height:18px;display:block;pointer-events:none}
+  .emoji-btn:hover{background:rgba(242,204,19,.14);border-color:rgba(242,204,19,.34);transform:translateY(-1px)}
+  .emoji-btn:active{transform:scale(.86)}
+  .p-input{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 5px 0 8px;border-radius:11px;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
+    transition:border-color .16s ease,background .16s ease}
+  .p-input:focus-within{border-color:rgba(242,204,19,.52);background:rgba(255,255,255,.075)}
+  .p-input input{flex:1;min-width:0;font-size:11.5px;color:var(--tx)}
+  .p-input input::placeholder{color:#a8a28b}
+  .p-send{width:26px;height:26px;border-radius:8px;flex:none;display:grid;place-items:center;background:var(--ac);color:#1b1500;
+    transition:transform .14s ease,filter .14s ease}
+  .p-send svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .p-send:hover{filter:brightness(1.07);transform:translateY(-1px)}
+  .p-send:active{transform:scale(.92)}
+  .p-hint{flex:none;margin-top:4px;font-size:8.5px;line-height:1.3;color:#8f8a75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-hint b{color:#d8c98c;font-weight:600}
+
+  /* ---------- 接收方卡片 ---------- */
+  .receiver{position:absolute;left:880px;top:240px;width:280px;height:188px;z-index:5}
+  .card{position:absolute;inset:0;border-radius:16px;color:var(--tx);
+    background:linear-gradient(180deg,#1d1802 0%,#302904 100%);
+    box-shadow:0 22px 48px rgba(28,20,4,.4),inset 0 1px 0 rgba(255,255,255,.06);
+    overflow:hidden;transition:box-shadow .3s ease}
+  .receiver.talking .card{box-shadow:0 22px 48px rgba(28,20,4,.4),0 0 0 1.5px rgba(242,204,19,.45),0 0 28px rgba(242,204,19,.16),inset 0 1px 0 rgba(255,255,255,.06)}
+  .card-inner{position:absolute;inset:0;padding:13px 14px 12px;z-index:1}
+  .status{display:flex;align-items:center;gap:6px;height:20px;position:relative;z-index:2}
+  .sdot{width:5px;height:5px;border-radius:50%;background:var(--ac);box-shadow:0 0 7px var(--ac);flex:none}
+  .st{font-size:11px;color:var(--mu);letter-spacing:.02em;white-space:nowrap}
+  .icons{margin-left:auto;display:flex;align-items:center;gap:2px;color:var(--dm)}
+  .icons svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .label{margin-top:8px;font-size:11px;color:var(--mu)}
+  .clock{margin-top:1px;font:700 40px/42px Consolas,"Cascadia Mono",monospace;letter-spacing:.01em;color:var(--tx)}
+  .progress{margin-top:7px;height:6px;border-radius:3px;background:var(--trk);overflow:hidden}
+  .progress i{display:block;width:46%;height:100%;border-radius:3px;
+    background:linear-gradient(90deg,rgba(242,204,19,.5),var(--ac));box-shadow:0 0 10px rgba(242,204,19,.4)}
+  .row1{margin-top:7px;font-size:10px;color:var(--mu);white-space:nowrap}
+  .row2{margin-top:5px;font-size:10px;color:var(--mu)}
+  .row2 b{color:var(--tx);font-weight:600;margin-right:5px}
+  .row3{margin-top:4px;font-size:9px;color:var(--dm);white-space:nowrap}
+
+  /* 箭头落点：卡片边缘的小金点 */
+  .anchor{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--ac);z-index:7;
+    box-shadow:0 0 0 2px rgba(29,24,2,.9),0 0 10px rgba(242,204,19,.8);opacity:0;transition:opacity .3s ease}
+  .receiver.talking .anchor{opacity:1}
+  .v1 .anchor{left:50%;top:-4px;margin-left:-3.5px}
+  .v2 .anchor{left:-4px;top:-4px}
+  .v3 .anchor{left:-4px;top:50%;margin-top:-3.5px}
+
+  /* ---------- 3A 三种外置气泡 ---------- */
+  .float-pos{position:absolute;z-index:8;pointer-events:none}
+  .v1 .float-pos{left:0;right:0;bottom:calc(100% + 18px)}
+  .v2 .float-pos{right:280px;bottom:calc(100% + 10px);width:300px}
+  .v3 .float-pos{right:calc(100% + 12px);top:50%;transform:translateY(-50%);width:300px}
+
+  .float{opacity:0;transform:scale(.86);transition:opacity .18s ease,transform .34s cubic-bezier(.2,1.45,.5,1);
+    pointer-events:none}
+  .v1 .float{transform-origin:50% 100%}
+  .v2 .float{transform-origin:100% 100%}
+  .v3 .float{transform-origin:100% 50%}
+  .float.on{opacity:1;transform:none;pointer-events:auto}
+
+  .fb{position:relative;background:#fff9e8;color:#2a2206;border:1.5px solid rgba(242,204,19,.75);border-radius:14px;
+    padding:10px 12px 9px;box-shadow:0 18px 38px rgba(20,14,2,.28),0 1px 0 rgba(255,255,255,.8) inset;overflow:visible}
+  .v2 .fb{background:linear-gradient(180deg,#fffaf0,#fdf1d3);transform:rotate(-1.2deg)}
+  .v3 .fb{border-radius:13px;box-shadow:0 16px 34px rgba(20,14,2,.26),0 1px 0 rgba(255,255,255,.8) inset}
+  .fb-x{position:absolute;right:4px;top:3px;width:18px;height:18px;border-radius:50%;color:#8a7a4a;font-size:12px;line-height:18px;text-align:center;z-index:3}
+  .fb-x:hover{background:rgba(40,30,0,.09);color:#2a2206}
+  .fb-kicker{font:800 7.5px/1 "Bahnschrift",sans-serif;letter-spacing:.15em;color:#a8862a;margin:0 16px 4px 0;white-space:nowrap}
+  .fb-text{margin:0;font-size:13px;line-height:1.55;font-weight:600;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .fb-meta{margin-top:4px;font-size:8px;color:#a08a55}
+  .fb-tail{position:absolute;width:26px;height:18px;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(40,28,4,.12))}
+  .v1 .fb-tail{left:50%;bottom:-17px;transform:translateX(-50%)}
+  .v2 .fb-tail{right:-8px;bottom:-17px;transform:rotate(-22deg)}
+  .v3 .fb-tail{right:-17px;top:50%;transform:translateY(-50%) rotate(-90deg)}
+  .fb-tail path{fill:#fff9e8;stroke:rgba(242,204,19,.75);stroke-width:1.6;stroke-linejoin:round}
+  .v2 .fb-tail path{fill:#fdf1d3}
+
+  /* V2 的一小段胶带，强调是“贴在外面” */
+  .tape{position:absolute;left:50%;top:-8px;width:48px;height:13px;transform:translateX(-50%) rotate(-3deg);
+    background:rgba(242,204,19,.42);border:1px solid rgba(242,204,19,.62);border-radius:2px;
+    box-shadow:0 2px 4px rgba(60,40,0,.08);opacity:0}
+  .v2 .tape{opacity:1}
+
+  .bar{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .bar .btn{height:30px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid #dbe2ed;
+    font-size:12px;color:#4e596c;box-shadow:0 1px 2px rgba(20,28,44,.04)}
+  .bar .btn:hover{border-color:#b9c4d6;color:#1b2230}
+  .bar .btn.primary{background:#1b2230;border-color:#1b2230;color:#fff}
+  .bar .log{margin-left:auto;font-size:11.5px;color:#7c8799;min-height:16px;text-align:right}
+  .bar .mix{font-size:10.5px;color:#98a2b4;padding-left:2px}
+
+  /* 底部说明 */
+  .footnote{max-width:1364px;margin:26px auto 60px;padding:0 24px;font-size:11.5px;line-height:1.9;color:#7c8799}
+  .footnote b{color:#5c6779;font-weight:600}
+
+  @keyframes msgIn{0%{opacity:0;transform:translateY(5px)}100%{opacity:1;transform:none}}
+  @keyframes cardFlash{0%{opacity:0}12%{opacity:1}30%{opacity:.12}48%{opacity:.9}70%{opacity:.1}100%{opacity:0}}
+  .card .flash{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:9;opacity:0;
+    box-shadow:inset 0 0 0 2px rgba(242,204,19,.92),0 0 22px rgba(242,204,19,.45)}
+  .card.flash .flash{animation:cardFlash 1.15s ease-out}
+
+  body.clean .topbar,body.clean .stage-head,body.clean .bar,body.clean .footnote{display:none}
+  body.clean .stage{margin:0;padding:0;max-width:none}
+  body.clean .viewport{border-radius:0;box-shadow:none;overflow:hidden;width:1280px}
+  body.clean .screen{border-radius:0}
+  body.clean .stage:not(.only){display:none}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9aa8"/><stop offset=".5" stop-color="#ff5068"/><stop offset="1" stop-color="#d21c3d"/>
+    </linearGradient>
+    <linearGradient id="g-bang" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9a76"/><stop offset=".48" stop-color="#ff5c3d"/><stop offset="1" stop-color="#d62c1b"/>
+    </linearGradient>
+    <linearGradient id="g-cup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e8cfa2"/>
+    </linearGradient>
+    <linearGradient id="g-coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b57a45"/><stop offset="1" stop-color="#6b3f1d"/>
+    </linearGradient>
+  </defs>
+  <symbol id="e-heart" viewBox="0 0 24 24">
+    <path d="M12 20.6C9.1 18.4 2.6 13.9 2.6 9.2 2.6 6.1 5 3.7 8 3.7c1.7 0 3.2.9 4 2.3.8-1.4 2.3-2.3 4-2.3 3 0 5.4 2.4 5.4 5.5 0 4.7-6.5 9.2-9.4 11.4z"
+      fill="url(#g-heart)" stroke="#9e122b" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M7.4 7.7c.6-1 1.6-1.6 2.7-1.5" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".72"/>
+  </symbol>
+  <symbol id="e-bang" viewBox="0 0 24 24">
+    <rect x="9.6" y="3.1" width="4.8" height="11.3" rx="2.4" fill="url(#g-bang)" stroke="#a31d12" stroke-width=".7"/>
+    <circle cx="12" cy="18.5" r="2.45" fill="url(#g-bang)" stroke="#a31d12" stroke-width=".7"/>
+    <rect x="10.6" y="4.5" width="1.2" height="6.2" rx=".6" fill="#fff" opacity=".38"/>
+  </symbol>
+  <symbol id="e-coffee" viewBox="0 0 24 24">
+    <path d="M4.6 9.6h11.2v4.2a5.6 5.6 0 0 1-11.2 0z" fill="url(#g-cup)" stroke="#7a4a22" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M15.8 10.6h1.5a2.5 2.5 0 0 1 0 5h-1.8" fill="none" stroke="#7a4a22" stroke-width="1.3" stroke-linecap="round"/>
+    <ellipse cx="10.2" cy="9.6" rx="5.6" ry="1.35" fill="url(#g-coffee)"/>
+    <path d="M7.8 3.4c-.9 1.1-.9 1.9 0 3M11.2 2.8c-.9 1.1-.9 1.9 0 3M14.4 3.6c-.8 1-.8 1.8 0 2.8"
+      fill="none" stroke="#fff8e6" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>
+    <path d="M3.6 19.6h13.6" stroke="#7a4a22" stroke-width="1.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24">
+    <path d="M21 3 3.6 10.3c-.8.3-.7 1.4.1 1.6l6 1.8 1.8 6c.2.8 1.3.9 1.6.1L21 3z"/><path d="m9.7 13.7 4.9-4.9"/>
+  </symbol>
+  <symbol id="i-yuan" viewBox="0 0 24 24">
+    <path d="M6.5 5.5 12 12l5.5-6.5M12 12v7M8 12.6h8M8 16.2h8"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3.2"/>
+    <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>
+  </symbol>
+  <symbol id="i-send" viewBox="0 0 24 24">
+    <path d="M21 3 3.6 10.3c-.8.3-.7 1.4.1 1.6l6 1.8 1.8 6c.2.8 1.3.9 1.6.1L21 3z"/><path d="m9.7 13.7 4.9-4.9"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div class="kicker">DESIGN DRAFT · 2026-12-02 · 3A OUTSIDE</div>
+  <h1>3A 重做 · 气泡挂在卡片外（三种）</h1>
+  <p class="lede">
+    你已经选了 <b>1B 表情条</b>、<b>2ABC 连击随机</b>；这一页只比 <b>3A 的挂法</b>。
+    气泡不再画在卡片里：它单独浮在卡片外面，<b>箭头贴住卡片边缘</b>，卡片内容保持完整、不压暗。
+    三种都按真实 280×188 卡片画；点「重播气泡」看弹出/收起。
+  </p>
+  <div class="rules">
+    <span><b>卡片</b> 280×188</span>
+    <span><b>气泡</b> 在卡片外，箭头贴边</span>
+    <span><b>8s</b> 重播后自动收 / 点 × 收</span>
+    <span><b>实现</b> 独立透明 overlay 窗口</span>
+    <span><b>1B</b> 表情条已选</span>
+    <span><b>2ABC</b> 连击随机</span>
+  </div>
+  <div class="picked">
+    <span class="lab">已选</span>
+    <b>1B 表情条</b>
+    <b>2ABC 连击效果随机</b>
+    <b class="y">3A 待定 · 看下面三种</b>
+    <span>连击的完整效果在 <a href="index.html">index.html</a>，这里只定气泡。</span>
+  </div>
+</header>
+
+<main id="stages"></main>
+
+<div class="footnote">
+  <b>为什么不能直接画在卡片上：</b>接收方卡片是 280×188 的 layered window，窗口外的像素画不出来。三种挂法都需要再加一个<b>透明的气泡窗口</b>
+  （不抢焦点、逐像素 alpha、随卡片移动；点 × 或 8s 后收起）。气泡窗口只覆盖气泡本身，不挡卡片上的 ✈ / ¥ / ⚙。<br>
+  <b>边界：</b>卡片贴屏幕上缘时 3A-1 要自动翻到下方；接收方自己的小纸条面板打开占住左侧时 3A-3 要翻到右侧。3A-1 的「上/下」翻面最简单、最稳。
+</div>
+
+<script>
+const TEXT = '今晚吃火锅！记得点毛肚，七点半楼下见。';
+
+const VARIANTS = {
+  1: {
+    no:'3A-1 · TOP', title:'头顶泡 · 气泡在卡片正上方',
+    desc:'气泡浮在卡片正上方，箭头垂直落在卡片顶边中间。卡片完全不被挡，最稳；长文本向上长，不会碰到时钟和右上角图标。',
+    tags:['<b>3A-1</b> 向上挂','向下箭头','卡片完全不被挡','成本 低'],
+    hot:1, log:'气泡在卡片正上方 · 向下箭头指卡片顶边'
+  },
+  2: {
+    no:'3A-2 · TOP-LEFT', title:'左上斜挂 · 气泡在卡片左上',
+    desc:'气泡挂在卡片左上，箭头斜指卡片左上角，和左上角的表情/状态同一个锚点；像一张从外面贴上去的便签，稍微斜一点。注意：接收方自己的面板打开时，左上也会和面板抢位置，需要避让。',
+    tags:['<b>3A-2</b> 左上挂','斜箭头指左上角','贴纸感','成本 中'],
+    hot:1, log:'气泡在卡片左上 · 斜箭头指左上角'
+  },
+  3: {
+    no:'3A-3 · SIDE', title:'左侧横挂 · 气泡在卡片左边',
+    desc:'气泡挂在卡片左侧，箭头水平指卡片左缘；不占卡片上方空间，长文本更舒服，也不会挡右上角的 ✈ / ¥ / ⚙。注意：接收方自己的小纸条面板打开时，左侧可能被面板占住，3A-3 需要避让或翻到右侧。',
+    tags:['<b>3A-3</b> 左侧挂','水平箭头','不占上方空间','成本 中'],
+    hot:1, log:'气泡在卡片左边 · 水平箭头指卡片左缘'
+  }
+};
+
+const ICON = {
+  heart:'<svg class="ic" viewBox="0 0 24 24"><use href="#e-heart"/></svg>',
+  bang:'<svg class="ic" viewBox="0 0 24 24"><use href="#e-bang"/></svg>',
+  coffee:'<svg class="ic" viewBox="0 0 24 24"><use href="#e-coffee"/></svg>'
+};
+
+function stageHTML(k){
+  const v = VARIANTS[k];
+  const tags = v.tags.map((t,i)=>`<span class="${i===v.hot?'hot':''}">${t}</span>`).join('');
+  return `
+  <section class="stage v${k}" data-v="${k}">
+    <div class="stage-head">
+      <span class="stage-no">${v.no}</span>
+      <div class="stage-copy">
+        <h2>${v.title}</h2>
+        <p>${v.desc}</p>
+        <div class="stage-tags">${tags}</div>
+      </div>
+    </div>
+    <div class="viewport"><div class="screen">
+      <div class="win w1"><div class="wbar"><i></i><i></i><i></i></div><div class="wbody"><b class="h"></b><b></b><b></b><b></b><b></b></div></div>
+      <div class="win w2"><div class="wbar"><i></i><i></i><i></i></div><div class="wbody"><b class="h"></b><b></b><b></b><b></b></div></div>
+      <div class="win w3"><div class="wbar"><i></i><i></i><i></i></div><div class="wbody"><b class="h"></b><b></b><b></b><b></b><b></b></div></div>
+
+      <div class="zone left">发送方 · 1B 表情条</div>
+
+      <aside class="panel">
+        <div class="p-head">
+          <span class="p-badge"><svg viewBox="0 0 24 24"><use href="#i-plane"/></svg></span>
+          <div class="p-title"><b>小纸条</b><em>我的 ID <span class="id">48372</span> · 小明</em></div>
+          <button class="p-ghost">＋ 新建</button>
+        </div>
+        <div class="p-contacts">
+          <button class="p-chip on"><span class="dot"></span>小满</button>
+          <button class="p-chip">阿哲</button>
+          <button class="p-chip">老周</button>
+          <button class="p-chip add">＋</button>
+        </div>
+        <div class="p-body">
+          <div class="p-chat">
+            <div class="msg them"><span class="who">小满 · 17:41</span>今晚吃啥？</div>
+            <div class="msg me">都行，你定</div>
+            <div class="msg me">${TEXT}<span class="tag">漫画</span></div>
+          </div>
+          <div class="emoji-dock">
+            <span class="dock-label">快捷表情 · 1B</span>
+            <span class="emoji-set">
+              <button class="emoji-btn" title="爱心（连击效果 A2/B2/C2 随机）">${ICON.heart}</button>
+              <button class="emoji-btn" title="叹号（连击效果 A2/B2/C2 随机）">${ICON.bang}</button>
+              <button class="emoji-btn" title="咖啡（连击效果 A2/B2/C2 随机）">${ICON.coffee}</button>
+            </span>
+          </div>
+          <div class="p-input">
+            <input type="text" placeholder="打一句，Shift+回车看气泡" autocomplete="off" aria-label="小纸条输入框">
+            <button class="p-send" aria-label="发送"><svg viewBox="0 0 24 24"><use href="#i-send"/></svg></button>
+          </div>
+          <div class="p-hint">回车发送 · <b>Shift+回车</b> = 漫画气泡</div>
+        </div>
+      </aside>
+
+      <div class="receiver talking">
+        <div class="card">
+          <div class="card-inner">
+            <div class="status">
+              <span class="sdot"></span><span class="st">工作中</span>
+              <span class="icons">
+                <svg viewBox="0 0 24 24"><use href="#i-plane"/></svg>
+                <svg viewBox="0 0 24 24"><use href="#i-yuan"/></svg>
+                <svg viewBox="0 0 24 24"><use href="#i-gear"/></svg>
+              </span>
+            </div>
+            <div class="label">距离下班</div>
+            <div class="clock">07:50:50</div>
+            <div class="progress"><i></i></div>
+            <div class="row1">上班 09:52 · 预计下班 20:22</div>
+            <div class="row2"><b>距午休</b> 1h05m</div>
+            <div class="row3">已工作 52m · 应勤 10h30m</div>
+          </div>
+          <div class="flash"></div>
+        </div>
+        <span class="anchor"></span>
+
+        <div class="float-pos">
+          <div class="float on" data-float>
+            <div class="fb">
+              <div class="tape"></div>
+              <button class="fb-x" aria-label="收起气泡">×</button>
+              <div class="fb-kicker">漫画纸条</div>
+              <p class="fb-text">${TEXT}</p>
+              <div class="fb-meta">小明 → 你 · 17:43</div>
+              <svg class="fb-tail" viewBox="0 0 26 18" aria-hidden="true">
+                <path d="M2 0 L13 17 L24 0"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="zone right">接收方 · 280×188 · 气泡在卡片外</div>
+    </div></div>
+    <div class="bar">
+      <button class="btn primary" data-act="replay">▶ 重播气泡</button>
+      <button class="btn" data-act="close">收起</button>
+      <span class="log">${v.log}</span>
+      <span class="mix">1B + 2ABC 随机 + 3A-${k}</span>
+    </div>
+  </section>`;
+}
+
+document.getElementById('stages').innerHTML = Object.keys(VARIANTS).map(k => stageHTML(Number(k))).join('');
+
+function initStage(root){
+  const $ = s => root.querySelector(s);
+  const float = $('[data-float]');
+  const receiver = $('.receiver');
+  const card = $('.card');
+  const textEl = $('.fb-text');
+  const input = $('.p-input input');
+  const chat = $('.p-chat');
+  const log = $('.log');
+  const initialChat = chat.innerHTML;
+  let hideTimer = 0;
+  let flashTimer = 0;
+
+  const say = s => { log.textContent = s; };
+
+  function show(text, msg){
+    if (typeof text === 'string') textEl.textContent = text;
+    clearTimeout(hideTimer);
+    float.classList.remove('on');
+    void float.offsetWidth;
+    float.classList.add('on');
+    receiver.classList.add('talking');
+    if (!msg) say('气泡弹出 · 箭头贴住卡片');
+    hideTimer = setTimeout(() => hide(true), 8000);
+  }
+
+  function hide(auto){
+    clearTimeout(hideTimer);
+    float.classList.remove('on');
+    receiver.classList.remove('talking');
+    say(auto ? '8s 自动收起 · 点「重播气泡」再看' : '气泡已收起 · 点「重播气泡」再看');
+  }
+
+  function addMsg(text, comic){
+    const d = document.createElement('div');
+    d.className = 'msg me';
+    d.innerHTML = text.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) + (comic ? '<span class="tag">漫画</span>' : '');
+    chat.appendChild(d);
+    while (chat.children.length > 3) chat.removeChild(chat.firstElementChild);
+  }
+
+  function flashCard(){
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => card.classList.remove('flash'), 1200);
+  }
+
+  function send(comic){
+    const raw = input.value.trim();
+    if (!raw) return;
+    if (comic){
+      addMsg(raw, true);
+      show(raw, true);
+      say('接收方 · 漫画气泡弹出（卡片外）');
+    } else {
+      addMsg(raw, false);
+      hide(false);
+      flashCard();
+      say('普通纸条 · 只闪边框，不弹气泡');
+    }
+    input.value = '';
+    input.focus();
+  }
+
+  function resetChat(){
+    chat.innerHTML = initialChat;
+  }
+
+  root.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act){
+      if (act.dataset.act === 'replay') show(null, true);
+      if (act.dataset.act === 'close') hide(false);
+      return;
+    }
+    if (e.target.closest('.fb-x')){ hide(false); return; }
+    if (e.target.closest('.fb')){ hide(false); return; }
+    if (e.target.closest('.p-send')){ send(false); return; }
+    if (e.target.closest('.emoji-btn')){
+      say('表情条已选（1B）· 连击 A2/B2/C2 随机，完整效果见首页');
+    }
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter'){ e.preventDefault(); send(e.shiftKey); }
+  });
+
+  // 初始状态：气泡打开并保持，方便对比三种挂法；点「重播」后才按 8s 规则自动收。
+  setTimeout(() => {
+    float.classList.remove('on');
+    void float.offsetWidth;
+    float.classList.add('on');
+    receiver.classList.add('talking');
+  }, 120);
+
+  return {root, show, hide, send, resetChat, state:{}};
+}
+
+const stages = {};
+document.querySelectorAll('.stage').forEach(root => { stages[root.dataset.v] = initStage(root); });
+window.__stages = stages;
+
+/* 截图 / 单方案：?only=1&clean=1 */
+const params = new URLSearchParams(location.search);
+const only = params.get('only');
+if (only){
+  document.querySelectorAll('.stage').forEach(sec => {
+    if (sec.dataset.v !== only) sec.remove(); else sec.classList.add('only');
+  });
+  if (params.get('clean') === '1') document.body.classList.add('clean');
+}
+</script>
+</body>
+</html>

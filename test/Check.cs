@@ -3439,10 +3439,11 @@ class Check
                     Math.Abs(input2.Height - dip2(34)) <= 1 && Math.Abs(input2.Left - dip2(12)) <= 1
                     && Math.Abs(((int)(float)Get(np, "heightNow") - input2.Bottom) - dip2(10)) <= 1,
                     "input=" + input2 + " heightNow=" + Get(np, "heightNow"));
-                Ok("绢本纸条：气泡贴着输入框排（正文底边 = 输入框上边 - 6）",
-                    Math.Abs(body2.Bottom - (input2.Top - dip2(6))) <= 1
+                var dock2 = (Rectangle)Call(np, "EmojiDockRect");
+                Ok("绢本纸条：气泡贴着表情条 / 输入框排（正文底边 = 表情条上边 - 6）",
+                    Math.Abs(body2.Bottom - (dock2.Top - dip2(6))) <= 1
                     && (int)Call(np, "ChatBubblesBottomPx") == body2.Bottom,
-                    "bodyBottom=" + body2.Bottom + " inputTop=" + input2.Top);
+                    "bodyBottom=" + body2.Bottom + " dockTop=" + dock2.Top + " inputTop=" + input2.Top);
                 Ok("名字色块：我 = 本机昵称、对方 = 本机备注（对话码房间退回归属昵称 / ID）",
                     (string)Call(np, "ChipName", mineMsg, true) == "小明"
                     && (string)Call(np, "ChipName", theirMsg, false) == "阿哲",
@@ -3980,9 +3981,9 @@ class Check
                 Ok("抽屉式未选对话时收成 392×124 DIP（不再空一大片）", p.Width == expDrawerW && p.Height == expCompactH,
                     p.Width + "x" + p.Height + "（期望 " + expDrawerW + "x" + expCompactH + "，dpi=" + dpiScale + "）");
                 Call(p, "SelectContact", "62015", false);
-                Ok("点开对话后长回 392×282 DIP",
-                    Math.Abs((float)Get(p, "heightTo") - (float)Math.Round(282f * dpiScale)) <= 1,
-                    "heightTo=" + Get(p, "heightTo") + " 期望 " + Math.Round(282f * dpiScale));
+                Ok("点开对话后长回 392×316 DIP（多一行表情条）",
+                    Math.Abs((float)Get(p, "heightTo") - (float)Math.Round(316f * dpiScale)) <= 1,
+                    "heightTo=" + Get(p, "heightTo") + " 期望 " + Math.Round(316f * dpiScale));
                 Ok("面板贴着卡片一侧显示（左边没空间就开右边）",
                     (p.Right <= card.Left || p.Left >= card.Right) && p.Left >= 0,
                     "panel=" + p.Bounds + " card=" + card);
@@ -4091,16 +4092,16 @@ class Check
                     Call(rp, "SelectContact", "MIKFU", false);
                     float rdpi = (float)Get(rp, "scale");
                     Set(rp, "heightAnimating", false);
-                    Set(rp, "heightNow", (float)Math.Round(282f * rdpi));
-                    Set(rp, "heightTo", (float)Math.Round(282f * rdpi));
+                    Set(rp, "heightNow", (float)Math.Round(316f * rdpi));
+                    Set(rp, "heightTo", (float)Math.Round(316f * rdpi));
                     Call(rp, "BuildHits");
                     Ok("聊天态：群聊名字行 + 两条气泡也在输入框上方",
                         (int)Call(rp, "ChatBubblesBottomPx") <= (int)Call(rp, "BodyBottomPx"),
                         "bubblesBottom=" + Call(rp, "ChatBubblesBottomPx") + " bodyBottom=" + Call(rp, "BodyBottomPx"));
                     Call(rp, "SetState", Enum.Parse(rt, "History"), true);
                     Set(rp, "heightAnimating", false);
-                    Set(rp, "heightNow", (float)Math.Round(476f * rdpi));
-                    Set(rp, "heightTo", (float)Math.Round(476f * rdpi));
+                    Set(rp, "heightNow", (float)Math.Round(510f * rdpi));
+                    Set(rp, "heightTo", (float)Math.Round(510f * rdpi));
                     Call(rp, "BuildHits");
                     Ok("历史页：群聊 8 行最后一行没被输入框裁掉（v3.8.1 修）",
                         (int)Call(rp, "HistoryRowsBottomPx") <= (int)Call(rp, "BodyBottomPx"),
@@ -4223,6 +4224,7 @@ class Check
             pixSet.note.id = "48372";
             pixSet.note.AddContact("62015", "阿哲");
             pixSet.note.Append(new NoteMessage("62015", "48372", "测试", NoteRelay.Now()), true);
+            pixSet.note.Append(new NoteMessage("48372", "62015", "再一条", NoteRelay.Now()), false);
             using (var p = new NotePanelForm(pixSet, Themes.Get("huang-liuli"), card, true, null, null, null, null, null))
             {
                 float sc = (float)Get(p, "scale");
@@ -4258,9 +4260,10 @@ class Check
                     Ok("整卡细边框在聊天页画出来了", Brightness(edge) - Brightness(inside) >= 25,
                         "edge=" + fmt(edge) + " inside=" + fmt(inside));
 
-                    // 双栏聊天第一条（收到的）气泡：x=body.X，y=body.Y+S(22)，高 S(34)
+                    // 双栏聊天两条气泡现在贴着输入框（含表情条）底边排：按 DrawBody 的 bottom 对齐算第一条的 y
                     var body = (Rectangle)Call(p, "BodyRect");
-                    int bubbleTop = body.Y + (int)Call(p, "S", 22f);
+                    int rowH = (int)Call(p, "S", 34f) + (int)Call(p, "S", 7f);
+                    int bubbleTop = Math.Max(body.Y + (int)Call(p, "S", 22f), body.Bottom - 2 * rowH);
                     int bubbleH = (int)Call(p, "S", 34f);
                     int scanR = Math.Min(bmp.Width - 1, body.X + (int)Call(p, "S", 260f));
                     int top = -1, bottom = -1;
@@ -4317,9 +4320,9 @@ class Check
             using (var p = new NotePanelForm(drawer, Themes.Get("midnight"), card, true, null, null, null, null, null))
             {
                 float sc = (float)Get(p, "scale");
-                Ok("双栏式面板 470×298 DIP（按 DPI 缩放）",
-                    p.Width == (int)Math.Round(470f * sc) && p.Height == (int)Math.Round(298f * sc),
-                    p.Width + "x" + p.Height + "（期望 " + (int)Math.Round(470f * sc) + "x" + (int)Math.Round(298f * sc) + "）");
+                Ok("双栏式面板 470×332 DIP（按 DPI 缩放）",
+                    p.Width == (int)Math.Round(470f * sc) && p.Height == (int)Math.Round(332f * sc),
+                    p.Width + "x" + p.Height + "（期望 " + (int)Math.Round(470f * sc) + "x" + (int)Math.Round(332f * sc) + "）");
             }
 
             using (var dlg = new SettingsForm(new SettingsStore(), drawer, 6))
@@ -4595,11 +4598,11 @@ class Check
                     && ((NoteContact)drawn[0]).id == many.note.contacts[0].id,
                     "scroll=" + p.ContactScroll + " drawn=" + drawn.Count);
 
-                // 聊天页也保持全部铺开：面板加高 (282 + 2×34 = 350 DIP)，不缩回一排
+                // 聊天页也保持全部铺开：面板加高 (282 + 2×34 = 350，再加表情条 34 = 384 DIP)，不缩回一排
                 Call(p, "SelectContact", many.note.contacts[1].id, false);
-                Ok("进聊天页对话列表仍全部铺开（不再缩回一排），面板 350 DIP",
+                Ok("进聊天页对话列表仍全部铺开（不再缩回一排），面板 384 DIP",
                     Get(p, "state").ToString() == "Chat" && p.VisibleContactCount == 12
-                    && Math.Abs((float)Get(p, "heightTo") - sPx(350)) <= 1,
+                    && Math.Abs((float)Get(p, "heightTo") - sPx(384)) <= 1,
                     "state=" + Get(p, "state") + " visible=" + p.VisibleContactCount + " heightTo=" + Get(p, "heightTo"));
 
                 string victim = many.note.contacts[0].id;
@@ -4713,6 +4716,172 @@ class Check
         }
 
         // 配置应用：预览与提交分离 + 同一配置重复应用不关面板（工单 #5 UI 冒烟）
+        // 表情连击 + 卡片外漫画气泡（v3.9）
+        {
+            var fx = new Settings();
+            fx.lark.enabled = false;
+            fx.calendarEnabled = false;
+            fx.note.id = "48372";
+            fx.note.AddContact("62015", "阿哲");
+            fx.note.Append(new NoteMessage("48372", "62015", "普通消息", 1), false);
+            fx.note.Append(new NoteMessage("62015", "48372", "漫画消息", 2, "", NoteMessage.KindComic, ""), true);
+            using (var p = new NotePanelForm(fx, Themes.Get("midnight"), new Rectangle(600, 200, 420, 282), true,
+                null, null, null, null, null))
+            {
+                Call(p, "SelectContact", "62015", false);
+                Set(p, "heightNow", (float)Get(p, "heightTo"));
+                Call(p, "BuildHits");
+                var dock = (Rectangle)Call(p, "EmojiDockRect");
+                var input = (Rectangle)Call(p, "InputRect");
+                Ok("表情条在输入框上方、三个按钮都在面板里",
+                    dock.Bottom <= input.Top && dock.Top >= 0 && dock.Right <= p.Width
+                    && ((Rectangle)Call(p, "EmojiButtonRect", 0)).Right <= dock.Right
+                    && ((Rectangle)Call(p, "EmojiButtonRect", 2)).Left > ((Rectangle)Call(p, "EmojiButtonRect", 1)).Right,
+                    "dock=" + dock + " input=" + input);
+
+                int emojiHits = 0;
+                foreach (var h in (System.Collections.IEnumerable)Get(p, "hits"))
+                {
+                    var ht = h.GetType();
+                    if (ht.GetField("kind").GetValue(h).ToString() == "Emoji") emojiHits++;
+                }
+                Ok("三个表情按钮都有命中区", emojiHits == 3, "hits=" + emojiHits);
+
+                var comic = new NoteMessage("62015", "48372", "今晚吃火锅", 1, "", NoteMessage.KindComic, "");
+                Ok("漫画消息在聊天里带「漫画」标签",
+                    ((string)Call(p, "BubbleText", comic, false)).StartsWith("漫画 · "),
+                    "bubble=" + Call(p, "BubbleText", comic, false));
+
+                var normalInc = NoteRelay.DecodeMessage(NoteRelay.BuildMessageJson("62015", "48372", "旧消息", 1));
+                var comicInc = NoteRelay.DecodeMessage(NoteRelay.BuildMessageJson("62015", "48372", "漫画", 1, "阿哲", NoteMessage.KindComic, ""));
+                var emojiInc = NoteRelay.DecodeMessage(NoteRelay.BuildMessageJson("62015", "48372", "爱心", 1, "", NoteMessage.KindEmoji, "heart"));
+                Ok("旧消息默认 text；comic / emoji 类型能往返",
+                    normalInc != null && normalInc.kind == NoteMessage.KindText
+                    && comicInc != null && comicInc.kind == NoteMessage.KindComic
+                    && emojiInc != null && emojiInc.kind == NoteMessage.KindEmoji && emojiInc.emoji == "heart",
+                    "normal=" + (normalInc == null ? "-" : normalInc.kind)
+                    + " comic=" + (comicInc == null ? "-" : comicInc.kind)
+                    + " emoji=" + (emojiInc == null ? "-" : emojiInc.emoji));
+
+                Ok("三种表情的中文名 / 归一化",
+                    NoteEmoji.Label("heart") == "爱心" && NoteEmoji.Label("bang") == "叹号"
+                    && NoteEmoji.Label("coffee") == "咖啡" && NoteEmoji.Normalize("爱心") == "heart",
+                    NoteEmoji.Label("heart") + "/" + NoteEmoji.Label("bang") + "/" + NoteEmoji.Label("coffee"));
+            }
+
+            // Shift+回车 = 漫画气泡（普通回车仍走普通发送）
+            string comicSent = null;
+            var shiftSet = new Settings();
+            shiftSet.lark.enabled = false;
+            shiftSet.calendarEnabled = false;
+            shiftSet.note.id = "48372";
+            shiftSet.note.AddContact("62015", "阿哲");
+            shiftSet.note.Append(new NoteMessage("62015", "48372", "在吗", 1), true);
+            using (var p = new NotePanelForm(shiftSet, Themes.Get("midnight"), new Rectangle(600, 200, 420, 282),
+                true, null, null, null, null, null, null, null, null,
+                delegate(string to, string text) { comicSent = text; return true; }, null))
+            {
+                Call(p, "SelectContact", "62015", false);
+                var hs = typeof(NotePanelForm).GetNestedType("PanelState", BindingFlags.NonPublic);
+                Call(p, "SetState", Enum.Parse(hs, "History"), true);
+                Set(p, "heightAnimating", false);
+                Set(p, "heightNow", (float)Get(p, "heightTo"));
+                Set(p, "composeText", "漫画测试");
+                Call(p, "EditCompose");
+                var ed = Get(p, "fieldEditor") as Form;
+                TextBox tb = FindTextBox(ed);
+                if (tb != null)
+                {
+                    tb.Text = "漫画测试";
+                    var onKey = typeof(TextBox).GetMethod("OnKeyDown", BindingFlags.Instance | BindingFlags.NonPublic);
+                    if (onKey != null)
+                        onKey.Invoke(tb, new object[] { new KeyEventArgs(Keys.Shift | Keys.Enter) });
+                }
+                Ok("Shift+回车触发漫画发送（不是普通 onSend）", comicSent == "漫画测试", "comic=" + (comicSent ?? "-"));
+                Call(p, "CloseFieldEditor");
+            }
+
+            var screen = new Rectangle(0, 0, 1920, 1080);
+            var sizes = new Size[]
+            {
+                new Size(280, 90), new Size(300, 90), new Size(300, 90),
+                new Size(280, 90), new Size(300, 90)
+            };
+            var normal = NoteBubbleForm.FittingKinds(new Rectangle(800, 400, 280, 188), sizes, screen, Rectangle.Empty);
+            var top = NoteBubbleForm.FittingKinds(new Rectangle(800, 0, 280, 188), sizes, screen, Rectangle.Empty);
+            var left = NoteBubbleForm.FittingKinds(new Rectangle(0, 400, 280, 188), sizes, screen, Rectangle.Empty);
+            var panelAvoid = NoteBubbleForm.FittingKinds(new Rectangle(800, 400, 280, 188), sizes, screen,
+                new Rectangle(360, 300, 400, 480));
+            Ok("气泡三个主位置在普通位置都能放",
+                normal.Contains("above") && normal.Contains("above-left") && normal.Contains("left"),
+                "fit=" + string.Join(",", normal.ToArray()));
+            Ok("卡片贴上缘时不选上方（翻到左侧/下方）",
+                !top.Contains("above") && !top.Contains("above-left") && (top.Contains("left") || top.Contains("below") || top.Contains("right")),
+                "fit=" + string.Join(",", top.ToArray()));
+            Ok("卡片贴左缘时不选左侧（翻到上方）",
+                !left.Contains("left") && !left.Contains("above-left") && left.Contains("above"),
+                "fit=" + string.Join(",", left.ToArray()));
+            Ok("避开左侧小纸条面板时不再往左上/左侧挂",
+                !panelAvoid.Contains("above-left") && !panelAvoid.Contains("left") && panelAvoid.Contains("above"),
+                "fit=" + string.Join(",", panelAvoid.ToArray()));
+
+            // v3.9：连击的压暗 / A 让位、气泡的尺寸与挂法（按 design\emoji 的 HTML 规格）
+            using (var w = new WidgetForm(new SettingsStore(), fx))
+            {
+                Set(w, "scale", 1.5f);
+                w.MinimumSize = Size.Empty;
+                w.Size = new Size(420, 282);
+                Set(w, "collapsed", false);
+                Call(w, "Recompute");
+                Set(w, "noteComboFrom", "62015");
+                Set(w, "noteComboEmoji", "heart");
+                Set(w, "noteComboCount", 1);
+                Set(w, "noteComboMode", 1);
+                Call(w, "StartNoteCombo", "62015", "heart");
+                Set(w, "noteComboMode", 1);
+                Set(w, "noteComboCount", 7);
+                Set(w, "noteComboLastHit", Environment.TickCount - 300);
+                Ok("B 连击把正文压到 12%（压暗目标 = 1）",
+                    (double)Call(w, "NoteComboDimTarget") > 0.99,
+                    "dim=" + Call(w, "NoteComboDimTarget"));
+                Set(w, "noteComboMode", 0);
+                Ok("A 连击不压暗正文",
+                    (double)Call(w, "NoteComboDimTarget") < 0.01,
+                    "dim=" + Call(w, "NoteComboDimTarget"));
+                Ok("A 连击给左上角内联表情让出 26 DIP",
+                    (int)Call(w, "NoteInlineShiftPx") > 0
+                    && (int)Call(w, "NoteInlineShiftPx") <= (int)Call(w, "S", 26f),
+                    "shift=" + Call(w, "NoteInlineShiftPx"));
+                Set(w, "noteComboMode", 1);
+                Set(w, "noteComboCount", 1);
+                Ok("单点不压暗（2 连起才有连击层）",
+                    (double)Call(w, "NoteComboDimTarget") < 0.01,
+                    "dim=" + Call(w, "NoteComboDimTarget"));
+                Call(w, "OnFormClosing", new FormClosingEventArgs(CloseReason.None, false));
+            }
+
+            using (var b = new NoteBubbleForm(fx, Themes.Get("midnight"),
+                delegate { return new Rectangle(800, 400, 280, 188); }, true,
+                "今晚吃火锅！记得点毛肚，七点半楼下见。", "阿哲", "17:43"))
+            {
+                Set(b, "placement", "above");
+                Call(b, "LayoutFor", new Rectangle(800, 400, 280, 188), Rectangle.Empty, false);
+                Ok("3A-1 头顶泡：气泡宽 280 DIP、窗口只多出阴影血边",
+                    b.Bounds.Width == (int)Call(b, "S", 280f) + 2 * (int)Call(b, "S", 22f)
+                    && ((Rectangle)Get(b, "bubbleRect")).Width == (int)Call(b, "S", 280f),
+                    "bounds=" + b.Bounds + " bubble=" + Get(b, "bubbleRect"));
+                Ok("3A-1 窗口不压到卡片上（箭头尖落在卡片顶边）",
+                    b.Bounds.Bottom == 400,
+                    "bottom=" + b.Bounds.Bottom);
+                Set(b, "placement", "above-left");
+                Call(b, "LayoutFor", new Rectangle(800, 400, 280, 188), Rectangle.Empty, false);
+                Ok("3A-2 左上挂：气泡宽 300 DIP、右缘贴卡片左缘",
+                    ((Rectangle)Get(b, "bubbleRect")).Width == (int)Call(b, "S", 300f)
+                    && Math.Abs(b.Bounds.Right - 800) <= 2,
+                    "bounds=" + b.Bounds);
+            }
+        }
+
         {
             var smokeSettings = new Settings();
             smokeSettings.lark.enabled = false;
