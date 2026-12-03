@@ -421,8 +421,8 @@ internal static class Test
         {
             Check("更新仓库", UpdateService.Owner + "/" + UpdateService.Repo, "ocezeus/vibeZheyikuai");
             Check("更新页地址", UpdateService.RepoUrl, "https://github.com/ocezeus/vibeZheyikuai");
-            Check("当前版本", UpdateService.CurrentVersion + "/" + AppInfo.Version, "5.4.2/5.4.2");
-            Check("程序集版本是 5.4.2.0", typeof(AppInfo).Assembly.GetName().Version.ToString(), "5.4.2.0");
+            Check("当前版本", UpdateService.CurrentVersion + "/" + AppInfo.Version, AppInfo.Version + "/" + AppInfo.Version);
+            Check("程序集版本与应用一致", typeof(AppInfo).Assembly.GetName().Version.ToString(), AppInfo.Version + ".0");
 
             Check("IsNewer 3.6.1 比 3.6.0 新", UpdateService.IsNewer("3.6.1", "3.6.0").ToString(), "True");
             Check("IsNewer 相同版本不算新", UpdateService.IsNewer("3.6.0", "3.6.0").ToString(), "False");
@@ -2661,7 +2661,7 @@ internal static class Test
             // 22.6 CalendarSync.Fetch：认证/解析/失败语义仍集中在原处，且不再写共享配置
             {
                 string icsPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "wc-fetch-" + Guid.NewGuid().ToString("N") + ".ics");
-                string stamp = DateTime.Today.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+                string stamp = fixedNow.Date.AddDays(1).ToString("yyyyMMdd", CultureInfo.InvariantCulture);
                 System.IO.File.WriteAllText(icsPath,
                     "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:fetch-1\r\nSUMMARY:直接读取的会\r\n" +
                     "DTSTART:" + stamp + "T100000\r\nDTEND:" + stamp + "T103000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
@@ -2673,8 +2673,8 @@ internal static class Test
                 fetchReq.Path = icsPath;
                 fetchReq.LeadMinutes = 0;
                 fetchReq.DefaultLeadMinutes = 12;
-                fetchReq.From = DateTime.Today;
-                fetchReq.To = DateTime.Today.AddDays(14);
+                fetchReq.From = fixedNow.Date;
+                fetchReq.To = fixedNow.Date.AddDays(14);
                 fetchReq.TimeoutMs = 3000;
                 var fetched = CalendarSync.Fetch(fetchReq);
                 Check("AC5 Fetch 成功解析并套用默认提前量",

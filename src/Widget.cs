@@ -390,8 +390,8 @@ namespace WorkCountdown
         internal static float TypeStatusPt = 9.5f;
         internal static float TypeSmallPt = 9.5f;
         internal static float TypeTinyPt = 9f;
-        internal static float MutedMix = 0.18f;
-        internal static float DimMix = 0.30f;
+        internal static float MutedMix = DesktopDesign.SecondaryMix;
+        internal static float DimMix = DesktopDesign.QuietMix;
         // 分层窗口里整帧是 32 位带 alpha 的位图：ClearType 会在字形边上留下彩色描边（看着像锯齿），
         // 灰阶抗锯齿 + 整数像素定位才是干净的做法。
         internal static bool UseClearType = false;
@@ -3992,7 +3992,7 @@ namespace WorkCountdown
             }
             if (goalOverlay == null || goalOverlay.IsDisposed)
                 goalOverlay = new CelebrationOverlayForm(this, scale);
-            double t = ms / 1000.0;
+            double t = goal.SceneSeconds(ms);
             if (!goalOverlay.Visible) goalOverlay.Begin(goal.VariantId, goal.Quiet, collapsed, t, inP, outP);
             else goalOverlay.Advance(t, inP, outP, collapsed);
         }
@@ -4021,7 +4021,7 @@ namespace WorkCountdown
                     scene.scale = scale;
                     scene.collapsed = collapsed;
                     scene.quiet = goal.Quiet;
-                    scene.t = ms / 1000.0;
+                    scene.t = goal.SceneSeconds(ms);
                     scene.In = goal.InP(ms);
                     scene.Out = goal.OutP(ms);
                     variant.PaintInside(scene);
@@ -4529,6 +4529,7 @@ namespace WorkCountdown
             m.Items.Add(miOutlook);
             m.Items.Add(miNext);
             m.Items.Add(miPreview);
+            m.Items.Add(new ToolStripSeparator());
             m.Items.Add(miIn);
             m.Items.Add(miOut);
             m.Items.Add(miDismiss);
@@ -4541,6 +4542,7 @@ namespace WorkCountdown
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(miExport);
             m.Items.Add(miImport);
+            m.Items.Add(new ToolStripSeparator());
             m.Items.Add(miExit);
             m.Opening += delegate
             {

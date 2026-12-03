@@ -32,7 +32,7 @@ namespace WorkCountdown
         public const float LineGapDip = 7f;   // 两行之间的行距
 
         // 方案 A 的三个色阶：都落在暖色系里，不用纯黑、不用半透明灰
-        public static readonly Color TapeColor = Color.FromArgb(245, 196, 0);   // #F5C400
+        public static readonly Color TapeColor = DesktopDesign.Warning;
         public static readonly Color InkColor  = Color.FromArgb(0x33, 0x26, 0x0A); // #33260A 标题
         public static readonly Color Ink2Color = Color.FromArgb(0x5C, 0x44, 0x00); // #5C4400 时间/地点
         public static readonly Color Ink3Color = Color.FromArgb(0x8A, 0x3D, 0x00); // #8A3D00 剩余时间
@@ -419,7 +419,7 @@ namespace WorkCountdown
             private MetaSeg(string t, Font f, Color c, bool b, MetaKind k)
             { text = t; font = f; color = c; bold = b; kind = k; }
             public static MetaSeg Text(string t, Font f, Color c, bool bold = false) { return new MetaSeg(t, f, c, bold, MetaKind.Text); }
-            public static MetaSeg Dot(Font f) { return new MetaSeg("·", f, Color.FromArgb(115, Ink2Color), false, MetaKind.Dot); }
+            public static MetaSeg Dot(Font f) { return new MetaSeg("·", f, Color.FromArgb(160, Ink2Color), false, MetaKind.Dot); }
         }
 
         private static GraphicsPath RoundPath(Rectangle r, int radius)

@@ -69,9 +69,9 @@ namespace WorkCountdown
         public void BeginExit()
         {
             if (!Active || Exiting) return;
-            Exiting = true;
             exitAt = DateTime.Now;
-            exitFromMs = ElapsedMs(DateTime.Now);
+            exitFromMs = ElapsedMs(exitAt);
+            Exiting = true;
         }
 
         public void Stop()
@@ -117,9 +117,14 @@ namespace WorkCountdown
         }
 
         /// <summary>入场进度 0..1（退场时恒为 1）。</summary>
+        public double SceneSeconds(double ms)
+        {
+            return Quiet ? InMs / 1000.0 + 1 : ms / 1000.0;
+        }
+
         public double InP(double ms)
         {
-            if (Quiet) return ms >= InMs ? 1 : Math.Max(0, ms / InMs);
+            if (Quiet) return 1;
             return GoalScene.Clamp01(ms / InMs);
         }
 
@@ -170,7 +175,7 @@ namespace WorkCountdown
         public double Ease(double fromSec, double durSec)
         {
             if (durSec <= 0) return t >= fromSec ? 1 : 0;
-            return Clamp01((t - fromSec) / durSec);
+            return Smooth((t - fromSec) / durSec);
         }
 
         public double Linear(double fromSec, double durSec)

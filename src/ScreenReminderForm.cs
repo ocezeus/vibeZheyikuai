@@ -151,7 +151,7 @@ namespace WorkCountdown
             double b = 0.5 + 0.5 * Math.Cos(2 * Math.PI * (now / 1000.0) / TapeBreathSec);
             b = Clamp01(b);
 
-            using (var br = new SolidBrush(Color.FromArgb(Alpha(b * fade), 245, 196, 0)))
+            using (var br = new SolidBrush(Color.FromArgb(Alpha(b * fade), DesktopDesign.Warning)))
                 g.FillRectangle(br, 0, top, Width, h);
 
             DrawTapeRails(g, top, h, rail, fade);
@@ -230,7 +230,7 @@ namespace WorkCountdown
                     g.FillRectangle(br, r);
                 var sv = g.Save();
                 g.SetClip(r);
-                using (var pen = new Pen(Color.FromArgb(Alpha(a), 245, 196, 0), stripe))
+                using (var pen = new Pen(Color.FromArgb(Alpha(a), DesktopDesign.Warning), stripe))
                 {
                     pen.StartCap = LineCap.Flat;
                     pen.EndCap = LineCap.Flat;
@@ -526,12 +526,12 @@ namespace WorkCountdown
 
         private void DrawTitle(Graphics g)
         {
-            Txt(g, kind, fKind, WithAlpha(ink, 0.62), 74, 56, 600, 32);
+            Txt(g, kind, fKind, WithAlpha(ink, 0.78), 74, 56, 600, 32);
             Txt(g, ev.title, fTitle, ink, 68, 88, Width / layout - 136, 104);
             string count = Reminders.CountdownText(settings, ev, DateTime.Now);
             if (!string.IsNullOrEmpty(count)) Txt(g, count, fCount, WithAlpha(ink, 0.78), 74, 202, 700, 44);
             float x = Width - 74 * layout, y = 58 * layout, d = 20 * layout;
-            using (var pen = new Pen(WithAlpha(ink, 0.62), Math.Max(1.6f, 1.7f * layout)))
+            using (var pen = new Pen(WithAlpha(ink, 0.78), Math.Max(1.6f, 1.7f * layout)))
             {
                 pen.StartCap = LineCap.Round;
                 pen.EndCap = LineCap.Round;

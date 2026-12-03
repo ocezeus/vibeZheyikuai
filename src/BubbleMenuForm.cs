@@ -337,8 +337,8 @@ namespace WorkCountdown
         private bool LightTheme { get { return theme != null && Luminance(theme.bgTop) > 0.56; } }
 
         private Color Ink { get { return theme.textMain; } }
-        private Color Muted { get { return theme.textMuted; } }
-        private Color Dim { get { return theme.textDim; } }
+        private Color Muted { get { return theme.isUser ? theme.textMuted : Themes.Mix(theme.textMain, theme.bgBottom, DesktopDesign.SecondaryMix); } }
+        private Color Dim { get { return theme.isUser ? theme.textDim : Themes.Mix(theme.textMain, theme.bgBottom, DesktopDesign.QuietMix); } }
         private Color Accent { get { return theme.accent; } }
         private Color SurfaceTop { get { return Mix(theme.bgTop, Color.White, LightTheme ? 0.02 : 0.04); } }
         private Color SurfaceBottom { get { return theme.bgBottom; } }

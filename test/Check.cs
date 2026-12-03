@@ -5187,11 +5187,17 @@ class Check
             Ok("庆祝到点自动退场、放完自动结束", atHoldEnd && atEnd,
                 "holdEnd=" + atHoldEnd + " end=" + atEnd);
 
+            var realClock = new GoalCelebration();
+            realClock.Start("05", false, 6000);
+            Set(realClock, "startAt", DateTime.Now.AddSeconds(-2));
+            realClock.BeginExit();
+            Ok("庆祝退场保留已经走过的时间", realClock.ElapsedMs(DateTime.Now) >= 1900, "退场不回到零帧");
+
             // 静态帧：reducedMotion 时走 quiet 分支，到点直接结束，不做退场
             var gq = new GoalCelebration();
             gq.Start("05", true, 6000);
             GoalCelebration.FrozenMs = 5000;
-            bool quietStill = gq.Tick(DateTime.Now) && gq.Quiet;
+            bool quietStill = gq.Tick(DateTime.Now) && gq.Quiet && gq.InP(0) == 1;
             GoalCelebration.FrozenMs = 7300;
             bool quietDone = !gq.Tick(DateTime.Now);
             GoalCelebration.FrozenMs = -1;

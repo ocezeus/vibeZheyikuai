@@ -110,8 +110,8 @@ namespace WorkCountdown
         private Color BubbleBg2 { get { return Color.FromArgb(255, 253, 241, 211); } }
         private Color BubbleInk { get { return Color.FromArgb(255, 42, 34, 6); } }
         private Color BubbleBorder { get { return Themes.Alpha(theme.accent, 0.75); } }
-        private Color KickerColor { get { return Color.FromArgb(255, 168, 134, 42); } }
-        private Color MetaColor { get { return Color.FromArgb(255, 160, 138, 85); } }
+        private Color KickerColor { get { return Color.FromArgb(255, 116, 88, 25); } }
+        private Color MetaColor { get { return Color.FromArgb(255, 110, 89, 45); } }
 
         public string Placement { get { return placement; } }
 

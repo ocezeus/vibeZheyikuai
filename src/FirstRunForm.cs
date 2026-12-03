@@ -41,7 +41,7 @@ namespace WorkCountdown
             ClientSize = new Size(470, 470);
             Font = bodyFont;
             AutoScaleMode = AutoScaleMode.None;
-            BackColor = Color.FromArgb(245, 246, 250);
+            BackColor = DesktopDesign.Canvas;
 
             BuildHeader();
             BuildPolicy();
@@ -82,7 +82,7 @@ namespace WorkCountdown
             var g = new GroupBox();
             g.Text = title;
             g.Font = titleFont;
-            g.ForeColor = Color.FromArgb(40, 48, 66);
+            g.ForeColor = DesktopDesign.Ink;
             g.SetBounds(x, y, w, h);
             Controls.Add(g);
             return g;
@@ -94,7 +94,7 @@ namespace WorkCountdown
             l.Text = text;
             l.SetBounds(x, y, w, h);
             l.TextAlign = ContentAlignment.MiddleLeft;
-            l.ForeColor = Color.FromArgb(70, 78, 96);
+            l.ForeColor = DesktopDesign.Secondary;
             return l;
         }
 
@@ -123,12 +123,12 @@ namespace WorkCountdown
             var title = new Label();
             title.Text = "先把上班时间填一下";
             title.Font = UiFont.Make(12f, FontStyle.Bold);
-            title.ForeColor = Color.FromArgb(32, 40, 56);
+            title.ForeColor = DesktopDesign.Ink;
             title.SetBounds(16, 14, 438, 30);
             Controls.Add(title);
 
             var sub = Lbl("填完点「开始用」，之后右键菜单「设置…」里随时能改。", 16, 46, 438, 20);
-            sub.ForeColor = Color.FromArgb(120, 128, 146);
+            sub.ForeColor = DesktopDesign.Secondary;
             Controls.Add(sub);
         }
 
@@ -164,7 +164,7 @@ namespace WorkCountdown
             g.Controls.Add(Lbl("分", 410, 56, 16, 24));
 
             var hint = Lbl("固定班次按「下班」时间倒计时；弹性工时按上班打卡 + 每日应勤推算。", 14, 88, 420, 22);
-            hint.ForeColor = Color.FromArgb(120, 128, 146);
+            hint.ForeColor = DesktopDesign.Secondary;
             g.Controls.Add(hint);
         }
 
@@ -184,7 +184,7 @@ namespace WorkCountdown
             g.Controls.Add(tbLunchEnd);
 
             var hint = Lbl("这个时间段也决定卡片上「午休倒计时」的起止。", 14, 54, 420, 20);
-            hint.ForeColor = Color.FromArgb(120, 128, 146);
+            hint.ForeColor = DesktopDesign.Secondary;
             g.Controls.Add(hint);
         }
 
@@ -193,7 +193,7 @@ namespace WorkCountdown
             var g = Group("3 · 飞书打卡（可选，不接也能用）", 12, 292, 446, 120);
 
             lblLark = Lbl("", 14, 22, 418, 20);
-            lblLark.ForeColor = Color.FromArgb(120, 128, 146);
+            lblLark.ForeColor = DesktopDesign.Secondary;
             g.Controls.Add(lblLark);
 
             cbLark = new CheckBox();
@@ -221,6 +221,13 @@ namespace WorkCountdown
         {
             var ok = new Button();
             ok.Text = "开始用";
+            if (!SystemInformation.HighContrast)
+            {
+                ok.FlatStyle = FlatStyle.Flat;
+                ok.FlatAppearance.BorderSize = 0;
+                ok.BackColor = DesktopDesign.Action;
+                ok.ForeColor = Color.White;
+            }
             ok.SetBounds(356, 426, 100, 32);
             ok.Click += delegate { Finish(true); };
             Controls.Add(ok);
@@ -276,7 +283,7 @@ namespace WorkCountdown
         private void Discover()
         {
             btnDiscover.Enabled = false;
-            lblLark.ForeColor = Color.FromArgb(70, 78, 96);
+            lblLark.ForeColor = DesktopDesign.Secondary;
             lblLark.Text = "正在列出飞书会话…";
             var cfg = new LarkSettings();
             cfg.command = s.lark.command;

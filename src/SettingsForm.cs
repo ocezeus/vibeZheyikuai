@@ -262,6 +262,7 @@ namespace WorkCountdown
             Controls.Add(head);
 
             rail = new SettingsRail();
+            rail.MotionAllowed = delegate { return !(cbReducedMotion == null ? s.ui.reducedMotion : cbReducedMotion.Checked) && !SystemInformation.HighContrast; };
             rail.SetBounds(0, HeadH, RailW, h - HeadH);
             rail.PageChanged += delegate(int index) { SelectPage(index); };
             Controls.Add(rail);
@@ -3262,7 +3263,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
     /// </summary>
     internal static class Ui
     {
-        public static readonly Color AccentDefault = Color.FromArgb(64, 124, 245);
+        public static readonly Color AccentDefault = DesktopDesign.Action;
 
         public static ThemeDef Theme = Themes.Get("midnight");
 
@@ -3274,29 +3275,29 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         public static Color Accent = AccentDefault;
         public static Color Accent2 = Color.FromArgb(44, 92, 200);   // 主按钮渐变的暗端
         public static Color AccentInk = Color.White;
-        public static Color Ink = Color.FromArgb(38, 46, 64);
-        public static Color Muted = Color.FromArgb(120, 128, 146);
-        public static Color Dim = Color.FromArgb(160, 168, 182);
-        public static Color WindowBg = Color.FromArgb(246, 248, 251);
+        public static Color Ink = DesktopDesign.Ink;
+        public static Color Muted = DesktopDesign.Secondary;
+        public static Color Dim = DesktopDesign.QuietInk;
+        public static Color WindowBg = DesktopDesign.Canvas;
         public static Color WindowEdge = Color.FromArgb(226, 231, 239);
         public static Color CardBg = Color.White;
-        public static Color CardBorder = Color.FromArgb(230, 234, 242);
+        public static Color CardBorder = DesktopDesign.Border;
         public static Color Surface = Color.White;          // 卡片表面
         public static Color Edge = Color.FromArgb(214, 220, 232);
         public static Color InputBg = Color.White;
         public static Color InputInk = Color.Black;
         public static Color Hover = Color.FromArgb(240, 243, 249);
         public static Color FooterBg = Color.White;
-        public static Color RailBg = Color.FromArgb(238, 241, 246);
+        public static Color RailBg = DesktopDesign.Rail;
         public static Color RailActive = Color.White;
         public static Color RailHover = Color.FromArgb(244, 246, 250);
         // 自绘列表（固定日程 / 日程小卡片）里的行色
         public static Color RowBg = Color.FromArgb(250, 251, 253);
-        public static Color RowActive = Color.FromArgb(240, 245, 255);
-        public static Color RowText = Color.FromArgb(38, 46, 64);
-        public static Color RowSub = Color.FromArgb(120, 128, 146);
+        public static Color RowActive = DesktopDesign.Selected;
+        public static Color RowText = DesktopDesign.Ink;
+        public static Color RowSub = DesktopDesign.Secondary;
         public static Color RowBorder = Color.FromArgb(226, 231, 240);
-        public static Color Track = Color.FromArgb(238, 241, 246);
+        public static Color Track = DesktopDesign.Rail;
         public static Color Thumb = Color.FromArgb(188, 196, 210);
         public static ThemeDef RowTheme = Themes.Get("midnight");
         // 绢本专用：金线 / 金墨 / 压在色块上的字 / 绢面上的字
@@ -3304,9 +3305,9 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         public static Color Gold = Color.FromArgb(112, 150, 230);
         public static Color GoldInk = Color.FromArgb(70, 105, 190);
         public static Color SealInk = Color.White;
-        public static Color ArtInk = Color.FromArgb(38, 46, 64);
+        public static Color ArtInk = DesktopDesign.Ink;
 
-        public static int RadiusCard = 10;
+        public static int RadiusCard = 12;
         public static int RadiusWindow = 12;
         public static int RadiusPill = 20;
 
@@ -3321,29 +3322,29 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             Accent = AccentDefault;
             Accent2 = Themes.Mix(AccentDefault, Color.Black, 0.22);
             AccentInk = Color.White;
-            Ink = Color.FromArgb(38, 46, 64);
-            Muted = Color.FromArgb(120, 128, 146);
-            Dim = Themes.Mix(Muted, WindowBg, 0.35);
-            WindowBg = Color.FromArgb(246, 248, 251);
+            Ink = DesktopDesign.Ink;
+            Muted = DesktopDesign.Secondary;
+            Dim = DesktopDesign.QuietInk;
+            WindowBg = DesktopDesign.Canvas;
             WindowEdge = Color.FromArgb(226, 231, 239);
             CardBg = Color.White;
-            CardBorder = Color.FromArgb(230, 234, 242);
+            CardBorder = DesktopDesign.Border;
             Surface = Color.White;
             Edge = Color.FromArgb(214, 220, 232);
             InputBg = Color.White;
             InputInk = Color.Black;
             Hover = Themes.Mix(WindowBg, Accent, 0.05);
             FooterBg = Color.White;
-            RailBg = Color.FromArgb(238, 241, 246);
+            RailBg = DesktopDesign.Rail;
             RailActive = Color.White;
             RailHover = Themes.Mix(RailActive, RailBg, 0.55);
 
             RowBg = Color.FromArgb(250, 251, 253);
-            RowActive = Color.FromArgb(240, 245, 255);
-            RowText = Color.FromArgb(38, 46, 64);
-            RowSub = Color.FromArgb(120, 128, 146);
+            RowActive = DesktopDesign.Selected;
+            RowText = DesktopDesign.Ink;
+            RowSub = DesktopDesign.Secondary;
             RowBorder = Color.FromArgb(226, 231, 240);
-            Track = Color.FromArgb(238, 241, 246);
+            Track = DesktopDesign.Rail;
             Thumb = Color.FromArgb(188, 196, 210);
             RowTheme = Themes.Get("midnight");
 
@@ -3394,7 +3395,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
                 return;
             }
 
-            RadiusCard = 10;
+            RadiusCard = 12;
             RadiusWindow = 12;
             RadiusPill = 20;
         }
@@ -3714,7 +3715,45 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
     /// <summary>设置窗口左栏：7 项导航（考勤/固定日程/提醒/外观/日程/工资/纸条）+ 底部配置位置。</summary>
     internal class SettingsRail : Control
     {
-        public int SelectedIndex;
+        public Func<bool> MotionAllowed;
+        private readonly System.Windows.Forms.Timer navTimer = new System.Windows.Forms.Timer();
+        private readonly System.Diagnostics.Stopwatch navClock = new System.Diagnostics.Stopwatch();
+        private double fromIndex;
+        private int targetIndex;
+
+        private double IndicatorIndex
+        {
+            get
+            {
+                if (!navTimer.Enabled || !MotionAllowed()) return targetIndex;
+                double t = Math.Min(1, navClock.Elapsed.TotalMilliseconds / DesktopDesign.NavDurationMs);
+                return targetIndex + (fromIndex - targetIndex) * Math.Pow(1 - t, 3);
+            }
+        }
+
+        public int SelectedIndex
+        {
+            get { return targetIndex; }
+            set
+            {
+                if (value == targetIndex) return;
+                fromIndex = IndicatorIndex;
+                targetIndex = value;
+                navTimer.Stop();
+                if (Visible && IsHandleCreated && MotionAllowed != null && MotionAllowed())
+                {
+                    navClock.Restart();
+                    navTimer.Start();
+                }
+                Invalidate();
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) navTimer.Dispose();
+            base.Dispose(disposing);
+        }
         public string[] FootLines = new string[0];
         public event Action<int> PageChanged;
 
@@ -3722,6 +3761,11 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
         public SettingsRail()
         {
+            navTimer.Interval = 16;
+            navTimer.Tick += delegate {
+                if (navClock.ElapsedMilliseconds >= DesktopDesign.NavDurationMs || !MotionAllowed()) navTimer.Stop();
+                Invalidate();
+            };
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
                 | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
             BackColor = Ui.RailBg;
@@ -3783,6 +3827,9 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
                 {
                     if (sel)
                     {
+                        int markerY = NavTop + (int)Math.Round(IndicatorIndex * (ItemH + ItemGap));
+                        using (var marker = new SolidBrush(st.goldD))
+                            g.FillRectangle(marker, Pad / 2, markerY + 8 * k, 2 * k, ItemH - 16 * k);
                         SilkSkin.PaintSeal(g, r, st, (int)Math.Round(8 * k), Math.Max(1f, k));
                     }
                     else if (hov)
@@ -3810,7 +3857,8 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
                 }
                 if (sel)
                 {
-                    var bar = new Rectangle(Pad - (int)Math.Round(6 * k), r.Y + (int)Math.Round(9 * k),
+                    int markerY = NavTop + (int)Math.Round(IndicatorIndex * (ItemH + ItemGap));
+                    var bar = new Rectangle(Pad - (int)Math.Round(6 * k), markerY + (int)Math.Round(9 * k),
                         (int)Math.Round(2 * k), r.Height - (int)Math.Round(18 * k));
                     using (var path = Ui.RoundPath(bar, bar.Width))
                     using (var b = new SolidBrush(Ui.Accent)) g.FillPath(b, path);
@@ -4665,7 +4713,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
                 var r = new Rectangle(0, 0, Width - 1, Height - 1);
                 using (var path = Round(r, (int)Math.Round(14 * k)))
                 {
-                    using (var b = new LinearGradientBrush(r, Color.FromArgb(26, 32, 46), Color.FromArgb(38, 46, 64), 90f))
+                    using (var b = new LinearGradientBrush(r, Color.FromArgb(26, 32, 46), DesktopDesign.Ink, 90f))
                         g.FillPath(b, path);
                     using (var p = new Pen(Color.FromArgb(30, 255, 255, 255))) g.DrawPath(p, path);
                 }
