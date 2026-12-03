@@ -3142,8 +3142,8 @@ class Check
                 var look = tabs.TabPages[3];
                 string cardTitles = "";
                 foreach (Control c in look.Controls) cardTitles += (cardTitles.Length == 0 ? "" : "/") + c.Text;
-                Ok("外观页 6 张卡：皮肤风格 / 主题配色 / 绢本主题 / 外观与提醒 / 配置备份 / 软件更新",
-                    look.Controls.Count == 6 && cardTitles == "皮肤风格/主题配色/绢本主题/外观与提醒/配置备份/软件更新",
+                Ok("外观页七张卡含三个独立的皮肤选择区",
+                    look.Controls.Count == 7 && cardTitles == "皮肤风格/主题配色/绢本主题/亏贼主题/外观与提醒/配置备份/软件更新",
                     look.Controls.Count + " 张：" + cardTitles);
 
                 int skinCardY = -1, themeCardY = -1, silkCardY = -1, lookCardY = -1, backupCardY = -1, themeCardH = -1, updateCardY = -1;
@@ -5362,8 +5362,79 @@ class Check
             }
         }
 
+        CheckKuizeiSkin();
         Console.WriteLine(fail == 0 ? ("ALL PASS  (" + pass + " checks)") : ("FAILED  " + fail + " of " + (pass + fail)));
         return fail == 0 ? 0 : 1;
+    }
+
+    static void CheckKuizeiSkin()
+    {
+        var source = new Settings();
+        source.Normalize();
+        source.ui.theme = "ivory";
+        using (var dialog = new SettingsForm(new SettingsStore(), source, 3))
+        {
+            var choose = (RadioButton)Get(dialog, "rbSkinKuizei");
+            var themes = (ComboBox)Get(dialog, "kuizeiPicker");
+            var draft = (Settings)Get(dialog, "s");
+            choose.Checked = true;
+            Ok("亏贼七套主题独立于原版和绢本", themes.Items.Count == 7 && draft.ui.kuizei && !draft.ui.silk, themes.Items.Count.ToString());
+            for (int i = 0; i < KuizeiSkin.All.Length; i++)
+            {
+                themes.SelectedIndex = i;
+                var theme = Themes.Current(draft.ui);
+                Ok("设置选择并保存 " + theme.name, theme.id == KuizeiSkin.All[i].id &&
+                    draft.Clone().ui.kuizeiTheme == theme.id && draft.ui.theme == "ivory", theme.id);
+                using (var bitmap = new Bitmap(160,160))
+                using (var g = Graphics.FromImage(bitmap))
+                {
+                    int previous = -1;
+                    bool stronger = true;
+                    int[] sectors = new int[8];
+                    foreach (double progress in new double[]{0,.1,.5,1})
+                    {
+                        int ink=0;
+                        for(int frame=0;frame<4;frame++)
+                        {
+                            g.Clear(Color.Transparent);
+                            KuizeiSkin.Spray(g,theme,80,80,1,true,frame*.47,progress,1,true);
+                            for(int y=0;y<160;y++)
+                                for(int x=0;x<160;x++)
+                                {
+                                    int dx=x-80,dy=y-80;
+                                    int alpha=bitmap.GetPixel(x,y).A;
+                                    ink+=alpha;
+                                    if(progress==1 && dx*dx+dy*dy>225)
+                                    {
+                                        int sector=(int)((Math.Atan2(dy,dx)+Math.PI)*4/Math.PI)%8;
+                                        sectors[sector]+=alpha;
+                                    }
+                                }
+                        }
+                        stronger &= ink>previous && (progress>0 || ink==0);
+                        previous=ink;
+                    }
+                    Ok(theme.name+" 的粒子随进度增强",stronger,previous.ToString());
+                    Array.Sort(sectors);
+                    Ok(theme.name+" 全向扩散且疏密不同",sectors[0]>0 && sectors[7]>sectors[0]*1.2,sectors[0]+"/"+sectors[7]);
+                }
+            }
+            draft.ui.kuizeiAccents["pop"] = 0x2171be;
+            var restored = draft.Clone();
+            var tinted = Themes.Current(restored.ui);
+            Ok("强调色随配置保存且内置色板不被改写", tinted.accent.ToArgb() == Color.FromArgb(33,113,190).ToArgb()
+                && tinted.accent != KuizeiSkin.All[6].accent, tinted.accent.ToString());
+            restored.ui.reducedMotion = true;
+            Ok("亏贼静态模式停止粒子时钟", !KuizeiSkin.Animated(restored.ui) && KuizeiSkin.Time(restored.ui)==0, restored.ui.kuizeiTheme);
+            restored.ui.kuizeiTheme = "missing";
+            restored.Normalize();
+            Ok("未知亏贼主题回退到潮线蓝晒", restored.ui.kuizeiTheme=="tide",restored.ui.kuizeiTheme);
+            ((RadioButton)Get(dialog,"rbSkinSilk")).Checked = true;
+            bool silk = draft.ui.silk && !draft.ui.kuizei;
+            ((RadioButton)Get(dialog,"rbSkinClassic")).Checked = true;
+            Ok("切回原版恢复原主题，取消时源设置不变",silk && Themes.Current(draft.ui).id=="ivory"
+                && !source.ui.kuizei && source.ui.theme=="ivory",draft.ui.theme);
+        }
     }
 
     /// <summary>每个卡片里的控件必须完整落在卡片内，避免新版挪位置后出现越界/压边。</summary>

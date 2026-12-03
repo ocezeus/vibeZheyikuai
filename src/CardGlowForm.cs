@@ -293,6 +293,7 @@ namespace WorkCountdown
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.PixelOffsetMode = PixelOffsetMode.HighQuality;
                 DrawSweep(g, t);
+                owner.DrawOuterSpray(g,pad);
             }
         }
 

@@ -70,6 +70,7 @@ namespace WorkCountdown
         }
 
         private readonly Func<Settings> settingsProvider;
+        private UiSettings appearance;
         private bool glass;                      // 磨砂玻璃底座（背景风格 = glass）
         private ThemeDef theme;
         private SilkTheme silk;                  // 绢本皮肤（null = 原版）
@@ -174,6 +175,7 @@ namespace WorkCountdown
             this.settingsProvider = settingsProvider;
             Settings initial = settingsProvider == null ? new Settings() : settingsProvider();
             if (initial == null) initial = new Settings();
+            appearance = initial.ui;
             this.glass = Frost.On(initial.ui);
             // 绢本：纸条头铺绢面，内容区走纸面主题（深墨字），两套字色分开。
             this.silk = SilkSkin.On(initial.ui) ? SilkSkin.Current(initial.ui) : null;
@@ -300,7 +302,9 @@ namespace WorkCountdown
         internal void RefreshFromSettings(Settings next, ThemeDef resolvedTheme)
         {
             if (IsDisposed || next == null) return;
+            appearance = next.ui;
             glass = Frost.On(next.ui);
+            if (KuizeiSkin.Animated(appearance)) anim.Start();
             silk = SilkSkin.On(next.ui) ? SilkSkin.Current(next.ui) : null;
             theme = silk != null ? SilkSkin.PaperThemeFor(next.ui)
                 : (resolvedTheme != null ? resolvedTheme : Themes.Current(next.ui));
@@ -534,7 +538,9 @@ namespace WorkCountdown
             // 以前 420ms 就停 anim，最后一行常停在半透明，看起来像「最新一条不显示」。
             int settle = historySettleMs;
             int lastAct = Math.Max(stateAt, sentAt);
-            if (!closing && Environment.TickCount - lastAct > settle && !heightAnimating) anim.Stop();
+            bool idle = !closing && Environment.TickCount - lastAct > settle && !heightAnimating;
+            anim.Interval = idle && KuizeiSkin.Animated(appearance) ? 33 : 15;
+            if (idle && !KuizeiSkin.Animated(appearance)) anim.Stop();
         }
 
         /// <summary>
@@ -1494,6 +1500,7 @@ namespace WorkCountdown
                 using (var path = RoundPath(new Rectangle(0, 0, w, h), NoteRadius))
                 {
                     PaintPanelBackdrop(g, path, new Rectangle(0, 0, w, Math.Max(1, h)), alpha);
+                    if (KuizeiSkin.On(appearance)) KuizeiSkin.Material(g, path, new Rectangle(0,0,w,h), theme, scale, KuizeiSkin.Time(appearance), alpha);
                     if (silk != null) PaintSilkBand(g, path, w, alpha);
                 }
 

@@ -11,7 +11,7 @@ namespace WorkCountdown
     /// <summary>程序版本：界面标题、关于文案和打包脚本都从这里取。</summary>
     public static class AppInfo
     {
-        public const string Version = "5.6.0";
+        public const string Version = "5.7.0";
     }
 
     public class HolidayEntry
@@ -755,6 +755,9 @@ namespace WorkCountdown
         public bool silk { get; set; }
         /// <summary>绢本主题 id（zhusha / qingjin / shiliu / kongque / zitan / hupo / baoxiang）。</summary>
         public string silkTheme { get; set; }
+        public bool kuizei { get; set; }
+        public string kuizeiTheme { get; set; }
+        public Dictionary<string, int> kuizeiAccents { get; set; }
         public string lunchReminderStyle { get; set; }   // 午休提醒配色（ReminderStyles 的 id）
         public string eveningReminderStyle { get; set; } // 晚休提醒配色
         public string offReminderStyle { get; set; }     // 下班提醒配色
@@ -793,6 +796,8 @@ namespace WorkCountdown
             goalCelebratedDay = "";
             bgStyle = "solid";
             silkTheme = SilkThemes.DefaultId;
+            kuizeiTheme = KuizeiSkin.DefaultId;
+            kuizeiAccents = new Dictionary<string, int>();
             lunchReminderStyle = "lan-yuming";
             eveningReminderStyle = "zi-jiegeng";
             offReminderStyle = "forest";
@@ -1590,6 +1595,9 @@ namespace WorkCountdown
             s.ui.goalEffect = GoalVariants.Normalize(s.ui.goalEffect);
             if (s.ui.goalCelebratedDay == null) s.ui.goalCelebratedDay = "";
             if (s.ui.bgStyle != "glass") s.ui.bgStyle = "solid";
+            if (s.ui.silk) s.ui.kuizei = false;
+            s.ui.kuizeiTheme = KuizeiSkin.All[KuizeiSkin.Index(s.ui.kuizeiTheme)].id;
+            if (s.ui.kuizeiAccents == null) s.ui.kuizeiAccents = new Dictionary<string, int>();
             if (!SilkThemes.Known(s.ui.silkTheme)) s.ui.silkTheme = SilkThemes.DefaultId;
             s.ui.lunchReminderStyle = ReminderStyles.Normalize(s.ui.lunchReminderStyle, "lan-yuming");
             s.ui.eveningReminderStyle = ReminderStyles.Normalize(s.ui.eveningReminderStyle, "zi-jiegeng");
@@ -2038,7 +2046,7 @@ namespace WorkCountdown
         /// <summary>设置里当前选中的主题（未知 / null 回退 midnight）。</summary>
         public static ThemeDef Current(UiSettings ui)
         {
-            return Get(ui == null ? null : ui.theme);
+            return KuizeiSkin.On(ui) ? KuizeiSkin.Resolve(ui, ui.kuizeiTheme) : Get(ui == null ? null : ui.theme);
         }
 
         /// <summary>是否需要按磨砂玻璃画：只有「背景风格 = glass」一种来源（v5.0 删皮肤后）。</summary>

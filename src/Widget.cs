@@ -166,6 +166,15 @@ namespace WorkCountdown
         private int noteBlinkAt;                  // 未读左上角快闪：这一轮两次快闪的起点（0 = 没在闪）
         private int noteBlinkLast;                // 上一次快闪的起点（每 5 秒一次）
         private CardGlowForm cardGlow;
+        private PointF sprayTip;
+        private double sprayPhase, lastSprayTime, sprayProgress, sprayOpacity;
+
+        internal void DrawOuterSpray(Graphics g, int pad)
+        {
+            if (sprayOpacity<=0 || !KuizeiSkin.Animated(settings.ui) || screenReminder) return;
+            KuizeiSkin.Spray(g,theme,pad+sprayTip.X,pad+sprayTip.Y,(float)scale,collapsed,
+                sprayPhase,sprayProgress,sprayOpacity*frameAlpha/255.0,true);
+        }
         /// <summary>目标达成庆祝（卡内动效 + 卡外出框层）。</summary>
         private readonly GoalCelebration goal = new GoalCelebration();
         private CelebrationOverlayForm goalOverlay;
@@ -317,7 +326,7 @@ namespace WorkCountdown
             // 进度条上的流光要一直走：只在窗口可见、没在放提醒动画时按 18fps 重画。
             // 工资面板开着时也靠这一路刷新，后三位小数才会每秒高速跳动；关了动效也保留。
             flowT = new System.Windows.Forms.Timer();
-            flowT.Interval = 55;
+            flowT.Interval = KuizeiSkin.Animated(settings.ui) ? 32 : 55;
             flowT.Tick += delegate
             {
                 if (!Visible) return;
@@ -488,16 +497,25 @@ namespace WorkCountdown
             flowT.Start();
             topT.Start();
             KeepTopMost();
-            if (!settings.ui.reducedMotion && !SystemInformation.HighContrast && cardGlow == null)
-            {
-                cardGlow = new CardGlowForm(this, theme, scale);
-                cardGlow.SetGlow(theme.accent);
-                cardGlow.Begin();
-            }
+            SyncGlowVisibility();
             // 开机也是展开的：同样按「N 秒没动就收起」的规则走，别一直杵在那儿
             ResetAutoCollapse();
             // 第一帧主动推一次：分层窗口不会因为窗口出现就自动有东西
             BeginInvoke((MethodInvoker)delegate { Invalidate(); if (IsHandleCreated && Visible) PushFrame(); });
+        }
+
+        private void SyncGlowVisibility()
+        {
+            if (!Visible || !IsHandleCreated) return;
+            if (settings.ui.reducedMotion || SystemInformation.HighContrast)
+            {
+                if (cardGlow != null) { cardGlow.CloseNow(); cardGlow=null; }
+                return;
+            }
+            if (cardGlow != null) return;
+            cardGlow=new CardGlowForm(this,theme,scale);
+            cardGlow.SetGlow(theme.accent);
+            cardGlow.Begin();
         }
 
         protected override void OnVisibleChanged(EventArgs e)
@@ -594,6 +612,7 @@ namespace WorkCountdown
                 // 卡外光颜色取当前主题的强调色
                 cardGlow.SetGlow(theme.accent);
             }
+            SyncGlowVisibility();
             UpdateTickRate();
             // 工资面板开着时，午休行出现 / 消失会改变展开高度：每秒顺手校正一次
             if (salaryOpen && !screenReminder && !collapsed && !animating && !salaryAnimating && Height != ExpandedH)
@@ -1558,6 +1577,7 @@ namespace WorkCountdown
         void ISettingsApplyTarget.ApplyDisplayResources(Settings next)
         {
             theme = SilkSkin.ThemeFor(next.ui);
+            flowT.Interval = KuizeiSkin.Animated(next.ui) ? 32 : 55;
             if (BackColor != theme.bgBottom) BackColor = theme.bgBottom;
             frameAlpha = (byte)Math.Round(255 * Math.Max(0.3, Math.Min(1.0, next.ui.opacity / 100.0)));
             RefreshTrayIcon();
@@ -2076,6 +2096,7 @@ namespace WorkCountdown
                 g.PixelOffsetMode = PixelOffsetMode.HighQuality;
                 // 卡面是不透明底色，ClearType 才有意义；边缘的圆角靠 alpha 收，所以不会出现彩边
                 g.TextRenderingHint = screenReminder || !UseClearType ? TextRenderingHint.AntiAliasGridFit : TextRenderingHint.ClearTypeGridFit;
+                sprayOpacity=0;
                 if (screenReminder) RenderScreenReminder(g); else RenderCard(g);
             }
             return true;
@@ -2100,6 +2121,8 @@ namespace WorkCountdown
                         using (var brush = new LinearGradientBrush(new Rectangle(0, 0, Width, Height), theme.bgTop, theme.bgBottom, 90f))
                             g.FillPath(brush, path);
                 }
+                if (KuizeiSkin.On(settings.ui))
+                    KuizeiSkin.Material(g, path, ClientRectangle, theme, (float)scale, KuizeiSkin.Time(settings.ui), 1);
                 if (silk == null) PaintCardGlow(g, path);
                 if (!reminding)
                 {
@@ -3009,8 +3032,31 @@ namespace WorkCountdown
                 g.FillPath(brush, path);
 
             int filled = (int)(width * Math.Max(0, Math.Min(1, status.progress)));
-            if (filled < height) return;
+            if (filled < (KuizeiSkin.On(settings.ui)?1:height)) return;
             var bar = new Rectangle(x, y, filled, height);
+            if (KuizeiSkin.On(settings.ui))
+            {
+                using (var outline = CardPath())
+                {
+                    var saved = g.Save();
+                    g.SetClip(outline, CombineMode.Intersect);
+                    double now=KuizeiSkin.ClockSeconds;
+                    sprayProgress=Math.Min(1,status.progress);
+                    sprayPhase+=Math.Min(.1,Math.Max(0,now-lastSprayTime))*(.48+1.12*sprayProgress);
+                    lastSprayTime=now;
+                    sprayOpacity=barAlpha;
+                    var point=new PointF[]{new PointF(x+filled,y+height*.5f)};
+                    g.TransformPoints(CoordinateSpace.Device,CoordinateSpace.World,point);
+                    sprayTip=point[0];
+                    KuizeiSkin.Spray(g, theme, x + filled, y + height * .5f, (float)scale, collapsed,
+                        sprayPhase, sprayProgress, barAlpha, KuizeiSkin.Animated(settings.ui));
+                    g.Restore(saved);
+                }
+                using (var line = RoundPath(bar, Math.Min(filled,height) / 2))
+                using (var ink = new LinearGradientBrush(bar, Fade(Themes.Mix(theme.accent,theme.bgBottom,.35),barAlpha),
+                    Fade(theme.accent,barAlpha),0f)) g.FillPath(ink,line);
+                return;
+            }
             bool hot = HotBar(MinutesToOffWork());
 
             // 外发光：条身外侧一层「由内向外平滑渐隐」的柔光 + 前缘一颗柔光灯珠。
@@ -4365,13 +4411,14 @@ namespace WorkCountdown
         /// <summary>菜单里点色卡：立刻换主题，菜单自己会更新选中环。</summary>
         private void ApplyBubbleTheme(string id)
         {
-            if (string.IsNullOrEmpty(id) || id == settings.ui.theme) return;
-            string previous = settings.ui.theme;
-            settings.ui.theme = id;
+            bool kuizei = KuizeiSkin.On(settings.ui);
+            string previous = kuizei ? settings.ui.kuizeiTheme : settings.ui.theme;
+            if (string.IsNullOrEmpty(id) || id == previous) return;
+            if (kuizei) settings.ui.kuizeiTheme = id; else settings.ui.theme = id;
             var committed = commit.Commit(settings, "胶囊菜单换主题");
             if (!committed.IsSuccess)
             {
-                settings.ui.theme = previous;
+                if (kuizei) settings.ui.kuizeiTheme = previous; else settings.ui.theme = previous;
                 if (committed.IsFailed) ShowBalloon("主题没有保存成功：" + committed.Message);
                 else ShowBalloon("主题未提交：本次运行不写配置（WC_NO_SAVE=1）。");
                 return;

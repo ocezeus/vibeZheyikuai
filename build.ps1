@@ -112,6 +112,7 @@ $sources = @(
     (Join-Path $src 'AssemblyInfo.cs'),
     (Join-Path $src 'Models.cs'),
     (Join-Path $src 'DesktopDesign.cs'),
+    (Join-Path $src 'KuizeiSkin.cs'),
     (Join-Path $src 'SilkSkin.cs'),
     (Join-Path $src 'SilkThemePicker.cs'),
     (Join-Path $src 'SettingsStore.cs'),

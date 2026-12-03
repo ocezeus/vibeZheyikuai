@@ -48,6 +48,10 @@ namespace WorkCountdown
         // 皮肤风格：原版（39 套）/ 绢本（7 套绢面）
         private RadioButton rbSkinClassic;
         private RadioButton rbSkinSilk;
+        private RadioButton rbSkinKuizei;
+        private Control cardKuizei;
+        private ComboBox kuizeiPicker;
+        private KuizeiPreview kuizeiPreview;
         private Control cardClassic;
         private Control cardSilk;
         private SilkThemePicker silkPicker;
@@ -1998,7 +2002,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         {
             // 皮肤风格：原版保留现有 39 套；绢本切到 7 套参考图绢面。
             var skinCard = CardBox(page, "皮肤风格", 8, 8, 492, 76);
-            skinCard.RightHint = "原版 39 套 · 绢本 7 套";
+            skinCard.RightHint = "原版 · 绢本 · 亏贼";
             rbSkinClassic = new SkinRadio();
             rbSkinClassic.Text = "原版";
             rbSkinClassic.SetBounds(14, 30, 70, 24);
@@ -2014,7 +2018,12 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             rbSkinSilk.BackColor = Color.Transparent;
             rbSkinSilk.CheckedChanged += delegate { if (rbSkinSilk.Checked) SetSkin("silk"); };
             skinCard.Controls.Add(rbSkinSilk);
-            skinCard.Controls.Add(Hint("原版 39 套配色；绢本 7 套绢面 + 金线，保存后生效。", 170, 32, 306, 32));
+            rbSkinKuizei = new SkinRadio();
+            rbSkinKuizei.Text = "亏贼";
+            rbSkinKuizei.SetBounds(170, 30, 70, 24);
+            rbSkinKuizei.CheckedChanged += delegate { if (rbSkinKuizei.Checked) SetSkin("kuizei"); };
+            skinCard.Controls.Add(rbSkinKuizei);
+            skinCard.Controls.Add(Hint("选好皮肤后点「保存」应用。", 256, 32, 218, 28));
 
             var g = CardBox(page, "主题配色", 8, 92, 492, 252);
             cardClassic = g;
@@ -2092,6 +2101,44 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             sk.Controls.Add(Hint("浅绢用深字（进度左浅右深），深绢用浅字（进度左深右浅）。", 14, 182, 466, 20));
             sk.Controls.Add(Hint("绢面取自参考图里裁出来的无字中段，七套只换图、不换版式。", 14, 204, 466, 20));
             cardSilk.Visible = false;
+
+            var kz = CardBox(page, "亏贼主题", 8, 92, 492, 252);
+            cardKuizei = kz;
+            kz.RightHint = "七套动态材质";
+            kuizeiPicker = new ComboBox();
+            kuizeiPicker.DropDownStyle = ComboBoxStyle.DropDownList;
+            kuizeiPicker.AccessibleName = "亏贼主题";
+            kuizeiPicker.SetBounds(14, 32, 180, 26);
+            foreach (ThemeDef t in KuizeiSkin.All) kuizeiPicker.Items.Add(t.name);
+            kz.Controls.Add(kuizeiPicker);
+            kuizeiPreview = new KuizeiPreview(s.ui);
+            kuizeiPreview.SetBounds(14, 70, 456, 110);
+            kz.Controls.Add(kuizeiPreview);
+            kuizeiPicker.SelectedIndexChanged += delegate
+            {
+                if (kuizeiPicker.SelectedIndex < 0) return;
+                s.ui.kuizeiTheme = KuizeiSkin.All[kuizeiPicker.SelectedIndex].id;
+                kuizeiPreview.Invalidate();
+            };
+            var tint = FlatButton("强调色…", 208, 31, 85, 27);
+            tint.Click += delegate
+            {
+                using (var dlg = new ColorDialog())
+                {
+                    dlg.Color = KuizeiSkin.Resolve(s.ui, s.ui.kuizeiTheme).accent;
+                    if (dlg.ShowDialog(this) == DialogResult.OK)
+                    {
+                        s.ui.kuizeiAccents[s.ui.kuizeiTheme] = dlg.Color.ToArgb() & 0xffffff;
+                        kuizeiPreview.Invalidate();
+                    }
+                }
+            };
+            kz.Controls.Add(tint);
+            var resetTint = FlatButton("恢复主题色", 302, 31, 102, 27);
+            resetTint.Click += delegate { s.ui.kuizeiAccents.Remove(s.ui.kuizeiTheme); kuizeiPreview.Invalidate(); };
+            kz.Controls.Add(resetTint);
+            kz.Controls.Add(Hint("粒子从进度条末端扩散；开启「减少动态效果」后显示静态材质。", 14, 194, 464, 34));
+            kz.Visible = false;
         }
 
         /// <summary>切原版 / 绢本：只改草稿，点保存才落盘；设置窗口自己立刻跟着换皮。</summary>
@@ -2099,6 +2146,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         {
             if (s == null || s.ui == null) return;
             s.ui.silk = skin == "silk";
+            s.ui.kuizei = skin == "kuizei";
             ApplySkinVisibility();
             if (rail != null) ApplySkin();
         }
@@ -2106,7 +2154,10 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         private void ApplySkinVisibility()
         {
             bool silk = s != null && s.ui != null && s.ui.silk;
-            if (cardClassic != null) cardClassic.Visible = !silk;
+            bool kuizei = KuizeiSkin.On(s.ui);
+            if (cardClassic != null) cardClassic.Visible = !silk && !kuizei;
+            if (cardKuizei != null) cardKuizei.Visible = kuizei;
+            if (kuizeiPicker != null) kuizeiPicker.SelectedIndex = KuizeiSkin.Index(s.ui.kuizeiTheme);
             if (cardSilk != null) cardSilk.Visible = silk;
             if (silkPicker != null)
             {
@@ -2324,6 +2375,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
             cbReducedMotion = new SkinCheckBox();
             cbReducedMotion.Text = "减少动态效果";
+            cbReducedMotion.CheckedChanged += delegate { if (kuizeiPreview != null) kuizeiPreview.Quiet = cbReducedMotion.Checked; };
             cbReducedMotion.SetBounds(14, 110, 142, 24);
             g.Controls.Add(cbReducedMotion);
             g.Controls.Add(Hint("少动一点，提醒内容照旧。", 164, 110, 310, 24));
@@ -2561,7 +2613,8 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             {
                 bool silkSkin = s.ui.silk;
                 rbSkinSilk.Checked = silkSkin;
-                rbSkinClassic.Checked = !silkSkin;
+                rbSkinClassic.Checked = !silkSkin && !s.ui.kuizei;
+                rbSkinKuizei.Checked = s.ui.kuizei;
                 ApplySkinVisibility();
             }
 

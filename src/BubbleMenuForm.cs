@@ -373,6 +373,11 @@ namespace WorkCountdown
                 foreach (SilkTheme t in SilkThemes.All) silkSwatches.Add(t);
                 return;
             }
+            if (KuizeiSkin.On(settings.ui))
+            {
+                foreach (ThemeDef t in KuizeiSkin.All) swatches.Add(KuizeiSkin.Resolve(settings.ui, t.id));
+                return;
+            }
             foreach (ThemeDef t in Themes.All) swatches.Add(t);
         }
 
@@ -829,6 +834,7 @@ namespace WorkCountdown
                 selectedTheme = t.id;
                 theme = t;
                 if (onTheme != null) onTheme(t.id);
+                if (KuizeiSkin.On(settings.ui)) { theme = Themes.Current(settings.ui); selectedTheme = theme.id; }
                 Invalidate();
                 return;
             }
@@ -996,7 +1002,7 @@ namespace WorkCountdown
                     if (hit.Width <= 0 || hit.Height <= 0) continue;
                     hits.Add(new Hit(hit, "theme:" + i));
                 }
-                hits.Add(new Hit(NewThemeRect(item), silkOn ? "themesettings" : "newtheme"));
+                hits.Add(new Hit(NewThemeRect(item), silkOn || KuizeiSkin.On(settings.ui) ? "themesettings" : "newtheme"));
             }
             else if (act == BubbleAction.Clock)
             {
@@ -1731,8 +1737,8 @@ namespace WorkCountdown
                     g.DrawPath(pen, path);
             }
             DrawTextMid(g, "＋", fRow, Alpha(Accent, a), btn.X + S(10), btn.Y + btn.Height / 2f, S(14));
-            DrawTextMid(g, "新建主题", fRow, Alpha(Accent, a), btn.X + S(27), btn.Y + btn.Height / 2f, btn.Width - S(95));
-            string tip = "从当前配色开始";
+            DrawTextMid(g, KuizeiSkin.On(settings.ui) ? "主题设置" : "新建主题", fRow, Alpha(Accent, a), btn.X + S(27), btn.Y + btn.Height / 2f, btn.Width - S(95));
+            string tip = KuizeiSkin.On(settings.ui) ? "调整强调色" : "从当前配色开始";
             float tw = Measure(g, tip, fChipSub);
             DrawTextMid(g, tip, fChipSub, Alpha(Dim, a), btn.Right - S(10) - tw, btn.Y + btn.Height / 2f, tw + S(4));
         }
