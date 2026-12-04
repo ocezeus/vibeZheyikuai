@@ -2397,7 +2397,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             btnFonts.Click += delegate { ChooseFonts(); };
             g.Controls.Add(btnFonts);
 
-            // 目标达成庆祝：六版动效（01/05/06/07/08/10）
+            // 目标达成庆祝：按注册表读取可用动效
             g.Controls.Add(Lbl("目标动效", 14, 218, 58, 24));
             cmbGoal = new ComboBox();
             cmbGoal.DropDownStyle = ComboBoxStyle.DropDownList;

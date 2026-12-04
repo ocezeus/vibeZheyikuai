@@ -146,6 +146,7 @@ $sources = @(
     (Join-Path $src 'GoalVariantPixel.cs'),
     (Join-Path $src 'GoalVariantBrutal.cs'),
     (Join-Path $src 'GoalVariantNeon.cs'),
+    (Join-Path $src 'GoalPrint.cs'),
     (Join-Path $src 'CelebrationOverlayForm.cs'),
     (Join-Path $src 'SettingsForm.cs'),
     (Join-Path $src 'FirstRunForm.cs')

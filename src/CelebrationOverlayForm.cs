@@ -198,6 +198,7 @@ namespace WorkCountdown
                 scene.collapsed = collapsed;
                 scene.quiet = quiet;
                 scene.outside = true;
+                owner.ApplyGoalCast(scene);
                 scene.t = t;
                 scene.In = inP;
                 scene.Out = outP;

@@ -5152,8 +5152,8 @@ class Check
         // ---- 5j. 目标达成庆祝：注册表 / 时间轴 / 一天一次 / 六个版本都能画 ----
         {
             string[] ids = GoalVariants.Ids();
-            Ok("目标达成动效 6 版都在（01/05/06/07/08/10）",
-                string.Join("/", ids) == "01/05/06/07/08/10", string.Join("/", ids));
+            Ok("目标达成动效 11 版都在（01/05/06/07/08/10/11/12/13/14/15）",
+                string.Join("/", ids) == "01/05/06/07/08/10/11/12/13/14/15", string.Join("/", ids));
             Ok("未知动效 id 收敛到默认 05（null / 99 / 07）",
                 GoalVariants.Normalize(null) == "05" && GoalVariants.Normalize("99") == "05"
                 && GoalVariants.Normalize("07") == "07",
@@ -5243,9 +5243,35 @@ class Check
                     Call(form, "OnFormClosing", new FormClosingEventArgs(CloseReason.None, false));
                 }
             }
-            Ok("六个版本互不相同（都画成同一张就说明没实现）",
+            Ok("十一个版本互不相同（都画成同一张就说明没实现）",
                 new System.Collections.Generic.HashSet<long>(sumByVersion).Count == sumByVersion.Count,
                 string.Join(" ", diffByVersion.ToArray()));
+
+            foreach(string printId in new string[]{"11","12","13","14","15"})
+            {
+                var effect=GoalVariants.Get(printId);
+                var playback=new GoalCelebration();
+                playback.Start(printId,false,3500);
+                var scene=new GoalScene{W=224,H=68,scale=1,collapsed=true,In=1};
+                playback.ApplyCast(scene);
+                var first=scene.cast;
+                playback.Replay();
+                playback.ApplyCast(scene);
+                Ok(printId+" 重播重新取样，沿用停留时长",first!=null && scene.cast!=first && scene.exitStart==4.7,printId);
+                using(var bitmap=new Bitmap(224,68))
+                using(var graphics=Graphics.FromImage(bitmap))
+                {
+                    scene.g=graphics;
+                    Func<double,long> render=delegate(double seconds){
+                        scene.t=seconds;graphics.Clear(Color.Transparent);effect.PaintInside(scene);return BitmapSum(bitmap);
+                    };
+                    long moving=render(.41);
+                    Ok(printId+" 收起卡正常入场",moving!=0 && render(2.2)!=moving,printId);
+                    scene.quiet=true;
+                    long still=render(.12);
+                    Ok(printId+" 减少动态效果保持定格",still!=0 && still==render(4.2),printId);
+                }
+            }
 
             // 收起卡 224×68 也要有布局（不整张缩小的前提是能画、不是空白）
             {

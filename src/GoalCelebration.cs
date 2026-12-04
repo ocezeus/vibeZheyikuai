@@ -31,6 +31,12 @@ namespace WorkCountdown
         private DateTime startAt = DateTime.MinValue;
         private DateTime exitAt = DateTime.MinValue;
         private double exitFromMs;
+        private GoalPrint.Fleck[] cast;
+        internal void ApplyCast(GoalScene scene)
+        {
+            scene.cast=cast;
+            scene.exitStart=(InMs+HoldMs)/1000.0;
+        }
 
         public bool Active { get; private set; }
         public bool Exiting { get; private set; }
@@ -49,6 +55,7 @@ namespace WorkCountdown
             VariantId = GoalVariants.Normalize(variantId);
             Quiet = quiet;
             HoldMs = Math.Max(3000, Math.Min(20000, holdMs));
+            cast = !Quiet && GoalVariants.Get(VariantId) is GoalPrint ? GoalPrint.Fleck.Cast() : null;
             startAt = DateTime.Now;
             exitAt = DateTime.MinValue;
             exitFromMs = 0;
@@ -59,6 +66,7 @@ namespace WorkCountdown
         /// <summary>原地从头再播一遍（右键「预览通知 → 目标达成」用）。</summary>
         public void Replay()
         {
+            cast = !Quiet && GoalVariants.Get(VariantId) is GoalPrint ? GoalPrint.Fleck.Cast() : null;
             startAt = DateTime.Now;
             exitAt = DateTime.MinValue;
             exitFromMs = 0;
@@ -143,6 +151,8 @@ namespace WorkCountdown
 
     internal sealed class GoalScene
     {
+        public GoalPrint.Fleck[] cast;
+        public double exitStart=7.2;
         public Graphics g;
         /// <summary>卡面宽/高（物理像素）。展开 = 280×188×scale，收起 = 224×68×scale。</summary>
         public float W, H;

@@ -11,7 +11,7 @@ namespace WorkCountdown
     /// <summary>程序版本：界面标题、关于文案和打包脚本都从这里取。</summary>
     public static class AppInfo
     {
-        public const string Version = "5.7.0";
+        public const string Version = "5.8.0";
     }
 
     public class HolidayEntry
@@ -746,7 +746,7 @@ namespace WorkCountdown
         public string reminderSpread { get; set; }      // card | screen：提醒扩散范围
         public string reminderSpreadStyle { get; set; } // circle | bar | tape：提醒扩散样式（tape=全屏警戒带）
         public string cardGlow { get; set; }            // classic | corner | bar | all：卡片背景光效
-        /// <summary>目标达成庆祝用哪一版动效：01 / 05 / 06 / 07 / 08 / 10（见 GoalVariants）。</summary>
+        /// <summary>目标达成庆祝用哪一版动效：使用 GoalVariants 注册表中的稳定编号。</summary>
         public string goalEffect { get; set; }
         /// <summary>本次已经庆祝过的日期（yyyy-MM-dd）：同一天只播一次，重启不再重播。</summary>
         public string goalCelebratedDay { get; set; }

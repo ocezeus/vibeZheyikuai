@@ -49,6 +49,13 @@ namespace WorkCountdown
         {
             var list = new List<ChangelogEntry>();
 
+            list.Add(new ChangelogEntry("5.8.0", "2026-12-04", "五款目标达成动效",
+                "目标达成新增五种演出，每次播放重新分配主题粒子，蓝晒羽化与金绒谢幕采用自适应大字。",
+                new string[] {
+                    "在目标动效中选择汐版日出、午夜翻牌、蓝晒羽化、金绒谢幕或工时收据",
+                    "右键预览通知可重播，收起与展开分别排版，减少动态效果时直接显示定格"
+                }));
+
             list.Add(new ChangelogEntry("5.7.0", "2026-12-03", "亏贼七主题",
                 "外观新增七套亏贼主题，工作进度越高，端点向四周散出的主题粒子越密、越远。",
                 new string[] {

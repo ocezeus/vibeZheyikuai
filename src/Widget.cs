@@ -4044,6 +4044,8 @@ namespace WorkCountdown
         }
 
         /// <summary>卡内那一层：单独一张位图、按卡片圆角裁一刀，再整张压回卡片。</summary>
+        internal void ApplyGoalCast(GoalScene scene) { goal.ApplyCast(scene); }
+
         private void PaintGoalLayer(Graphics g)
         {
             IGoalVariant variant = GoalVariants.Get(goal.VariantId);
@@ -4070,6 +4072,7 @@ namespace WorkCountdown
                     scene.t = goal.SceneSeconds(ms);
                     scene.In = goal.InP(ms);
                     scene.Out = goal.OutP(ms);
+                    ApplyGoalCast(scene);
                     variant.PaintInside(scene);
                 }
                 g.DrawImage(layer, 0, 0, Width, Height);
