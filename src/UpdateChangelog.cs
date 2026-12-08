@@ -49,6 +49,13 @@ namespace WorkCountdown
         {
             var list = new List<ChangelogEntry>();
 
+            list.Add(new ChangelogEntry("5.8.1", "2026-12-08", "展开卡片图标更新",
+                "展开卡片右上角的五个图标改用圆头短线。",
+                new string[] {
+                    "双滑杆打开设置，分段圆弧刷新，双箭头收起卡片",
+                    "工资符号采用矢量笔画，小尺寸下也能清晰显示"
+                }));
+
             list.Add(new ChangelogEntry("5.8.0", "2026-12-04", "五款目标达成动效",
                 "目标达成新增五种演出，每次播放重新分配主题粒子，蓝晒羽化与金绒谢幕采用自适应大字。",
                 new string[] {

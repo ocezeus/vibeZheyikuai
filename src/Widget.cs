@@ -225,7 +225,6 @@ namespace WorkCountdown
         private int salaryAnimToH;
         private const int SalaryPanelDip = 116;
         private Font fontSalary;
-        private Font fontGlyphSalary;
 
         public WidgetForm(SettingsStore store, Settings settings)
             : this(store, settings, null)
@@ -460,9 +459,6 @@ namespace WorkCountdown
             fontRemindTime = UiFont.Make(12f, FontStyle.Bold);
             fontSalary = UiFont.MakeNumber(22f, FontStyle.Bold);
             CreateNoteComboFonts();
-            // 卡片右上角那颗 ¥：用常规字重。字号只决定轮廓精度，DrawGlyph 会把字形墨迹缩放到约 13.4 DIP 高，
-            // 粗体在这一档会显得比旁边 1.5 DIP 的线条图标重。
-            fontGlyphSalary = UiFont.MakeNumber(13f, FontStyle.Regular);
         }
 
         private void DisposeCoreFonts()
@@ -470,7 +466,7 @@ namespace WorkCountdown
             DisposeNoteComboFonts();
             foreach (var font in new Font[] { fontBig, fontBigText, fontStatus, fontTiny, fontSmall,
                 fontCollapsedNum, fontCollapsedLabel, fontCollapsedText, fontRemindBig, fontRemindSmall,
-                fontRemindTitle, fontRemindMeta, fontRemindTime, fontSalary, fontGlyphSalary })
+                fontRemindTitle, fontRemindMeta, fontRemindTime, fontSalary })
             {
                 if (font != null && !ReferenceEquals(font, SystemFonts.DefaultFont)) font.Dispose();
             }
@@ -577,7 +573,7 @@ namespace WorkCountdown
                     if (timer != null) timer.Dispose();
                 foreach (var font in new Font[] { fontBig, fontBigText, fontStatus, fontTiny, fontSmall,
                     fontCollapsedNum, fontCollapsedLabel, fontCollapsedText, fontRemindBig, fontRemindSmall,
-                    fontRemindTitle, fontRemindMeta, fontRemindTime, fontSalary, fontGlyphSalary }) if (font != null) font.Dispose();
+                    fontRemindTitle, fontRemindMeta, fontRemindTime, fontSalary }) if (font != null) font.Dispose();
                 sfCenter.Dispose(); sfNear.Dispose(); sfFar.Dispose();
                 DisposeScreenFonts();
                 if (screenForm != null) { screenForm.CloseNow(); screenForm = null; }
@@ -3187,107 +3183,71 @@ namespace WorkCountdown
 
         private void DrawGlyph(Graphics g, string kind, Rectangle r, Color color)
         {
-            float f = scale;
-            float cx = r.X + r.Width / 2f;
-            float cy = r.Y + r.Height / 2f;
-            // 五个图标统一：几何外框 12 DIP，加上 1.5 DIP 线宽后墨迹外框约 13.5 DIP 见方，
-            // 全部绕命中区中心画。拐角用 Round：尖角 miter 会把外框拉长（飞机左尖角尤其明显）。
-            float half = 6f * f;
-            using (var pen = new Pen(color, 1.5f * f))
+            // C3 的路径以命中区中心为原点，坐标与线宽均为 DIP。
+            using (var path = new GraphicsPath())
+            using (var pen = new Pen(color, 2.1f * scale))
+            using (var placement = new Matrix(scale, 0, 0, scale, r.X + r.Width / 2f, r.Y + r.Height / 2f))
             {
-                pen.StartCap = LineCap.Round;
-                pen.EndCap = LineCap.Round;
+                switch (kind)
+                {
+                    case "plane":
+                        path.AddBezier(-5.8f, -0.42f, -1.79f, -2.05f, 2.08f, -3.84f, 5.8f, -5.8f);
+                        path.StartFigure();
+                        path.AddBezier(4.92f, -2.7f, 4.48f, -0.47f, 3.55f, 2.22f, 2.13f, 5.37f);
+                        path.AddBezier(2.13f, 5.37f, 1.84f, 5.97f, 1.47f, 5.94f, 1.03f, 5.29f);
+                        path.AddLine(1.03f, 5.29f, -1.17f, 1.62f);
+                        break;
+                    case "salary":
+                        path.AddBezier(-5.8f, -5.8f, -3.88f, -4.55f, -2.02f, -3.02f, -0.22f, -1.23f);
+                        path.AddBezier(-0.22f, -1.23f, 1.76f, -3.02f, 3.77f, -4.55f, 5.8f, -5.8f);
+                        path.StartFigure();
+                        path.AddBezier(-4.93f, 0.72f, -1.67f, 0.97f, 1.59f, 0.97f, 4.84f, 0.72f);
+                        path.StartFigure();
+                        path.AddLine(-4.32f, 3.55f, 4.23f, 3.55f);
+                        path.StartFigure();
+                        path.AddLine(-0.04f, 3.99f, -0.04f, 5.8f);
+                        break;
+                    case "gear":
+                        path.AddLine(-5.8f, -3.81f, -3.84f, -3.81f);
+                        path.StartFigure();
+                        path.AddLine(-1.15f, -5.8f, -1.15f, -1.82f);
+                        path.StartFigure();
+                        path.AddLine(1.69f, -3.81f, 5.8f, -3.81f);
+                        path.StartFigure();
+                        path.AddLine(-5.8f, 3.81f, -1.08f, 3.81f);
+                        path.StartFigure();
+                        path.AddLine(1.62f, 1.82f, 1.62f, 5.8f);
+                        path.StartFigure();
+                        path.AddLine(4.45f, 3.81f, 5.8f, 3.81f);
+                        break;
+                    case "refresh":
+                        path.AddBezier(-5.8f, -1.98f, -4.69f, -4.98f, -2.63f, -6.21f, 0.36f, -5.68f);
+                        path.AddBezier(0.36f, -5.68f, 2.05f, -5.49f, 3.55f, -4.57f, 4.86f, -2.92f);
+                        path.StartFigure();
+                        path.AddLine(5.44f, -5.24f, 5.44f, -2.27f);
+                        path.AddBezier(5.44f, -2.27f, 5.44f, -1.74f, 5.17f, -1.47f, 4.64f, -1.47f);
+                        path.AddLine(4.64f, -1.47f, 2.39f, -1.47f);
+                        path.StartFigure();
+                        path.AddBezier(5.8f, 1.44f, 4.79f, 4.73f, 2.68f, 6.16f, -0.51f, 5.72f);
+                        path.AddBezier(-0.51f, 5.72f, -2.64f, 5.43f, -4.23f, 4.32f, -5.29f, 2.38f);
+                        break;
+                    case "chevron":
+                        path.AddBezier(-5.8f, -5.8f, -4.29f, -4.36f, -2.81f, -2.75f, -1.36f, -0.98f);
+                        path.AddBezier(-1.36f, -0.98f, -0.8f, -0.33f, -0.8f, 0.33f, -1.36f, 0.98f);
+                        path.AddBezier(-1.36f, 0.98f, -2.81f, 2.82f, -4.29f, 4.43f, -5.8f, 5.8f);
+                        path.StartFigure();
+                        path.AddBezier(0.98f, -5.8f, 2.66f, -4.16f, 4.14f, -2.55f, 5.42f, -0.98f);
+                        path.AddBezier(5.42f, -0.98f, 5.93f, -0.33f, 5.93f, 0.33f, 5.42f, 0.98f);
+                        path.AddBezier(5.42f, 0.98f, 4.14f, 2.55f, 2.66f, 4.16f, 0.98f, 5.8f);
+                        break;
+                }
+                path.Transform(placement);
+                pen.StartCap = pen.EndCap = LineCap.Round;
                 pen.LineJoin = LineJoin.Round;
-                if (kind == "gear")
-                {
-                    // 8 齿：0° / 90° 都有齿尖，横竖外框都正好 12 DIP
-                    g.DrawEllipse(pen, cx - half * 0.66f, cy - half * 0.66f, half * 1.32f, half * 1.32f);
-                    for (int i = 0; i < 8; i++)
-                    {
-                        double a = i * Math.PI / 4.0;
-                        float x1 = cx + (float)Math.Cos(a) * half * 0.66f;
-                        float y1 = cy + (float)Math.Sin(a) * half * 0.66f;
-                        float x2 = cx + (float)Math.Cos(a) * half;
-                        float y2 = cy + (float)Math.Sin(a) * half;
-                        g.DrawLine(pen, x1, y1, x2, y2);
-                    }
-                    using (var b = new SolidBrush(color))
-                        g.FillEllipse(b, cx - 1.2f * f, cy - 1.2f * f, 2.4f * f, 2.4f * f);
-                }
-                else if (kind == "refresh")
-                {
-                    // 原来的圆弧 + 箭头等比缩到 12 DIP 外框（箭头留在缺口右上角，别缩丢了）
-                    g.DrawArc(pen, cx - 6.0f * f, cy - 4.051f * f, 10.426f * f, 10.05f * f, 35f, 275f);
-                    using (var b = new SolidBrush(color))
-                        g.FillPolygon(b, new PointF[]
-                        {
-                            new PointF(cx + 3.738f * f, cy - 5.997f * f),
-                            new PointF(cx + 6.0f * f, cy - 0.769f * f),
-                            new PointF(cx + 1.279f * f, cy - 1.384f * f)
-                        });
-                }
-                else if (kind == "plane")
-                {
-                    // 小飞机：一条折线 + 尾翼，和面板里那颗图标同一形状，整体缩到 12 DIP 外框
-                    g.DrawLines(pen, new PointF[]
-                    {
-                        new PointF(cx + 6.0f * f, cy - 6.0f * f),
-                        new PointF(cx - 6.0f * f, cy - 0.74f * f),
-                        new PointF(cx - 0.99f * f, cy + 1.39f * f),
-                        new PointF(cx + 6.0f * f, cy - 6.0f * f)
-                    });
-                    g.DrawLine(pen, cx - 0.99f * f, cy + 1.39f * f, cx - 0.25f * f, cy + 6.0f * f);
-                }
-                else if (kind == "salary")
-                {
-                    // ¥ 用字体轮廓画：字体排版框上下留白不对称，直接 DrawString 居中会偏低；
-                    // 这里量出字形真实墨迹框，缩放到和线条图标同高，再把墨迹中心对到命中区中心。
-                    // 万一当前数字字体没有 ¥ 字形（比如被换成了别的字体），退回原来的 DrawString。
-                    float targetW = 12.4f * f, targetH = 13.4f * f;
-                    bool drawn = false;
-                    try
-                    {
-                        using (var path = new GraphicsPath())
-                        {
-                            float em = fontGlyphSalary.Size * g.DpiY / 72f;
-                            path.AddString("¥", fontGlyphSalary.FontFamily, (int)fontGlyphSalary.Style,
-                                em, PointF.Empty, StringFormat.GenericTypographic);
-                            RectangleF box = path.GetBounds();
-                            if (box.Width > 0.01f && box.Height > 0.01f)
-                            {
-                                var pts = path.PathPoints;
-                                var types = path.PathTypes;
-                                float kx = targetW / box.Width, ky = targetH / box.Height;
-                                float mx = box.X + box.Width / 2f, my = box.Y + box.Height / 2f;
-                                for (int i = 0; i < pts.Length; i++)
-                                {
-                                    pts[i].X = (pts[i].X - mx) * kx + cx;
-                                    pts[i].Y = (pts[i].Y - my) * ky + cy;
-                                }
-                                using (var scaled = new GraphicsPath(pts, types))
-                                using (var b = new SolidBrush(color))
-                                    g.FillPath(b, scaled);
-                                drawn = true;
-                            }
-                        }
-                    }
-                    catch { }
-                    if (!drawn)
-                        using (var b = new SolidBrush(color))
-                            g.DrawString("¥", fontGlyphSalary, b, new RectangleF(r.X, r.Y, r.Width, r.Height), sfCenter);
-                }
-                else
-                {
-                    // 折叠箭头：宽度也撑到 11 DIP，视觉上不再比别的图标瘦小
-                    g.DrawLines(pen, new PointF[]
-                    {
-                        new PointF(cx - 5.5f * f, cy - 6.0f * f),
-                        new PointF(cx + 5.5f * f, cy),
-                        new PointF(cx - 5.5f * f, cy + 6.0f * f)
-                    });
-                }
+                g.DrawPath(pen, path);
             }
         }
+
 
         // ---------------- 交互 ----------------
 

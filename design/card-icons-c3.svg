@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="24" viewBox="0 0 136 24" fill="none" stroke="#506079" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+  <title>展开卡片 · C3 短弧断笔</title>
+  <path id="note" transform="translate(12 12)" d="M-5.8 -0.42 Q0.22 -2.86 5.8 -5.8 M4.92 -2.7 Q4.26 0.64 2.13 5.37 Q1.69 6.27 1.03 5.29 L-1.17 1.62"/>
+  <path id="salary" transform="translate(40 12)" d="M-5.8 -5.8 Q-2.92 -3.92 -0.22 -1.23 Q2.75 -3.92 5.8 -5.8 M-4.93 0.72 Q-0.04 1.09 4.84 0.72 M-4.32 3.55 L4.23 3.55 M-0.04 3.99 L-0.04 5.8"/>
+  <path id="settings" transform="translate(68 12)" d="M-5.8 -3.81 L-3.84 -3.81 M-1.15 -5.8 L-1.15 -1.82 M1.69 -3.81 L5.8 -3.81 M-5.8 3.81 L-1.08 3.81 M1.62 1.82 L1.62 5.8 M4.45 3.81 L5.8 3.81"/>
+  <path id="refresh" transform="translate(96 12)" d="M-5.8 -1.98 Q-4.13 -6.48 0.36 -5.68 Q2.9 -5.39 4.86 -2.92 M5.44 -5.24 L5.44 -2.27 Q5.44 -1.47 4.64 -1.47 L2.39 -1.47 M5.8 1.44 Q4.28 6.38 -0.51 5.72 Q-3.7 5.29 -5.29 2.38"/>
+  <path id="collapse" transform="translate(124 12)" d="M-5.8 -5.8 Q-3.54 -3.64 -1.36 -0.98 Q-0.52 0 -1.36 0.98 Q-3.54 3.74 -5.8 5.8 M0.98 -5.8 Q3.5 -3.34 5.42 -0.98 Q6.18 0 5.42 0.98 Q3.5 3.34 0.98 5.8"/>
+</svg>

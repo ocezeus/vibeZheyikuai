@@ -46,6 +46,7 @@
 
 | 版本 | 设计交付 |
 | --- | --- |
+| v5.8.1 · 2026-12-08 | 展开卡片右上角采用 C3 短弧断笔。笔宽 2.1 DIP，命中区 24 × 24 DIP，中心间距 28 DIP。[Figma 三版选型稿（第三行）](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ?node-id=43-40) · [实现用矢量定稿](../design/card-icons-c3.svg) |
 | v5.8.0 · 2026-12-04 | [五款目标达成动效 · 展开与收起](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ?node-id=37-40) |
 | v5.7.0 粒子定稿 | [七主题四档进度与减少动效状态](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ?node-id=14-40) |
 | v5.7.0 · 2026-12-03 | [亏贼皮肤选择与样卡](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ?node-id=8-275) · [粒子动效规范](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ?node-id=8-346) |
