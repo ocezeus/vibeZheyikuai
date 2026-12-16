@@ -169,6 +169,10 @@ namespace WorkCountdown
         private PointF sprayTip;
         private double sprayPhase, lastSprayTime, sprayProgress, sprayOpacity;
 
+        internal readonly GeminiPainter Gemini = new GeminiPainter();
+        internal bool GeminiActive { get { return GeminiSkin.On(settings.ui); } }
+        internal bool GeminiMini { get { return collapsed && !animating && !screenReminder; } }
+
         internal void DrawOuterSpray(Graphics g, int pad)
         {
             if (sprayOpacity<=0 || !KuizeiSkin.Animated(settings.ui) || screenReminder) return;
@@ -325,7 +329,7 @@ namespace WorkCountdown
             // 进度条上的流光要一直走：只在窗口可见、没在放提醒动画时按 18fps 重画。
             // 工资面板开着时也靠这一路刷新，后三位小数才会每秒高速跳动；关了动效也保留。
             flowT = new System.Windows.Forms.Timer();
-            flowT.Interval = KuizeiSkin.Animated(settings.ui) ? 32 : 55;
+            flowT.Interval = KuizeiSkin.Animated(settings.ui) || GeminiSkin.Animated(settings.ui) ? 32 : 55;
             flowT.Tick += delegate
             {
                 if (!Visible) return;
@@ -567,6 +571,7 @@ namespace WorkCountdown
         {
             if (disposing)
             {
+                Gemini.Dispose();
                 reminderTip.Dispose();
                 if (tray != null) { tray.Visible = false; tray.Dispose(); tray = null; }
                 foreach (var timer in new System.Windows.Forms.Timer[] { tick, poll, autoCollapse, animT, calPoll, olPoll, remindT, flowT, topT, tapeT, goalT, noteFxT })
@@ -1573,7 +1578,9 @@ namespace WorkCountdown
         void ISettingsApplyTarget.ApplyDisplayResources(Settings next)
         {
             theme = SilkSkin.ThemeFor(next.ui);
-            flowT.Interval = KuizeiSkin.Animated(next.ui) ? 32 : 55;
+            flowT.Interval = KuizeiSkin.Animated(next.ui) || GeminiSkin.Animated(next.ui) ? 32 : 55;
+            if (GeminiSkin.On(next.ui)) Gemini.Ignite(.88, 0);
+            else Gemini.Dispose();
             if (BackColor != theme.bgBottom) BackColor = theme.bgBottom;
             frameAlpha = (byte)Math.Round(255 * Math.Max(0.3, Math.Min(1.0, next.ui.opacity / 100.0)));
             RefreshTrayIcon();
@@ -1721,6 +1728,7 @@ namespace WorkCountdown
             animating = true;
             animDuration = Math.Max(60, duration);
             animFromW = Width; animFromH = Height; animFromX = Left;
+            if (GeminiActive) Gemini.Ignite(.88, 0);
             animToW = collapse ? S(DesignCollapsedW) : S(DesignExpandedW);
             animToH = collapse ? S(DesignCollapsedH) : ExpandedH;
             animToX = settings.ui.edge == "free" ? Left : DockedX(animToW);
@@ -1821,6 +1829,7 @@ namespace WorkCountdown
             if (screenReminder) return;
             if (animating) FinishAnimNow();
             int baseH = S(CardHeightDip(ShowLunchRow));
+            if (open && GeminiActive) Gemini.Ignite(.78, 0);
             if (open) salaryOpen = true;
             int toH = open ? baseH + S(SalaryPanelDip) : baseH;
             salaryAnimating = true;
@@ -2106,7 +2115,9 @@ namespace WorkCountdown
             var silk = SilkSkin.On(settings.ui) ? SilkSkin.Current(settings.ui) : null;
             using (var path = CardPath())
             {
-                bool painted = false;
+                bool painted = GeminiActive;
+                if (painted)
+                    Gemini.Paint(g, path, ClientSize, (float)scale, settings.ui, GeminiMini, 1, false, false);
                 if (silk != null)
                     painted = SilkSkin.PaintSurface(g, path, new Rectangle(0, 0, Width, Height), silk, (float)scale, true);
                 if (!painted)
@@ -2119,7 +2130,7 @@ namespace WorkCountdown
                 }
                 if (KuizeiSkin.On(settings.ui))
                     KuizeiSkin.Material(g, path, ClientRectangle, theme, (float)scale, KuizeiSkin.Time(settings.ui), 1);
-                if (silk == null) PaintCardGlow(g, path);
+                if (silk == null && !GeminiActive) PaintCardGlow(g, path);
                 if (!reminding)
                 {
                     // 表情连击（B/C）：正文降到 12% 让 ×N / 射线 / 星爆不跟时钟打架
@@ -2663,7 +2674,7 @@ namespace WorkCountdown
         {
             int pad=S(18); float w=Width-pad*2;
             Color muted=MixColor(theme.textMain,theme.bgBottom,MutedMix);
-            Color dim=MixColor(theme.textMain,theme.bgBottom,DimMix);
+            Color dim=GeminiActive ? theme.textDim : MixColor(theme.textMain,theme.bgBottom,DimMix);
             int gap=S(RowGapDip);
             int y=S(CardTopDip);
 
@@ -2767,7 +2778,7 @@ namespace WorkCountdown
             int top = S(CardHeightDip(ShowLunchRow));
             int pad = S(18), w = Width - pad * 2;
             Color muted = MixColor(theme.textMain, theme.bgBottom, MutedMix);
-            Color dim = MixColor(theme.textMain, theme.bgBottom, DimMix);
+            Color dim = GeminiActive ? theme.textDim : MixColor(theme.textMain, theme.bgBottom, DimMix);
             Color accent = theme.accent;
             double ph, pm, ps;
             SalaryRowProgress(out ph, out pm, out ps);
@@ -2891,7 +2902,8 @@ namespace WorkCountdown
                     g.DrawString(intPart, fontSalary, brush, intRect, fmt);
 
                 // 6.5 秒一轮的流动高光，只在整数位字形上显影
-                double phase = (Environment.TickCount % 6500) / 6500.0;
+                double phase = GeminiActive && !GeminiSkin.Animated(settings.ui)
+                    ? 0 : (Environment.TickCount % 6500) / 6500.0;
                 float band = Math.Max(iw * 0.95f, S(64));
                 float bx = x - band + (float)(phase * (iw + band * 2));
                 using (var brush = new LinearGradientBrush(new RectangleF(bx, y, band, h),
@@ -3028,8 +3040,16 @@ namespace WorkCountdown
                 g.FillPath(brush, path);
 
             int filled = (int)(width * Math.Max(0, Math.Min(1, status.progress)));
-            if (filled < (KuizeiSkin.On(settings.ui)?1:height)) return;
+            if (filled < (KuizeiSkin.On(settings.ui) || GeminiActive ? 1 : height)) return;
             var bar = new Rectangle(x, y, filled, height);
+            if (GeminiActive)
+            {
+                Color end = settings.ui.geminiDual ? GeminiSkin.Ink(settings.ui.geminiB) : theme.accent;
+                using (var line = RoundPath(bar, Math.Min(filled,height) / 2))
+                using (var ink = new LinearGradientBrush(bar, Fade(theme.accent,barAlpha), Fade(end,barAlpha),0f))
+                    g.FillPath(ink,line);
+                return;
+            }
             if (KuizeiSkin.On(settings.ui))
             {
                 using (var outline = CardPath())
@@ -3183,6 +3203,7 @@ namespace WorkCountdown
 
         private void DrawGlyph(Graphics g, string kind, Rectangle r, Color color)
         {
+            if (GeminiActive) { GeminiSkin.DrawIcon(g, kind, r, color); return; }
             // C3 的路径以命中区中心为原点，坐标与线宽均为 DIP。
             using (var path = new GraphicsPath())
             using (var pen = new Pen(color, 2.1f * scale))
@@ -4375,13 +4396,16 @@ namespace WorkCountdown
         private void ApplyBubbleTheme(string id)
         {
             bool kuizei = KuizeiSkin.On(settings.ui);
-            string previous = kuizei ? settings.ui.kuizeiTheme : settings.ui.theme;
+            bool gemini = GeminiActive;
+            string previous = gemini ? Themes.Current(settings.ui).id : kuizei ? settings.ui.kuizeiTheme : settings.ui.theme;
             if (string.IsNullOrEmpty(id) || id == previous) return;
-            if (kuizei) settings.ui.kuizeiTheme = id; else settings.ui.theme = id;
+            if (gemini) settings.ui.geminiLight = id == "gemini-light";
+            else if (kuizei) settings.ui.kuizeiTheme = id; else settings.ui.theme = id;
             var committed = commit.Commit(settings, "胶囊菜单换主题");
             if (!committed.IsSuccess)
             {
-                if (kuizei) settings.ui.kuizeiTheme = previous; else settings.ui.theme = previous;
+                if (gemini) settings.ui.geminiLight = previous == "gemini-light";
+                else if (kuizei) settings.ui.kuizeiTheme = previous; else settings.ui.theme = previous;
                 if (committed.IsFailed) ShowBalloon("主题没有保存成功：" + committed.Message);
                 else ShowBalloon("主题未提交：本次运行不写配置（WC_NO_SAVE=1）。");
                 return;

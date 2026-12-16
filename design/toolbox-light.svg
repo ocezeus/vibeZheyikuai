@@ -1,0 +1,514 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1725" height="1704" viewBox="0 0 1150 1136">
+<defs>
+<linearGradient id="bar">
+<stop stop-color="#4d80ff"/>
+<stop offset="1" stop-color="#dd99ff"/>
+</linearGradient>
+<linearGradient id="rim" x2="0" y2="1">
+<stop stop-color="#47e6c0"/>
+<stop offset=".42" stop-color="#fce45d"/>
+<stop offset=".78" stop-color="#ff7867"/>
+<stop offset="1" stop-color="#fc89d8"/>
+</linearGradient>
+<filter id="halo" x="-80%" y="-80%" width="260%" height="260%">
+<feGaussianBlur stdDeviation="5"/>
+</filter>
+<linearGradient id="edge1" x2="1" y2="0">
+<stop stop-color="#ca75ff"/>
+<stop offset="1" stop-color="#5da7ff"/>
+</linearGradient>
+<linearGradient id="edge1Shade" x2="0" y2="1">
+<stop stop-color="#15151b" stop-opacity=".86"/>
+<stop offset=".14" stop-color="#15151b" stop-opacity=".95"/>
+<stop offset=".48" stop-color="#15151b" stop-opacity=".97"/>
+<stop offset=".72" stop-color="#15151b" stop-opacity=".7"/>
+<stop offset=".9" stop-color="#15151b" stop-opacity=".12"/>
+<stop offset="1" stop-color="#15151b" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="edge1Clip">
+<rect x="0" y="0" width="280" height="188" rx="18" fill="white" />
+</clipPath>
+<filter id="edge1Soft72" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="28"/>
+</filter>
+<filter id="edge1Soft30" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="13"/>
+</filter>
+<filter id="edge1Soft13" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="5"/>
+</filter>
+<filter id="edge1Soft5" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="2.5"/>
+</filter>
+<linearGradient id="edge2" x2="1" y2="0">
+<stop stop-color="#ca75ff"/>
+<stop offset="1" stop-color="#5da7ff"/>
+</linearGradient>
+<linearGradient id="edge2Shade" x2="0" y2="1">
+<stop stop-color="#15151b" stop-opacity=".86"/>
+<stop offset=".14" stop-color="#15151b" stop-opacity=".95"/>
+<stop offset=".48" stop-color="#15151b" stop-opacity=".97"/>
+<stop offset=".72" stop-color="#15151b" stop-opacity=".7"/>
+<stop offset=".9" stop-color="#15151b" stop-opacity=".12"/>
+<stop offset="1" stop-color="#15151b" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="edge2Clip">
+<rect x="0" y="0" width="280" height="304" rx="18" fill="white" />
+</clipPath>
+<filter id="edge2Soft72" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="28"/>
+</filter>
+<filter id="edge2Soft30" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="13"/>
+</filter>
+<filter id="edge2Soft13" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="5"/>
+</filter>
+<filter id="edge2Soft5" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="2.5"/>
+</filter>
+<linearGradient id="edge3" x2="1" y2="0">
+<stop stop-color="#ca75ff"/>
+<stop offset="1" stop-color="#5da7ff"/>
+</linearGradient>
+<linearGradient id="edge3Shade" x2="0" y2="1">
+<stop stop-color="#15151b" stop-opacity=".86"/>
+<stop offset=".14" stop-color="#15151b" stop-opacity=".95"/>
+<stop offset=".48" stop-color="#15151b" stop-opacity=".97"/>
+<stop offset=".72" stop-color="#15151b" stop-opacity=".7"/>
+<stop offset=".9" stop-color="#15151b" stop-opacity=".12"/>
+<stop offset="1" stop-color="#15151b" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="edge3Clip">
+<rect x="0" y="0" width="392" height="316" rx="18" fill="white" />
+</clipPath>
+<filter id="edge3Soft72" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="28"/>
+</filter>
+<filter id="edge3Soft30" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="13"/>
+</filter>
+<filter id="edge3Soft13" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="5"/>
+</filter>
+<filter id="edge3Soft5" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="2.5"/>
+</filter>
+<linearGradient id="edge4" x2="1" y2="0">
+<stop stop-color="#9677ff"/>
+<stop offset="1" stop-color="#aa8fff"/>
+</linearGradient>
+<linearGradient id="edge4Shade" x2="0" y2="1">
+<stop stop-color="#fbfaff" stop-opacity=".86"/>
+<stop offset=".14" stop-color="#fbfaff" stop-opacity=".95"/>
+<stop offset=".48" stop-color="#fbfaff" stop-opacity=".97"/>
+<stop offset=".72" stop-color="#fbfaff" stop-opacity=".7"/>
+<stop offset=".9" stop-color="#fbfaff" stop-opacity=".12"/>
+<stop offset="1" stop-color="#fbfaff" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="edge4Clip">
+<rect x="0" y="0" width="470" height="332" rx="18" fill="white" />
+</clipPath>
+<filter id="edge4Soft72" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="28"/>
+</filter>
+<filter id="edge4Soft30" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="13"/>
+</filter>
+<filter id="edge4Soft13" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="5"/>
+</filter>
+<filter id="edge4Soft5" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="2.5"/>
+</filter>
+<linearGradient id="edge5" x2="1" y2="0">
+<stop stop-color="#9677ff"/>
+<stop offset="1" stop-color="#aa8fff"/>
+</linearGradient>
+<linearGradient id="edge5Shade" x2="0" y2="1">
+<stop stop-color="#fbfaff" stop-opacity=".86"/>
+<stop offset=".14" stop-color="#fbfaff" stop-opacity=".95"/>
+<stop offset=".48" stop-color="#fbfaff" stop-opacity=".97"/>
+<stop offset=".72" stop-color="#fbfaff" stop-opacity=".7"/>
+<stop offset=".9" stop-color="#fbfaff" stop-opacity=".12"/>
+<stop offset="1" stop-color="#fbfaff" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="edge5Clip">
+<rect x="0" y="0" width="280" height="304" rx="18" fill="white" />
+</clipPath>
+<filter id="edge5Soft72" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="28"/>
+</filter>
+<filter id="edge5Soft30" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="13"/>
+</filter>
+<filter id="edge5Soft13" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="5"/>
+</filter>
+<filter id="edge5Soft5" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="2.5"/>
+</filter>
+<linearGradient id="edge6" x2="1" y2="0">
+<stop stop-color="#9677ff"/>
+<stop offset="1" stop-color="#aa8fff"/>
+</linearGradient>
+<linearGradient id="edge6Shade" x2="0" y2="1">
+<stop stop-color="#fbfaff" stop-opacity=".86"/>
+<stop offset=".14" stop-color="#fbfaff" stop-opacity=".95"/>
+<stop offset=".48" stop-color="#fbfaff" stop-opacity=".97"/>
+<stop offset=".72" stop-color="#fbfaff" stop-opacity=".7"/>
+<stop offset=".9" stop-color="#fbfaff" stop-opacity=".12"/>
+<stop offset="1" stop-color="#fbfaff" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="edge6Clip">
+<rect x="0" y="0" width="280" height="188" rx="18" fill="white" />
+</clipPath>
+<filter id="edge6Soft72" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="28"/>
+</filter>
+<filter id="edge6Soft30" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="13"/>
+</filter>
+<filter id="edge6Soft13" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="5"/>
+</filter>
+<filter id="edge6Soft5" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="2.5"/>
+</filter>
+<linearGradient id="Speed" x2="1" y2="0">
+<stop stop-color="#386bea"/>
+<stop offset="1" stop-color="#a13ed7"/>
+</linearGradient>
+<linearGradient id="Area" x2="0" y2="1">
+<stop stop-color="#7f84fa" stop-opacity=".26"/>
+<stop offset="1" stop-color="#7399ff" stop-opacity=".02"/>
+</linearGradient>
+</defs>
+<g id="DarkDuotone" transform="translate(0 0)">
+<rect x="0" y="0" width="1150" height="430" rx="0" fill="#06070b" />
+<text x="32" y="44" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" font-weight="600" fill="white" text-anchor="start">上班工具箱  /  深色</text>
+<g id="Pair" transform="translate(303 19)">
+<rect x="0" y="0" width="95" height="34" rx="17" fill="#181820" />
+<rect x="48" y="3" width="44" height="28" rx="14" fill="#253561" />
+<text x="25" y="21" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="500" fill="#ccc7ed" text-anchor="middle">单色</text>
+<text x="70" y="21" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="500" fill="#ccc7ed" text-anchor="middle">双色</text>
+<rect x="117" y="14" width="46" height="6" rx="3" fill="url(#bar)" />
+<circle cx="117" cy="17" r="12" fill="#548DFF"/>
+<circle cx="163" cy="17" r="12" fill="#CF64FF"/>
+<text x="117" y="21" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="middle">A</text>
+<text x="163" y="21" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="middle">B</text>
+<g id="BlueSwatches" transform="translate(195 0)">
+<rect x="0" y="0" width="268" height="34" rx="17" fill="#141519" />
+<circle cx="17" cy="17" r="9" fill="#548DFF"/>
+<circle cx="45" cy="17" r="9" fill="#9772FF"/>
+<circle cx="73" cy="17" r="9" fill="#F464A0"/>
+<circle cx="101" cy="17" r="9" fill="#FF854C"/>
+<circle cx="129" cy="17" r="9" fill="#17C697"/>
+<circle cx="157" cy="17" r="9" fill="#19B7DF"/>
+<circle cx="17" cy="17" r="12" fill="none" stroke="#548DFF"/>
+<text x="182" y="21" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" font-weight="400" fill="white" text-anchor="start">#548DFF</text>
+</g>
+</g>
+<text x="831" y="41" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14" font-weight="500" fill="#d2bbff" text-anchor="start">#548DFF   →   #CF64FF</text>
+<g id="Compact" transform="translate(32 95)">
+<rect x="0" y="0" width="224" height="68" rx="14" fill="#0e1016" stroke="#292d39"/>
+<path d="M135 0H14Q0 0 0 14V54Q0 68 14 68H70" fill="none" stroke="url(#rim)" stroke-width="6" filter="url(#halo)"/>
+<path d="M135 0H14Q0 0 0 14V54Q0 68 14 68H70" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+<circle cx="16.5" cy="17" r="2.5" fill="#a8c6ff"/>
+<text x="24" y="21" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#d6d9e4" text-anchor="start">距离下班</text>
+<text x="210" y="21" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#d6d9e4" text-anchor="end">下班 18:00</text>
+<text x="13" y="49" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="25" font-weight="600" fill="white" text-anchor="start">03:33:16</text>
+<rect x="14" y="59" width="196" height="3" rx="3" fill="#343d53" />
+<rect x="14" y="59" width="118.58" height="3" rx="3" fill="url(#bar)" />
+</g>
+<g id="Expanded" transform="translate(32 210)">
+<g id="edge1Bloom" clip-path="url(#edge1Clip)">
+<rect x="0" y="0" width="280" height="188" rx="18" fill="#15151b" />
+<rect x="0" y="0" width="280" height="188" rx="18" fill="none" stroke="url(#edge1)" stroke-width="72" opacity="0.38" filter="url(#edge1Soft72)"/>
+<rect x="0" y="0" width="280" height="188" rx="18" fill="none" stroke="url(#edge1)" stroke-width="30" opacity="0.56" filter="url(#edge1Soft30)"/>
+<rect x="0" y="0" width="280" height="188" rx="18" fill="none" stroke="url(#edge1)" stroke-width="13" opacity="0.72" filter="url(#edge1Soft13)"/>
+<rect x="0" y="0" width="280" height="188" rx="18" fill="none" stroke="url(#edge1)" stroke-width="5" opacity="0.65" filter="url(#edge1Soft5)"/>
+<rect x="0" y="0" width="280" height="188" rx="18" fill="url(#edge1Shade)" />
+<rect x="0.4" y="0.4" width="279.2" height="187.2" rx="18" fill="none" stroke="url(#edge1)" opacity=".17"/>
+</g>
+<circle cx="21" cy="22" r="3" fill="#a8c6ff"/>
+<text x="31" y="26" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="start">工作中</text>
+<path transform="translate(137 13) scale(.72)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5" fill="none" stroke="#a8c6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(165 13) scale(.72)" d="M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12" fill="none" stroke="#c3cce2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(193 13) scale(.72)" d="M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0" fill="none" stroke="#c3cce2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(221 13) scale(.72)" d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6" fill="none" stroke="#c3cce2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(249 13) scale(.72)" d="M9 5l7 7-7 7" fill="none" stroke="#c3cce2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="18" y="51" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#d6d9e4" text-anchor="start">距离下班</text>
+<text x="16" y="91" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="36" font-weight="600" fill="#ffffff" text-anchor="start">03:33:16</text>
+<rect x="18" y="102" width="244" height="4" rx="3" fill="#343d53" />
+<rect x="18" y="102" width="147.62" height="4" rx="3" fill="url(#bar)" />
+<text x="18" y="126" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#d6d9e4" text-anchor="start">上班 09:00  ·  预计下班 18:00</text>
+<text x="18" y="150" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#eeeef7" text-anchor="start">距下班  3h33m</text>
+<text x="18" y="172" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#d6d9e4" text-anchor="start">已工作 5h26m  ·  应勤 9h00m</text>
+</g>
+<g id="Salary" transform="translate(348 94)">
+<g id="edge2Bloom" clip-path="url(#edge2Clip)">
+<rect x="0" y="0" width="280" height="304" rx="18" fill="#15151b" />
+<rect x="0" y="0" width="280" height="304" rx="18" fill="none" stroke="url(#edge2)" stroke-width="72" opacity="0.38" filter="url(#edge2Soft72)"/>
+<rect x="0" y="0" width="280" height="304" rx="18" fill="none" stroke="url(#edge2)" stroke-width="30" opacity="0.56" filter="url(#edge2Soft30)"/>
+<rect x="0" y="0" width="280" height="304" rx="18" fill="none" stroke="url(#edge2)" stroke-width="13" opacity="0.72" filter="url(#edge2Soft13)"/>
+<rect x="0" y="0" width="280" height="304" rx="18" fill="none" stroke="url(#edge2)" stroke-width="5" opacity="0.65" filter="url(#edge2Soft5)"/>
+<rect x="0" y="0" width="280" height="304" rx="18" fill="url(#edge2Shade)" />
+<rect x="0.4" y="0.4" width="279.2" height="303.2" rx="18" fill="none" stroke="url(#edge2)" opacity=".17"/>
+</g>
+<circle cx="21" cy="22" r="3" fill="#a8c6ff"/>
+<text x="31" y="26" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="start">工作中</text>
+<path transform="translate(137 13) scale(.72)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5" fill="none" stroke="#a8c6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(165 13) scale(.72)" d="M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12" fill="none" stroke="#ecbfff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(193 13) scale(.72)" d="M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0" fill="none" stroke="#c3cce2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(221 13) scale(.72)" d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6" fill="none" stroke="#c3cce2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(249 13) scale(.72)" d="M9 5l7 7-7 7" fill="none" stroke="#c3cce2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="18" y="51" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#d6d9e4" text-anchor="start">距离下班</text>
+<text x="16" y="91" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="36" font-weight="600" fill="#ffffff" text-anchor="start">03:33:16</text>
+<rect x="18" y="102" width="244" height="4" rx="3" fill="#343d53" />
+<rect x="18" y="102" width="147.62" height="4" rx="3" fill="url(#bar)" />
+<text x="18" y="126" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#d6d9e4" text-anchor="start">上班 09:00  ·  预计下班 18:00</text>
+<text x="18" y="150" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#eeeef7" text-anchor="start">距下班  3h33m</text>
+<text x="18" y="172" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#d6d9e4" text-anchor="start">已工作 5h26m  ·  应勤 9h00m</text>
+<g id="Income" transform="translate(0 188)">
+<rect x="18" y="0" width="244" height="0.7" rx="0" fill="#ffffff" opacity=".15"/>
+<text x="18" y="20" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#d6d9e4" text-anchor="start">今日收入</text>
+<text x="83" y="20" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#ecbfff" text-anchor="start">● 实时</text>
+<text x="262" y="20" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#ccd1df" text-anchor="end">单击收起</text>
+<text x="18" y="54" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#d6d9e4" text-anchor="start">¥</text>
+<text x="32" y="57" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="26" font-weight="600" fill="url(#bar)" text-anchor="start">326</text>
+<text x="76" y="57" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">.733</text>
+<rect x="18" y="68" width="244" height="0.7" rx="0" fill="#ffffff" opacity=".15"/>
+<text x="18" y="86" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#d6d9e4" text-anchor="start">本月收入</text>
+<text x="18" y="102" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="start">¥ 5,726.733</text>
+<text x="262" y="86" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#ccd1df" text-anchor="end">发薪日 12/20</text>
+<text x="262" y="102" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="end">4 天后</text>
+</g>
+</g>
+<g id="DrawerChat" transform="translate(688 82)">
+<g id="edge3Bloom" clip-path="url(#edge3Clip)">
+<rect x="0" y="0" width="392" height="316" rx="18" fill="#15151b" />
+<rect x="0" y="0" width="392" height="316" rx="18" fill="none" stroke="url(#edge3)" stroke-width="72" opacity="0.38" filter="url(#edge3Soft72)"/>
+<rect x="0" y="0" width="392" height="316" rx="18" fill="none" stroke="url(#edge3)" stroke-width="30" opacity="0.56" filter="url(#edge3Soft30)"/>
+<rect x="0" y="0" width="392" height="316" rx="18" fill="none" stroke="url(#edge3)" stroke-width="13" opacity="0.72" filter="url(#edge3Soft13)"/>
+<rect x="0" y="0" width="392" height="316" rx="18" fill="none" stroke="url(#edge3)" stroke-width="5" opacity="0.65" filter="url(#edge3Soft5)"/>
+<rect x="0" y="0" width="392" height="316" rx="18" fill="url(#edge3Shade)" />
+<rect x="0.4" y="0.4" width="391.2" height="315.2" rx="18" fill="none" stroke="url(#edge3)" opacity=".17"/>
+</g>
+<path transform="translate(16 18) scale(.72)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5" fill="none" stroke="#a8c6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44" y="24" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14" font-weight="600" fill="white" text-anchor="start">小纸条</text>
+<text x="44" y="39" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#d6d9e4" text-anchor="start">我的 ID 48372 · 小明</text>
+<rect x="231" y="16" width="83" height="24" rx="12" fill="#ffffff" opacity=".12"/>
+<text x="273" y="32" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#fff" text-anchor="middle">＋ 新建对话</text>
+<path transform="translate(328 19) scale(.72)" d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M10 4v16" fill="none" stroke="#d2dcf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(359 19) scale(.72)" d="M6 6l12 12M18 6 6 18" fill="none" stroke="#d2dcf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="56" width="87" height="30" rx="16" fill="#ffffff" opacity=".12"/>
+<text x="59" y="75" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="white" text-anchor="middle">大字报</text>
+<rect x="107" y="56" width="87" height="30" rx="16" fill="#c1d6ff" />
+<text x="150" y="75" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#0d295c" text-anchor="middle">林晓</text>
+<rect x="198" y="56" width="87" height="30" rx="16" fill="#ffffff" opacity=".12"/>
+<text x="241" y="75" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="white" text-anchor="middle">小满</text>
+<rect x="289" y="56" width="87" height="30" rx="16" fill="#ffffff" opacity=".12"/>
+<text x="332" y="75" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="white" text-anchor="middle">阿哲</text>
+<text x="16" y="109" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#d6d9e4" text-anchor="start">林晓   ·   本地模拟</text>
+<rect x="16" y="120" width="145" height="30" rx="14" fill="#ffffff" opacity=".14"/>
+<text x="26" y="140" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="white" text-anchor="start">下午的评审提前了吗？</text>
+<text x="166" y="146" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#d6d9e4" text-anchor="start">13:50</text>
+<rect x="205" y="157" width="171" height="30" rx="14" fill="#efcaff" />
+<text x="215" y="177" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#0d295c" text-anchor="start">还是四点半，三号会议室。</text>
+<text x="171" y="183" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#d6d9e4" text-anchor="start">14:03</text>
+<rect x="16" y="194" width="182" height="30" rx="14" fill="#ffffff" opacity=".14"/>
+<text x="26" y="214" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="white" text-anchor="start">好呀，下班一起去吃火锅吗？</text>
+<text x="203" y="220" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#d6d9e4" text-anchor="start">14:12</text>
+<path transform="translate(21 238) scale(.72)" d="M7 10 12 3q3-1 3 2l-1 4h5q3 0 2 3l-2 7q-.5 2-3 2H7ZM3 10h4v11H3Z" fill="none" stroke="#d2dcf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(53 238) scale(.72)" d="M12 21 3.8 13C-2 6 6 0 12 6c6-6 14 0 8.2 7Z" fill="none" stroke="#d2dcf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(85 238) scale(.72)" d="M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M6 9l3-1-2-2m11 3-3-1 2-2M6.5 13h11a5.6 5.6 0 0 1-11 0Z" fill="none" stroke="#d2dcf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(117 238) scale(.72)" d="M3 21 7 8l9 9-13 4Zm3-9 6 6m0-13 1-3m3 6q0-4 5-3m-2 7 3-1M5 5h.1m14 13h.1" fill="none" stroke="#d2dcf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(149 238) scale(.72)" d="M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 9h2a3 3 0 0 1 0 6h-2M2 22h18M7 5V2m5 3V2" fill="none" stroke="#d2dcf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(181 238) scale(.72)" d="M2 12h20q-1 6-7 8v1H9v-1q-6-2-7-8ZM6 12V5l15-3M9 12V7l12-1m-9 6V7" fill="none" stroke="#d2dcf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(213 238) scale(.72)" d="M2 11v4q0 3 5 6m-2-8V9m3 6V7m0 6 2-2 1 2v5l-1 3m12-10v4q0 3-5 6m2-8V9m-3 6V7m0 6-2-2-1 2v5l1 3M12 4V2m-4 2L7 3m9 1 1-1" fill="none" stroke="#d2dcf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="264" width="360" height="38" rx="19" fill="#ffffff" opacity=".13"/>
+<text x="30" y="288" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#d6d9e4" text-anchor="start">写一句，回车发送…</text>
+<circle cx="356" cy="283" r="15" fill="#efcaff"/>
+<path transform="translate(348 274) scale(.72)" d="M3 4q0-1 1-.6L21 12 4 20.6Q3 21 3 20l2-8zM5 12h10" fill="none" stroke="#0d295c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="LightViolet" transform="translate(0 430)">
+<rect x="0" y="0" width="1150" height="448" rx="0" fill="#f7f9fe" />
+<text x="32" y="44" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" font-weight="600" fill="#181625" text-anchor="start">上班工具箱  /  浅色</text>
+<g id="Single" transform="translate(303 19)">
+<rect x="0" y="0" width="95" height="34" rx="17" fill="#ede9f3" />
+<rect x="3" y="3" width="44" height="28" rx="14" fill="#d6c6fe" />
+<text x="25" y="21" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="500" fill="#594b74" text-anchor="middle">单色</text>
+<text x="70" y="21" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="500" fill="#594b74" text-anchor="middle">双色</text>
+<g id="VioletSwatches" transform="translate(108 0)">
+<rect x="0" y="0" width="268" height="34" rx="17" fill="#ffffff" />
+<circle cx="17" cy="17" r="9" fill="#548DFF"/>
+<circle cx="45" cy="17" r="9" fill="#9772FF"/>
+<circle cx="73" cy="17" r="9" fill="#F464A0"/>
+<circle cx="101" cy="17" r="9" fill="#FF854C"/>
+<circle cx="129" cy="17" r="9" fill="#17C697"/>
+<circle cx="157" cy="17" r="9" fill="#19B7DF"/>
+<circle cx="45" cy="17" r="12" fill="none" stroke="#9772FF"/>
+<text x="182" y="21" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" font-weight="400" fill="#1e1a26" text-anchor="start">#9772FF</text>
+</g>
+</g>
+<text x="831" y="41" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" font-weight="500" fill="#514760" text-anchor="start">整圈内光  ·  12 秒循环</text>
+<g id="Columns" transform="translate(32 83)">
+<g id="edge4Bloom" clip-path="url(#edge4Clip)">
+<rect x="0" y="0" width="470" height="332" rx="18" fill="#fbfaff" />
+<rect x="0" y="0" width="470" height="332" rx="18" fill="none" stroke="url(#edge4)" stroke-width="72" opacity="0.2736" filter="url(#edge4Soft72)"/>
+<rect x="0" y="0" width="470" height="332" rx="18" fill="none" stroke="url(#edge4)" stroke-width="30" opacity="0.4032" filter="url(#edge4Soft30)"/>
+<rect x="0" y="0" width="470" height="332" rx="18" fill="none" stroke="url(#edge4)" stroke-width="13" opacity="0.5184" filter="url(#edge4Soft13)"/>
+<rect x="0" y="0" width="470" height="332" rx="18" fill="none" stroke="url(#edge4)" stroke-width="5" opacity="0.46799999999999997" filter="url(#edge4Soft5)"/>
+<rect x="0" y="0" width="470" height="332" rx="18" fill="url(#edge4Shade)" />
+<rect x="0.4" y="0.4" width="469.2" height="331.2" rx="18" fill="none" stroke="url(#edge4)" opacity=".17"/>
+</g>
+<path transform="translate(16 18) scale(.72)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5" fill="none" stroke="#523089" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44" y="24" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14" font-weight="600" fill="#1e1a26" text-anchor="start">小纸条</text>
+<text x="44" y="39" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#574f65" text-anchor="start">我的 ID 48372 · 小明</text>
+<rect x="309" y="16" width="83" height="24" rx="12" fill="#1e1a26" opacity=".12"/>
+<text x="351" y="32" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#1e1a26" text-anchor="middle">＋ 新建对话</text>
+<path transform="translate(406 19) scale(.72)" d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M3 10h18" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(437 19) scale(.72)" d="M6 6l12 12M18 6 6 18" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="10" y="56" width="130" height="34" rx="16" fill="#1e1a26" opacity=".12"/>
+<text x="75" y="77" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#1e1a26" text-anchor="middle">大字报</text>
+<rect x="10" y="96" width="130" height="34" rx="16" fill="#e4d9ff" />
+<text x="75" y="117" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#371e65" text-anchor="middle">林晓</text>
+<rect x="10" y="136" width="130" height="34" rx="16" fill="#1e1a26" opacity=".12"/>
+<text x="75" y="157" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#1e1a26" text-anchor="middle">小满</text>
+<rect x="10" y="176" width="130" height="34" rx="16" fill="#1e1a26" opacity=".12"/>
+<text x="75" y="197" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#1e1a26" text-anchor="middle">阿哲</text>
+<text x="166" y="73" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#574f65" text-anchor="start">林晓   ·   本地模拟</text>
+<rect x="166" y="136" width="145" height="30" rx="14" fill="#1e1a26" opacity=".14"/>
+<text x="176" y="156" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#1e1a26" text-anchor="start">下午的评审提前了吗？</text>
+<text x="316" y="162" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#574f65" text-anchor="start">13:50</text>
+<rect x="283" y="173" width="171" height="30" rx="14" fill="#e4d9ff" />
+<text x="293" y="193" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#371e65" text-anchor="start">还是四点半，三号会议室。</text>
+<text x="249" y="199" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#574f65" text-anchor="start">14:03</text>
+<rect x="166" y="210" width="182" height="30" rx="14" fill="#1e1a26" opacity=".14"/>
+<text x="176" y="230" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#1e1a26" text-anchor="start">好呀，下班一起去吃火锅吗？</text>
+<text x="353" y="236" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#574f65" text-anchor="start">14:12</text>
+<path transform="translate(171 254) scale(.72)" d="M7 10 12 3q3-1 3 2l-1 4h5q3 0 2 3l-2 7q-.5 2-3 2H7ZM3 10h4v11H3Z" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(203 254) scale(.72)" d="M12 21 3.8 13C-2 6 6 0 12 6c6-6 14 0 8.2 7Z" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(235 254) scale(.72)" d="M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M6 9l3-1-2-2m11 3-3-1 2-2M6.5 13h11a5.6 5.6 0 0 1-11 0Z" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(267 254) scale(.72)" d="M3 21 7 8l9 9-13 4Zm3-9 6 6m0-13 1-3m3 6q0-4 5-3m-2 7 3-1M5 5h.1m14 13h.1" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(299 254) scale(.72)" d="M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 9h2a3 3 0 0 1 0 6h-2M2 22h18M7 5V2m5 3V2" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(331 254) scale(.72)" d="M2 12h20q-1 6-7 8v1H9v-1q-6-2-7-8ZM6 12V5l15-3M9 12V7l12-1m-9 6V7" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(363 254) scale(.72)" d="M2 11v4q0 3 5 6m-2-8V9m3 6V7m0 6 2-2 1 2v5l-1 3m12-10v4q0 3-5 6m2-8V9m-3 6V7m0 6-2-2-1 2v5l1 3M12 4V2m-4 2L7 3m9 1 1-1" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="166" y="280" width="288" height="38" rx="19" fill="#1e1a26" opacity=".13"/>
+<text x="180" y="304" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#574f65" text-anchor="start">写一句，回车发送…</text>
+<circle cx="434" cy="299" r="15" fill="#e4d9ff"/>
+<path transform="translate(426 290) scale(.72)" d="M3 4q0-1 1-.6L21 12 4 20.6Q3 21 3 20l2-8zM5 12h10" fill="none" stroke="#371e65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="SalaryDay" transform="translate(530 83)">
+<g id="edge5Bloom" clip-path="url(#edge5Clip)">
+<rect x="0" y="0" width="280" height="304" rx="18" fill="#fbfaff" />
+<rect x="0" y="0" width="280" height="304" rx="18" fill="none" stroke="url(#edge5)" stroke-width="72" opacity="0.2736" filter="url(#edge5Soft72)"/>
+<rect x="0" y="0" width="280" height="304" rx="18" fill="none" stroke="url(#edge5)" stroke-width="30" opacity="0.4032" filter="url(#edge5Soft30)"/>
+<rect x="0" y="0" width="280" height="304" rx="18" fill="none" stroke="url(#edge5)" stroke-width="13" opacity="0.5184" filter="url(#edge5Soft13)"/>
+<rect x="0" y="0" width="280" height="304" rx="18" fill="none" stroke="url(#edge5)" stroke-width="5" opacity="0.46799999999999997" filter="url(#edge5Soft5)"/>
+<rect x="0" y="0" width="280" height="304" rx="18" fill="url(#edge5Shade)" />
+<rect x="0.4" y="0.4" width="279.2" height="303.2" rx="18" fill="none" stroke="url(#edge5)" opacity=".17"/>
+</g>
+<circle cx="21" cy="22" r="3" fill="#523089"/>
+<text x="31" y="26" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#1e1a26" text-anchor="start">工作中</text>
+<path transform="translate(137 13) scale(.72)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5" fill="none" stroke="#523089" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(165 13) scale(.72)" d="M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12" fill="none" stroke="#523089" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(193 13) scale(.72)" d="M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(221 13) scale(.72)" d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(249 13) scale(.72)" d="M9 5l7 7-7 7" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="18" y="51" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#574f65" text-anchor="start">距离下班</text>
+<text x="16" y="91" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="36" font-weight="600" fill="#1e1a26" text-anchor="start">03:33:16</text>
+<rect x="18" y="102" width="244" height="4" rx="3" fill="#d8c9f8" />
+<rect x="18" y="102" width="147.62" height="4" rx="3" fill="#6948ab" />
+<text x="18" y="126" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#574f65" text-anchor="start">上班 09:00  ·  预计下班 18:00</text>
+<text x="18" y="150" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#1e1a26" text-anchor="start">距下班  3h33m</text>
+<text x="18" y="172" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#574f65" text-anchor="start">已工作 5h26m  ·  应勤 9h00m</text>
+<g id="IncomeDay" transform="translate(0 188)">
+<rect x="18" y="0" width="244" height="0.7" rx="0" fill="#1e1a26" opacity=".15"/>
+<text x="18" y="20" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#574f65" text-anchor="start">今日收入</text>
+<text x="83" y="20" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#523089" text-anchor="start">● 实时</text>
+<text x="262" y="20" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="10" font-weight="400" fill="#574f65" text-anchor="end">单击收起</text>
+<text x="18" y="54" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#574f65" text-anchor="start">¥</text>
+<text x="32" y="57" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="26" font-weight="600" fill="#6948ab" text-anchor="start">326</text>
+<text x="76" y="57" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="26" font-weight="600" fill="#1e1a26" text-anchor="start">.733</text>
+<rect x="18" y="68" width="244" height="0.7" rx="0" fill="#1e1a26" opacity=".15"/>
+<text x="18" y="86" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#574f65" text-anchor="start">本月收入</text>
+<text x="18" y="102" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#1e1a26" text-anchor="start">¥ 5,726.733</text>
+<text x="262" y="86" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#574f65" text-anchor="end">发薪日 12/20</text>
+<text x="262" y="102" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#1e1a26" text-anchor="end">4 天后</text>
+</g>
+</g>
+<g id="ExpandedDay" transform="translate(834 83)">
+<g id="edge6Bloom" clip-path="url(#edge6Clip)">
+<rect x="0" y="0" width="280" height="188" rx="18" fill="#fbfaff" />
+<rect x="0" y="0" width="280" height="188" rx="18" fill="none" stroke="url(#edge6)" stroke-width="72" opacity="0.2736" filter="url(#edge6Soft72)"/>
+<rect x="0" y="0" width="280" height="188" rx="18" fill="none" stroke="url(#edge6)" stroke-width="30" opacity="0.4032" filter="url(#edge6Soft30)"/>
+<rect x="0" y="0" width="280" height="188" rx="18" fill="none" stroke="url(#edge6)" stroke-width="13" opacity="0.5184" filter="url(#edge6Soft13)"/>
+<rect x="0" y="0" width="280" height="188" rx="18" fill="none" stroke="url(#edge6)" stroke-width="5" opacity="0.46799999999999997" filter="url(#edge6Soft5)"/>
+<rect x="0" y="0" width="280" height="188" rx="18" fill="url(#edge6Shade)" />
+<rect x="0.4" y="0.4" width="279.2" height="187.2" rx="18" fill="none" stroke="url(#edge6)" opacity=".17"/>
+</g>
+<circle cx="21" cy="22" r="3" fill="#523089"/>
+<text x="31" y="26" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#1e1a26" text-anchor="start">工作中</text>
+<path transform="translate(137 13) scale(.72)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5" fill="none" stroke="#523089" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(165 13) scale(.72)" d="M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(193 13) scale(.72)" d="M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(221 13) scale(.72)" d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(249 13) scale(.72)" d="M9 5l7 7-7 7" fill="none" stroke="#574f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="18" y="51" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#574f65" text-anchor="start">距离下班</text>
+<text x="16" y="91" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="36" font-weight="600" fill="#1e1a26" text-anchor="start">03:33:16</text>
+<rect x="18" y="102" width="244" height="4" rx="3" fill="#d8c9f8" />
+<rect x="18" y="102" width="147.62" height="4" rx="3" fill="#6948ab" />
+<text x="18" y="126" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#574f65" text-anchor="start">上班 09:00  ·  预计下班 18:00</text>
+<text x="18" y="150" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="600" fill="#1e1a26" text-anchor="start">距下班  3h33m</text>
+<text x="18" y="172" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" font-weight="400" fill="#574f65" text-anchor="start">已工作 5h26m  ·  应勤 9h00m</text>
+</g>
+<text x="837" y="323" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14" font-weight="600" fill="#211f2a" text-anchor="start">光晕从底边向内渐淡</text>
+<text x="837" y="352" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" font-weight="400" fill="#4e4958" text-anchor="start">小卡 6 秒一圈  ·  仅左上角减速</text>
+<text x="837" y="378" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" font-weight="400" fill="#4e4958" text-anchor="start">左上角 793 ms  ·  其余各 213 ms</text>
+<text x="837" y="404" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#655d74" text-anchor="start">减少动态时直接显示终态</text>
+</g>
+<g id="Velocity" transform="translate(0 0)">
+<rect x="0" y="878" width="1150" height="258" rx="0" fill="#edf1fc" />
+<text x="32" y="934" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="20" font-weight="600" fill="#141b34" text-anchor="start">内光扩散速度</text>
+<text x="32" y="972" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14" font-weight="400" fill="#475774" text-anchor="start">高光贴住下沿，绕过两侧圆角。</text>
+<text x="32" y="1000" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14" font-weight="400" fill="#475774" text-anchor="start">余光向内铺开，在正文区域渐淡。</text>
+<text x="32" y="1066" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#5f6e88" text-anchor="start">横轴为扩散时间占比</text>
+<text x="32" y="1088" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#5f6e88" text-anchor="start">纵轴为相对平均速度的倍数</text>
+<rect x="380" y="1080" width="720" height="1" rx="0" fill="#cfd6e8" />
+<text x="360" y="1084" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#565e73" text-anchor="end">0×</text>
+<rect x="380" y="1008" width="720" height="1" rx="0" fill="#cfd6e8" />
+<text x="360" y="1012" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#565e73" text-anchor="end">1×</text>
+<rect x="380" y="936" width="720" height="1" rx="0" fill="#cfd6e8" />
+<text x="360" y="940" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#565e73" text-anchor="end">2×</text>
+<path d="M380 1080.00L383 1079.33L386 1078.39L389 1077.21L392 1075.80L395 1074.18L398 1072.34L401 1070.32L404 1068.12L407 1065.75L410 1063.23L413 1060.57L416 1057.78L419 1054.87L422 1051.85L425 1048.74L428 1045.55L431 1042.28L434 1038.94L437 1035.55L440 1032.12L443 1028.66L446 1025.17L449 1021.66L452 1018.15L455 1014.64L458 1011.14L461 1007.65L464 1004.19L467 1000.77L470 997.39L473 994.05L476 990.77L479 987.55L482 984.39L485 981.31L488 978.31L491 975.40L494 972.57L497 969.84L500 967.21L503 964.69L506 962.27L509 959.97L512 957.78L515 955.72L518 953.77L521 951.96L524 950.27L527 948.71L530 947.29L533 946.01L536 944.86L539 943.85L542 942.99L545 942.26L548 941.68L551 941.24L554 940.95L557 940.80L560 940.79L563 940.92L566 941.20L569 941.62L572 942.17L575 942.87L578 943.70L581 944.67L584 945.77L587 947.00L590 948.35L593 949.83L596 951.44L599 953.15L602 954.99L605 956.93L608 958.98L611 961.13L614 963.37L617 965.71L620 968.13L623 970.63L626 973.21L629 975.85L632 978.56L635 981.33L638 984.14L641 986.99L644 989.88L647 992.80L650 995.74L653 998.69L656 1001.61L659 1004.44L662 1007.17L665 1009.80L668 1012.32L671 1014.72L674 1017.00L677 1019.15L680 1021.17L683 1023.04L686 1024.76L689 1026.32L692 1027.72L695 1028.94L698 1029.97L701 1030.82L704 1031.45L707 1031.88L710 1032.09L713 1032.06L716 1031.79L719 1031.27L722 1030.48L725 1029.41L728 1028.15L731 1026.87L734 1025.58L737 1024.28L740 1022.99L743 1021.69L746 1020.39L749 1019.09L752 1017.80L755 1016.52L758 1015.25L761 1013.98L764 1012.73L767 1011.50L770 1010.28L773 1009.09L776 1007.91L779 1006.75L782 1005.62L785 1004.52L788 1003.44L791 1002.39L794 1001.37L797 1000.38L800 999.42L803 998.50L806 997.61L809 996.76L812 995.95L815 995.17L818 994.44L821 993.74L824 993.09L827 992.48L830 991.91L833 991.39L836 990.91L839 990.48L842 990.09L845 989.75L848 989.46L851 989.21L854 989.01L857 988.87L860 988.77L863 988.72L866 988.72L869 988.77L872 988.87L875 989.02L878 989.22L881 989.47L884 989.77L887 990.12L890 990.52L893 990.97L896 991.47L899 992.02L902 992.62L905 993.26L908 993.95L911 994.70L914 995.48L917 996.32L920 997.20L923 998.12L926 999.09L929 1000.10L932 1001.16L935 1002.26L938 1003.39L941 1004.57L944 1005.79L947 1007.04L950 1008.33L953 1009.66L956 1011.02L959 1012.41L962 1013.84L965 1015.29L968 1016.78L971 1018.29L974 1019.82L977 1021.38L980 1022.97L983 1024.57L986 1026.20L989 1027.84L992 1029.49L995 1031.16L998 1032.84L1001 1034.54L1004 1036.23L1007 1037.94L1010 1039.65L1013 1041.36L1016 1043.07L1019 1044.77L1022 1046.47L1025 1048.17L1028 1049.85L1031 1051.52L1034 1053.17L1037 1054.81L1040 1056.42L1043 1058.02L1046 1059.59L1049 1061.12L1052 1062.63L1055 1064.11L1058 1065.54L1061 1066.94L1064 1068.29L1067 1069.60L1070 1070.85L1073 1072.06L1076 1073.21L1079 1074.30L1082 1075.33L1085 1076.29L1088 1077.18L1091 1078.01L1094 1078.75L1097 1079.42L1100 1080.00L1100 1080H380Z" fill="url(#Area)"/>
+<path d="M380 1080.00L383 1079.33L386 1078.39L389 1077.21L392 1075.80L395 1074.18L398 1072.34L401 1070.32L404 1068.12L407 1065.75L410 1063.23L413 1060.57L416 1057.78L419 1054.87L422 1051.85L425 1048.74L428 1045.55L431 1042.28L434 1038.94L437 1035.55L440 1032.12L443 1028.66L446 1025.17L449 1021.66L452 1018.15L455 1014.64L458 1011.14L461 1007.65L464 1004.19L467 1000.77L470 997.39L473 994.05L476 990.77L479 987.55L482 984.39L485 981.31L488 978.31L491 975.40L494 972.57L497 969.84L500 967.21L503 964.69L506 962.27L509 959.97L512 957.78L515 955.72L518 953.77L521 951.96L524 950.27L527 948.71L530 947.29L533 946.01L536 944.86L539 943.85L542 942.99L545 942.26L548 941.68L551 941.24L554 940.95L557 940.80L560 940.79L563 940.92L566 941.20L569 941.62L572 942.17L575 942.87L578 943.70L581 944.67L584 945.77L587 947.00L590 948.35L593 949.83L596 951.44L599 953.15L602 954.99L605 956.93L608 958.98L611 961.13L614 963.37L617 965.71L620 968.13L623 970.63L626 973.21L629 975.85L632 978.56L635 981.33L638 984.14L641 986.99L644 989.88L647 992.80L650 995.74L653 998.69L656 1001.61L659 1004.44L662 1007.17L665 1009.80L668 1012.32L671 1014.72L674 1017.00L677 1019.15L680 1021.17L683 1023.04L686 1024.76L689 1026.32L692 1027.72L695 1028.94L698 1029.97L701 1030.82L704 1031.45L707 1031.88L710 1032.09L713 1032.06L716 1031.79L719 1031.27L722 1030.48L725 1029.41L728 1028.15L731 1026.87L734 1025.58L737 1024.28L740 1022.99L743 1021.69L746 1020.39L749 1019.09L752 1017.80L755 1016.52L758 1015.25L761 1013.98L764 1012.73L767 1011.50L770 1010.28L773 1009.09L776 1007.91L779 1006.75L782 1005.62L785 1004.52L788 1003.44L791 1002.39L794 1001.37L797 1000.38L800 999.42L803 998.50L806 997.61L809 996.76L812 995.95L815 995.17L818 994.44L821 993.74L824 993.09L827 992.48L830 991.91L833 991.39L836 990.91L839 990.48L842 990.09L845 989.75L848 989.46L851 989.21L854 989.01L857 988.87L860 988.77L863 988.72L866 988.72L869 988.77L872 988.87L875 989.02L878 989.22L881 989.47L884 989.77L887 990.12L890 990.52L893 990.97L896 991.47L899 992.02L902 992.62L905 993.26L908 993.95L911 994.70L914 995.48L917 996.32L920 997.20L923 998.12L926 999.09L929 1000.10L932 1001.16L935 1002.26L938 1003.39L941 1004.57L944 1005.79L947 1007.04L950 1008.33L953 1009.66L956 1011.02L959 1012.41L962 1013.84L965 1015.29L968 1016.78L971 1018.29L974 1019.82L977 1021.38L980 1022.97L983 1024.57L986 1026.20L989 1027.84L992 1029.49L995 1031.16L998 1032.84L1001 1034.54L1004 1036.23L1007 1037.94L1010 1039.65L1013 1041.36L1016 1043.07L1019 1044.77L1022 1046.47L1025 1048.17L1028 1049.85L1031 1051.52L1034 1053.17L1037 1054.81L1040 1056.42L1043 1058.02L1046 1059.59L1049 1061.12L1052 1062.63L1055 1064.11L1058 1065.54L1061 1066.94L1064 1068.29L1067 1069.60L1070 1070.85L1073 1072.06L1076 1073.21L1079 1074.30L1082 1075.33L1085 1076.29L1088 1077.18L1091 1078.01L1094 1078.75L1097 1079.42L1100 1080.00" fill="none" stroke="url(#Speed)" stroke-linejoin="round" stroke-width="3.5"/>
+<rect x="380" y="1080" width="1" height="0.01" rx="0" fill="#a4abce" />
+<circle cx="380" cy="1080" r="7" fill="#ffffff"/>
+<circle cx="380" cy="1080" r="4.5" fill="#4769ee"/>
+<text x="380" y="1064" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" font-weight="600" fill="#383966" text-anchor="middle">起步</text>
+<text x="380" y="1106" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#565e73" text-anchor="middle">0%</text>
+<rect x="558.704" y="940.7736254202205" width="1" height="139.22637457977953" rx="0" fill="#a4abce" />
+<circle cx="558.704" cy="940.7736254202205" r="7" fill="#ffffff"/>
+<circle cx="558.704" cy="940.7736254202205" r="4.5" fill="#4769ee"/>
+<text x="558.704" y="924.7736254202205" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" font-weight="600" fill="#383966" text-anchor="middle">1.93×</text>
+<text x="558.704" y="1106" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#565e73" text-anchor="middle">25%</text>
+<rect x="711.1279999999999" y="1032.1053085508456" width="1" height="47.89469144915438" rx="0" fill="#a4abce" />
+<circle cx="711.1279999999999" cy="1032.1053085508456" r="7" fill="#ffffff"/>
+<circle cx="711.1279999999999" cy="1032.1053085508456" r="4.5" fill="#924bdd"/>
+<text x="711.1279999999999" y="1016.1053085508456" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" font-weight="600" fill="#383966" text-anchor="middle">0.67×</text>
+<text x="711.1279999999999" y="1106" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#565e73" text-anchor="middle">46%</text>
+<rect x="864.488" y="988.7128417661427" width="1" height="91.28715823385733" rx="0" fill="#a4abce" />
+<circle cx="864.488" cy="988.7128417661427" r="7" fill="#ffffff"/>
+<circle cx="864.488" cy="988.7128417661427" r="4.5" fill="#924bdd"/>
+<text x="864.488" y="972.7128417661427" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" font-weight="600" fill="#383966" text-anchor="middle">1.27×</text>
+<text x="864.488" y="1106" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#565e73" text-anchor="middle">67%</text>
+<rect x="1100" y="1080" width="1" height="0.01" rx="0" fill="#a4abce" />
+<circle cx="1100" cy="1080" r="7" fill="#ffffff"/>
+<circle cx="1100" cy="1080" r="4.5" fill="#924bdd"/>
+<text x="1100" y="1064" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" font-weight="600" fill="#383966" text-anchor="middle">回落</text>
+<text x="1100" y="1106" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" font-weight="400" fill="#565e73" text-anchor="middle">100%</text>
+</g>
+</svg>

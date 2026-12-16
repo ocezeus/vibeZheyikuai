@@ -1,0 +1,1364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上班工具箱 · 双色渐变光</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#06070b; --fg:#f6f7fb; --sub:#aeb3be; --dim:#868c99; --line:#292b32;
+  --panel:#141519; --hover:#25272e; --accent:#a8c7ff; --active:#203859;
+  --rim:#ffffff1f; --pill:#0e1016; --bar:#31343b;
+}
+:root.light{
+  color-scheme:light;
+  --bg:#f7f9fe; --fg:#161b25; --sub:#505969; --dim:#606a7c; --line:#e3e6ee;
+  --panel:#fff; --hover:#edf1fb; --accent:#1255c5; --active:#e2edff;
+  --rim:#17253d24; --pill:#fff; --bar:#d7dfef;
+}
+
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none;padding:0;border:none;border-radius:32px;cursor:pointer}
+button:hover{background:var(--hover);color:var(--fg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.row,header,nav,.brand,.tools,.top,.meta,.identity,#compose,.strip,.controls{display:flex;align-items:center}
+.row,.meta,header,.top{justify-content:space-between}
+header{height:82px;padding:0 4%;color:var(--sub)}
+.brand{gap:11px;font-weight:600;color:var(--fg);font-size:20px;letter-spacing:.04em}
+.tools{gap:4px}
+.tools button,dialog .close,.tools select{height:38px;width:38px}
+#date{margin-right:12px;font-size:14px}
+#date:after{content:"";border-right:1px solid var(--line);margin-left:20px}
+#zoom{width:auto;background:var(--panel);border:0;border-radius:28px;padding:0 10px;font-size:13px}
+main{position:relative;min-height:calc(100svh - 210px);overflow:clip}
+#anchor{position:absolute;transform-origin:0 0;transition:left .32s ease,top .32s ease,transform .32s ease}
+#anchor.dragging{transition:none}
+#card,#note{position:absolute;top:0;right:0;font-size:12px;color:var(--fg);font-variant-numeric:tabular-nums}
+#card{width:224px;height:68px;user-select:none;transition:width .15s cubic-bezier(.22,.76,.36,1)}
+#card.open{width:280px;height:188px}
+#card.open.salary{height:304px}
+#face,#compact,#note{border-radius:18px}
+#face,#note{overflow:hidden;background:var(--pill);box-shadow:inset 0 0 0 1px var(--rim);isolation:isolate}
+#face{position:absolute;right:0;top:0;width:100%;height:68px;opacity:0;pointer-events:none;transition:height .15s cubic-bezier(.22,.76,.36,1),opacity .12s}
+.open #face{height:188px;opacity:1;pointer-events:auto}
+.open.salary #face{height:304px}
+.open.pay-change #face{transition:height .3s cubic-bezier(.55,.1,.85,.55)}
+.open.salary.pay-change #face{transition:height .43s cubic-bezier(.22,.76,.36,1)}
+#compact{display:block;position:absolute;top:0;right:0;width:224px;height:68px;border-radius:14px;text-align:left;transition:opacity .14s;isolation:isolate;touch-action:none}
+#compact:hover{background:none}
+.open #compact{opacity:0;pointer-events:none}
+#energy{position:absolute;left:-44px;top:-44px;width:312px;height:156px;pointer-events:none;z-index:-1}
+#compact .row{position:absolute;inset:7px 14px auto;height:20px;color:var(--sub);font-size:12px}
+.status{display:flex;align-items:center;gap:7px}
+.status:before,.live:before,.unread:after{content:"";width:6px;height:6px;border-radius:50%;background:#7dc4ff;box-shadow:0 0 7px #579fff88;flex:none}
+#compact .status{gap:5px}
+#compact .status:before{width:5px;height:5px}
+.time{line-height:1;letter-spacing:.005em;white-space:nowrap;font-weight:550}
+.time span{display:inline-block;font-weight:400;margin:0 .055em;color:var(--sub);transform:translateY(-.06em)}
+#compact .time{position:absolute;left:13px;top:26px;font-size:25px}
+.bar{position:relative;height:4px;width:100%;border-radius:12px;background:#99b7ee32}
+#compact .bar{position:absolute;top:59px;left:14px;width:196px;height:3px}
+.bar i{display:block;height:100%;width:var(--work);background:linear-gradient(95deg,#5288ff,#88d9ff);border-radius:inherit;box-shadow:0 0 8px #5493ff66;position:relative;overflow:hidden}
+.bar i:after,#amount:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#f1fdff 50%,transparent 70%);animation:pass 3.4s ease-in-out infinite alternate}
+@keyframes pass{from{transform:translateX(-68%)}to{transform:translateX(68%)}}
+#details{position:absolute;top:0;right:0;width:280px;height:188px;padding:12px 18px;display:grid;grid-template-rows:20px 18px 34px 4px 18px 18px 16px;gap:6px;align-items:center;cursor:grab;touch-action:none}
+#details:active{cursor:grabbing}
+.top{margin-right:-8px}
+.top .status{font-weight:600}
+.controls{gap:4px}
+.controls button,.identity button{width:24px;height:24px;position:relative;color:var(--sub)}
+.controls button:hover,.identity button:hover,.top button[aria-expanded=true]{background:var(--rim);color:var(--fg)}
+.controls svg{width:17px;height:17px}
+.unread:after{position:absolute;right:1px;top:1px;width:5px;height:5px}
+.light .bar{background:#bbc9e0a3}
+#details .time{font-size:36px;margin:-4px 0 0 -1px}
+#details>div:not(.time,.top),small,#compact .row{color:color-mix(in srgb,var(--fg) 78%,transparent)}
+#details .time+.bar{margin-top:0}
+#rest{font-weight:600}
+#extra{font-size:11px}
+.wash{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#face:after,#note:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+#salary{position:absolute;top:188px;left:18px;right:18px;height:116px;border-top:1px solid var(--rim);padding-top:8px}
+#salary .row:first-child{height:16px;gap:9px}
+.live{font-size:10px;border-radius:15px;display:flex;align-items:center;gap:4px;padding:0 6px}
+.live:before{background:currentColor;width:4px;height:4px}
+#hidePay{margin-left:auto;font-size:10px;color:var(--sub);padding:2px 6px}
+#money{height:43px;display:flex;gap:4px;align-items:center;font-weight:600;white-space:nowrap}
+#amount,#fraction{font-size:26px;line-height:1.2;letter-spacing:-.025em}
+#amount{position:relative;color:transparent;overflow:hidden}
+#amount:after{content:attr(data-num);background:linear-gradient(100deg,transparent 36%,var(--fg) 50%,transparent 64%) 150% 0/300% 100%;background-clip:text;animation:glint 6.5s linear infinite}
+@keyframes glint{to{background-position:-50% 0}}
+#fraction{margin-left:-4px}
+.meta{border-top:1px solid var(--rim);padding-top:5px}
+.meta div:last-child{text-align:right}
+.meta small,.meta b{display:block}
+.meta b{font-weight:600}
+.meta small{font-size:10.5px}
+.light .bar i{background:linear-gradient(90deg,#579dff,#165bed)}
+.light .status:before{background:#2264df}
+.open #details>*{animation:rise .19s both;animation-delay:var(--delay,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#salary>*{opacity:0;transform:translateY(6px);transition:opacity .14s,transform .14s}
+#salary>:nth-child(2){transition-duration:.15s;transition-delay:.03s}
+#salary>:last-child{transition-duration:.16s;transition-delay:.07s}
+.salary #salary>*{opacity:1;transform:none;transition-duration:.18s}
+.salary #salary>:nth-child(2){transition-duration:.22s;transition-delay:.06s}
+.salary #salary>:last-child{transition-duration:.22s;transition-delay:.14s}
+#note{width:392px;right:294px;height:124px;opacity:0;transform:translateX(10px);visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .18s}
+#note.visible{opacity:1;visibility:visible;transform:none;transition:height .32s cubic-bezier(.2,.8,.35,1),opacity .3s,transform .3s}
+#note.columns{width:470px;height:332px}
+#note.onRight{right:auto;left:14px;transform:translateX(-10px)}
+#note.stacked{transform:translateY(-10px)}
+#note.onRight.visible,#note.stacked.visible{transform:none}
+.identity{height:56px;gap:8px;padding:0 14px}
+
+.identity strong{font-size:14px;font-weight:600}
+.identity small{display:block;font-size:10px}
+.identity .spacer{flex:1}
+#newChat{width:auto;padding:0 9px;font-size:11px;background:var(--rim);color:var(--fg);gap:3px}
+#contacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0 16px}
+#contacts button{position:relative;background:var(--rim);height:30px;white-space:nowrap;overflow:hidden}
+
+#contacts button:hover{box-shadow:inset 0 0 0 1px var(--sub)}
+#contacts .unread:after{top:9px;right:9px}
+.columns #contacts{position:absolute;top:56px;bottom:10px;width:150px;grid-template-columns:1fr;align-content:start;overflow:auto;gap:6px;padding:0 10px}
+.columns #contacts button{height:34px}
+.columns #thread{left:150px;top:56px}
+#thread{position:absolute;left:0;right:0;top:var(--thread-top,92px);bottom:0;display:flex;flex-direction:column;padding:0 16px 14px}
+#empty{margin:auto;color:var(--sub);text-align:center;font-size:11.5px}
+#chat{min-height:0;flex:1;display:flex;flex-direction:column}
+#room{height:24px;display:flex;align-items:center;font-size:11px;gap:8px;color:var(--sub)}
+#room b{color:var(--fg);font-size:12px}
+#history{flex:1;min-height:0;overflow:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:6px;padding:2px 0}
+.message{display:flex;align-items:end;gap:6px}
+.message:first-child{margin-top:auto}
+.message span{padding:6px 11px;background:var(--rim);border-radius:14px 14px 14px 4px;max-width:82%;overflow-wrap:anywhere}
+.message.mine{flex-direction:row-reverse}
+.mine span{border-radius:14px 14px 4px}
+.message time{font-size:10px;color:var(--sub)}
+.message.sent{animation:rise .24s both}
+.strip{gap:4px;height:34px;flex:none}
+.strip button{color:var(--sub);width:28px;height:28px}
+.strip button:hover{background:var(--rim);color:var(--accent)}
+.light #amount:after{opacity:.66}
+.light #contacts button[aria-pressed=true]{background:var(--accent);color:white}
+.light #face,.light #note{--rim:color-mix(in srgb,var(--accent) 10%,transparent)}
+.light .mine span,.light #send{background:color-mix(in srgb,var(--tint) 26%,white)}
+#compose{background:var(--rim);border-radius:20px;padding:4px 5px 4px 14px}
+#compose input{min-width:0;flex:1;background:none;border:none;font-size:12px;outline:none}
+#text::placeholder{color:var(--sub)}
+#compose:focus-within{box-shadow:inset 0 0 0 1px var(--accent)}
+#send{width:30px;height:30px}
+footer{display:grid;justify-items:center;gap:14px;padding-bottom:20px}
+#hint{margin:0;color:var(--sub);font-size:13px;min-height:20px;text-align:center}
+nav{padding:5px;border-radius:36px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--rim);gap:3px}
+nav button{height:40px;padding:0 16px;font-size:14px;gap:7px;color:var(--sub)}
+nav [aria-pressed=true]{color:var(--accent);background:var(--active)}
+nav #demo{padding:0 16px;margin-left:6px;background:var(--fg);color:var(--bg)}
+dialog{width:min(370px,92%);padding:22px;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:26px}
+dialog::backdrop{background:#06071588;backdrop-filter:blur(10px)}
+h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;font-size:18px}
+dialog input,dialog select{display:block;border:1px solid var(--line);background:var(--bg);height:40px;padding:0 10px;width:100%;border-radius:10px;margin:5px 0 12px}
+dialog label{flex:1;font-size:13px}
+dialog .row{gap:12px}
+.primary{border-radius:24px;background:var(--accent);color:var(--bg);padding:10px 18px;display:flex;margin-left:auto}
+#calendarList .row{padding:6px 0;border-bottom:1px solid var(--line)}
+#calendarList button{margin-left:auto}
+#calendarList{max-height:24vh;overflow:auto;margin-bottom:16px}
+#refresh.busy svg{animation:spin .68s ease}
+@keyframes spin{to{transform:rotate(360deg)}}
+#history{overscroll-behavior:contain}
+#date{font-variant-numeric:tabular-nums}
+#card.open .controls button:hover svg{transform:scale(1.1)}
+
+body.paused .bar i:after,body.paused #amount:after{animation-play-state:paused}
+@media(max-width:720px){
+  main{min-height:calc(100svh - 192px)}
+  nav button{padding:0 10px;gap:3px;font-size:12px}
+  .tools button,.tools select{width:32px}
+  nav{gap:0}
+}
+@media(max-width:370px){
+  header{padding:0 8px}
+  .tools{gap:0}
+  #zoom{font-size:12px;padding:0 3px;max-width:68px}
+  .brand{font-size:15px}
+}
+
+/* 展开面板共用主色和明暗层次，双色时在进度、收入和纸条中加入第二色。 */
+#face,#note{--sub:color-mix(in srgb,var(--fg) 73%,var(--tint) 9%);--rim:color-mix(in srgb,var(--accent) 15%,transparent)}
+#face .bar{background:var(--rail)}
+#face .bar i{background:linear-gradient(90deg,var(--progress),var(--accent));box-shadow:0 0 7px color-mix(in srgb,var(--tint) 42%,transparent)}
+#face .bar i:after{background:linear-gradient(105deg,transparent 30%,#ffffffd1 50%,transparent 70%)}
+.light #face .bar i:after{opacity:.48}
+#face .status:before,.unread:after{background:var(--accent);box-shadow:0 0 6px var(--tint)}
+#notesBtn[aria-expanded=true],#payBtn[aria-expanded=true],#notesBtn.unread,.identity>svg{color:var(--accent)}
+#contacts button[aria-pressed=true],.mine span,#send{background:var(--chip);color:var(--chip-text)}
+#amount{background:linear-gradient(105deg,var(--tint-icon),var(--accent),var(--fg));background-clip:text}
+.live{color:var(--accent);background:var(--rim)}
+.live:before{box-shadow:0 0 5px var(--tint)}
+#face:after,#note:after{box-shadow:inset 0 0 0 .55px color-mix(in srgb,var(--fg) 9%,transparent)}
+.palette,#swatches,.scheme,.pick{display:flex;align-items:center}
+.palette,.scheme{padding:4px;border-radius:28px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--rim)}
+
+#swatches{gap:5px}
+#swatches button,.pick{width:27px;height:27px;position:relative;border-radius:50%;cursor:pointer;justify-content:center}
+#swatches button:before{content:"";width:20px;height:20px;border-radius:50%;background:var(--swatch)}
+#swatches button[aria-pressed=true],.pick.selected{box-shadow:inset 0 0 0 1.5px var(--accent)}
+#swatches button:hover,.pick:hover{background:var(--hover)}
+.pick{background:var(--active);color:var(--accent)}
+#custom{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+#hex{color:var(--fg);font:14px Consolas,monospace;background:none;border:0;border-left:1px solid var(--line);padding:3px 0 3px 11px;width:70px;text-transform:uppercase}
+#hex[aria-invalid=true]{text-decoration:underline wavy #ef795b}
+.scheme{gap:2px}
+.scheme button{width:32px;height:32px}
+.scheme button[aria-pressed=true]{color:var(--accent);background:var(--active)}
+@media(max-width:440px){
+  header{padding:6px 10px}
+  .tools{gap:1px}
+  #zoom{font-size:12px;padding:0 4px;max-width:67px}
+  #swatches{gap:3px}
+  #swatches button{width:25px;height:25px}
+  #swatches button:before{width:18px;height:18px}
+}
+@media(max-width:356px){.brand svg{display:none}.tools button{width:28px}#swatches{gap:1px}}
+
+
+/* A / B 决定预设、取色器和 HEX 框正在编辑哪一个端点。 */
+.palette{padding:5px 12px 5px 5px;gap:14px}
+.lighting,.editColor,.modes,#ends{display:flex;align-items:center}
+.lighting,.editColor{gap:10px}
+.modes{gap:2px}
+.modes button{font-size:13px;padding:0 12px;height:31px}
+.modes button[aria-pressed=true]{background:var(--active);color:var(--accent)}
+#ends{position:relative;gap:22px;isolation:isolate}
+#ends:before{content:"";position:absolute;left:12px;right:12px;height:7px;background:linear-gradient(90deg,var(--a),var(--b));z-index:-1}
+#ends button{width:24px;height:24px;font:600 12px "Segoe UI",sans-serif;background:var(--a);color:var(--a-ink);box-shadow:inset 0 0 0 1px #8884}
+#ends #second{background:var(--b);color:var(--b-ink)}
+#ends button[aria-pressed=true]{outline:1.5px solid var(--fg);outline-offset:2px}
+#ends button:focus-visible{box-shadow:0 0 0 4px var(--tint-icon)}
+#ends button:hover{transform:scale(1.07)}
+.editColor{border-left:1px solid var(--line);padding-left:10px}
+.dual #face .bar i{background:linear-gradient(95deg,var(--progress),var(--end-progress))}
+.dual #amount{background-image:linear-gradient(105deg,var(--tint-icon),var(--end-accent),var(--fg))}
+.dual #send,.dual .mine span{background:var(--end-chip);color:var(--end-ink)}
+.dual .identity>svg,.dual #payBtn[aria-expanded=true]{color:var(--end-accent)}
+.dual .live{color:var(--end-accent)}
+.dual .live:before{box-shadow:0 0 5px var(--end-accent)}
+nav #replay{border-left:1px solid var(--line);border-radius:0;padding-left:16px}
+nav #replay:hover{border-radius:24px}
+nav #replay:disabled{opacity:.48;cursor:default}
+@media(max-width:1330px){#date{display:none}}
+@media(max-width:1070px){
+  header{height:112px;flex-wrap:wrap;padding:7px 3%}
+  .palette{order:3;margin:2px auto}
+  .tools{margin-left:auto}
+  .brand{font-size:16px;gap:6px;white-space:nowrap}
+  .brand svg{width:28px}
+  header:after{content:"";flex-basis:100%;height:0;order:2}
+}
+@media(max-width:760px){
+  nav button{padding:0 9px;font-size:12px}
+  nav #replay{padding-left:9px}
+  nav #demo{margin-left:0;padding:0 10px}
+}
+@media(max-width:580px){
+  header{height:154px;padding:5px 9px}
+  .palette{flex-direction:column;gap:8px;border-radius:21px;padding:6px 11px}
+  .editColor{border:0;padding:0}
+  .lighting{gap:24px}
+  .modes button{height:27px}
+  nav button,nav #demo{flex-direction:column;width:min(15.5vw,66px);height:48px;font-size:11px;padding:0;gap:2px}
+  nav #replay{padding:0;border:0}
+  nav #demo{width:36px;height:36px;margin:0 4px}
+  #demo span{display:none}
+  #hint{font-size:12px}
+}
+@media(max-width:370px){
+  nav button{width:15.3vw;font-size:10px}
+  .tools{gap:0}
+  .palette{padding:6px 7px}
+  .editColor{gap:6px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{transition:none!important;animation:none!important} #card.open .controls button:hover svg{transform:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <defs>
+        <linearGradient id="blue" x2=".75" y2="1"><stop stop-color="#72e3ff"/><stop offset=".56" stop-color="#428cff"/><stop offset="1" stop-color="#7754ff"/></linearGradient>
+        <linearGradient id="red" x2=".6" y2="1"><stop stop-color="#ffb466"/><stop offset=".55" stop-color="#ff5261"/><stop offset="1" stop-color="#eb55d4"/></linearGradient>
+        <linearGradient id="green" x2=".4" y2="1"><stop stop-color="#99f98e"/><stop offset=".5" stop-color="#18d68e"/><stop offset="1" stop-color="#00bfae"/></linearGradient>
+        <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fffb8e"/><stop offset=".5" stop-color="#ffcb2d"/><stop offset="1" stop-color="#ff8038"/></linearGradient>
+      </defs>
+      <path fill="url(#blue)" d="M1 10A9 9 0 0 1 10 1h2q5 0 5 5v11H6q-5 0-5-5z"/>
+      <circle cx="27" cy="9" r="8" fill="url(#red)"/>
+      <path fill="url(#gold)" d="M1 28a9 9 0 0 1 9-9h7v11q0 5-5 5h-2a9 9 0 0 1-9-7"/>
+      <path fill="url(#green)" d="M19 19h11q5 0 5 5v2a9 9 0 0 1-9 9h-2q-5 0-5-5z"/>
+    </svg>上班工具箱
+  </div>
+
+  <div class="palette" role="group" aria-label="展开卡片配色">
+    <div class="lighting">
+      <div class="modes" role="group" aria-label="光晕模式">
+        <button id="mono" aria-pressed="false">单色</button>
+        <button id="dual" aria-pressed="true">双色</button>
+      </div>
+      <div id="ends" role="group" aria-label="选择要修改的渐变色">
+        <button id="first" aria-label="编辑第一种颜色" aria-pressed="true">A</button>
+        <button id="second" aria-label="编辑第二种颜色" aria-pressed="false">B</button>
+      </div>
+    </div>
+    <div class="editColor">
+      <div id="swatches"></div>
+      <label id="picker" class="pick" title="自定义颜色">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m12 7 5-5a3.5 3.5 0 0 1 5 5l-5 5M10 5l9 9M11 7l-8 9v3l-1 3 3-1h3l9-9"/></svg>
+        <input id="custom" type="color" aria-label="自定义颜色">
+      </label>
+      <input id="hex" type="text" maxlength="7" spellcheck="false" aria-label="十六进制颜色" title="输入颜色，例如 #548DFF">
+    </div>
+  </div>
+  <div class="tools">
+    <span id="date"></span>
+    <select id="zoom" aria-label="预览比例"><option value="auto">自适应</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select>
+    <button id="calendar" aria-label="今日日程" data-icon="calendar"></button>
+    <button id="motion" aria-label="暂停光效" data-icon="pause"></button>
+    <div class="scheme" role="group" aria-label="外观">
+      <button id="day" aria-label="浅色模式" data-icon="sun"></button>
+      <button id="night" aria-label="深色模式" data-icon="moon"></button>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="anchor">
+    <section id="card" aria-label="工时悬浮卡">
+      <button id="compact" aria-label="展开工时卡">
+        <canvas id="energy" aria-hidden="true"></canvas>
+        <span class="row"><span class="status label">距离下班</span><span id="target"></span></span>
+        <span class="time"></span>
+        <span class="bar"><i></i></span>
+      </button>
+      <div id="face" inert>
+        <canvas id="cardLight" class="wash" aria-hidden="true"></canvas>
+        <div id="details">
+          <div class="top" style="--delay:15ms">
+            <span class="status" id="status"></span>
+            <div class="controls">
+              <button id="notesBtn" data-icon="plane" aria-label="小纸条" aria-expanded="false" aria-controls="note"></button>
+              <button id="payBtn" data-icon="yen" aria-label="工资条" aria-expanded="false" aria-controls="salary"></button>
+              <button id="settings" data-icon="settings" aria-label="工作设置"></button>
+              <button id="refresh" data-icon="refresh" aria-label="刷新模拟数据"></button>
+              <button id="fold" data-icon="chevron" aria-label="收起卡片"></button>
+            </div>
+          </div>
+          <div class="label" style="--delay:70ms">距离下班</div>
+          <div class="time" role="timer"></div>
+          <div class="bar"><i></i></div>
+          <div id="shift" style="--delay:125ms"></div>
+          <div id="rest" style="--delay:180ms"></div>
+          <div id="extra" style="--delay:235ms"></div>
+        </div>
+        <section id="salary" inert>
+          <div class="row"><span>今日收入</span><span class="live">实时</span><button id="hidePay">单击收起</button></div>
+          <div id="money">¥ <span id="amount"></span><span id="fraction"></span></div>
+          <div class="meta">
+            <div><small>本月收入</small><b id="total"></b></div>
+            <div><small id="payday"></small><b id="days"></b></div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <aside id="note" aria-label="小纸条" inert>
+      <canvas id="noteLight" class="wash" aria-hidden="true"></canvas>
+      <div class="identity">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="var(--accent)" d="M2 11Q.3 10 2 9L20 2Q23 1 22 4L15 22Q14 24 13 22L9 15Z"/>
+          <path fill="var(--tint-icon)" d="M9 15 21 3l-7 19q-.5 1-1 0Z"/>
+        </svg>
+        <div><strong>小纸条</strong><small id="nickname">我的 ID 48372 · 小明</small></div>
+        <span class="spacer"></span>
+        <button id="newChat" data-icon="plus">新建对话</button>
+        <button id="layout" data-icon="columns" aria-label="切换纸条布局"></button>
+        <button id="closeNote" data-icon="close" aria-label="关闭纸条"></button>
+      </div>
+      <div id="contacts"></div>
+      <div id="thread">
+        <div id="empty">选择一个对话，开始写纸条</div>
+        <div id="chat" hidden>
+          <div id="room"><b id="name"></b><small id="roomInfo"></small></div>
+          <div id="history"></div>
+          <div id="emoji" class="strip"></div>
+          <form id="compose">
+            <input id="text" placeholder="写一句，回车发送…" aria-label="纸条内容" maxlength="100" autocomplete="off">
+            <button id="send" aria-label="模拟发送" data-icon="send"></button>
+          </form>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer>
+  <p id="hint" role="status"></p>
+  <nav aria-label="预览卡片状态">
+    <button data-mode="mini" data-icon="mini">小卡片</button>
+    <button data-mode="open" data-icon="expand">大卡片</button>
+    <button data-mode="salary" data-icon="yen">工资条</button>
+    <button data-mode="note" data-icon="plane">小纸条</button>
+    <button id="replay" data-icon="ripple" title="重播展开光晕">重播扩散</button>
+    <button id="demo" aria-label="播放展开演示" data-icon="play"></button>
+  </nav>
+</footer>
+<dialog aria-labelledby="title"><h2><span id="title"></span><button class="close" data-icon="close" aria-label="关闭"></button></h2><form id="form"></form></dialog>
+<script>
+
+const $=id=>document.getElementById(id)
+const icons={
+ ripple:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0M12 12h.01',
+ like:'M7 10 12 3q3-1 3 2l-1 4h5q3 0 2 3l-2 7q-.5 2-3 2H7ZM3 10h4v11H3Z',
+ love:'M12 21 3.8 13C-2 6 6 0 12 6c6-6 14 0 8.2 7Z',
+ laugh:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M6 9l3-1-2-2m11 3-3-1 2-2M6.5 13h11a5.6 5.6 0 0 1-11 0Z',
+ party:'M3 21 7 8l9 9-13 4Zm3-9 6 6m0-13 1-3m3 6q0-4 5-3m-2 7 3-1M5 5h.1m14 13h.1',
+ coffee:'M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 9h2a3 3 0 0 1 0 6h-2M2 22h18M7 5V2m5 3V2',
+ noodles:'M2 12h20q-1 6-7 8v1H9v-1q-6-2-7-8ZM6 12V5l15-3M9 12V7l12-1m-9 6V7',
+ hands:'M2 11v4q0 3 5 6m-2-8V9m3 6V7m0 6 2-2 1 2v5l-1 3m12-10v4q0 3-5 6m2-8V9m-3 6V7m0 6-2-2-1 2v5l1 3M12 4V2m-4 2L7 3m9 1 1-1',
+ settings:'M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+ mini:'M4 6h16q2 0 2 2v8q0 2-2 2H4q-2 0-2-2V8q0-2 2-2zM6 14h7',
+ expand:'M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4M9 21H5q-2 0-2-2v-4',
+ plane:'M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5',
+ yen:'M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12',
+ refresh:'M20 10a8 8 0 1 0-.6 6M20 4v6h-6',
+ chevron:'M9 5l7 7-7 7',
+ calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 15h3',
+ columns:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M10 4v16',
+ drawer:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M3 10h18',
+ send:'M3 4q0-1 1-.6L21 12 4 20.6Q3 21 3 20l2-8zM5 12h10',
+ stop:'M6 6h12v12H6Z',
+ sun:'M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0 M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5',
+ moon:'M21 14a9.5 9.5 0 0 1-11-11 9.5 9.5 0 1 0 11 11z',
+ pause:'M8 5v14m8-14v14',play:'M6 4v16l13-8z',
+ plus:'M5 12h14M12 5v14',close:'M6 6l12 12M18 6 6 18',
+
+}
+function icon(name,size=20){
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[name]+'"/></svg>'
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon,el.closest('#note')?16:19)))
+document.querySelectorAll('button[aria-label]').forEach(el=>el.title=el.getAttribute('aria-label'))
+
+// 以左端为 0，顺时针量取弧长，上沿中点是 0.5，右端是 ±1。
+// 在轮廓坐标里绘制光场，尺寸改变时才计算屏幕像素到弧长与法线的映射。
+const dialog=document.querySelector('dialog'),form=$('form')
+const canvas=$('energy'), hero=canvas.parentElement
+const ctx=canvas.getContext('2d',{alpha:false})
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const clamp=x=>Math.max(0,Math.min(1,x))
+const smooth=x=>clamp(x)**2*(3-2*clamp(x))
+const mix=(a,b,t)=>a+(b-a)*t
+const wrap=x=>x-2*Math.floor((x+1)/2)
+const tau=2*Math.PI
+const depth=280, levels=256, zero=120
+const profile=new Float32Array(depth*levels*4)
+const stops=[
+  [-1,92,137,255],[-.84,148,123,255],[-.61,237,113,210],[-.4,255,92,116],
+  [-.24,255,153,61],[-.13,255,210,48],[-.04,149,229,66],[.095,30,220,145],
+  [.29,27,205,222],[.50,59,151,255],[.76,72,136,255],[1,107,175,255]
+]
+const radius=34, half=196+40+14*Math.PI
+let frame, pixels, map, strip, stripBytes, columns, light=false
+
+// 预计算不同宽度的光截面。轮廓外的亮芯随光尖收窄，内壁只接收少量漫反射。
+function bakeProfile(){
+  const glow=x=>Math.exp(-x*x)
+  for(let j=0;j<depth;j++){
+    const u=(j-zero)/zero, d=u*Math.abs(u), px=d*radius
+    const inside=clamp(.5-px)
+    const rim=glow((px+.55)/.76)
+    for(let i=0;i<levels;i++){
+      const w=i/(levels-1), p=(i*depth+j)*4
+      const core=glow(d/(.004+.076*w))
+      const flare=glow(d/(.013+.147*w))
+      const haze=glow(d/(.043+.29*w))
+      const air=glow(d/(.15+.39*w))
+      const glass=(.135*glow(d/.28)+.046*glow(d/.52))*w
+      const outer=(.42-.245*w)*core+.265*flare+.25*haze+.175*w*air
+      profile[p]=inside
+      profile[p+1]=rim
+      profile[p+2]=mix(outer,glass,inside)
+      profile[p+3]=mix(.32*core+.032*flare,.054*glow(d/.058)*w,inside)
+    }
+  }
+}
+// 224 × 68 DIP，圆角 14。沿实际弧长定位，s=0 在左侧中点，s=±1 在右侧中点。
+function perimeter(x,y){
+  const dx=Math.abs(x)-98,dy=Math.abs(y)-20
+  const corner=dx>0&&dy>0
+  const distance=corner?Math.hypot(dx,dy)-14:Math.max(dx,dy)-14
+  const arc=corner?98+14*Math.atan2(dx,dy):dx<=0?Math.abs(x):half/2-Math.abs(y)
+  return [(.5+Math.sign(x)*arc/half)*(y>0?-1:1),distance]
+}
+function buildEdge(){
+  const w=canvas.width=936, h=canvas.height=468
+  columns=edgeTime.length
+  frame=ctx.createImageData(w,h)
+  pixels=new Uint32Array(frame.data.buffer)
+  strip=new Uint32Array(columns*depth)
+  stripBytes=new Uint8ClampedArray(strip.buffer)
+  map=new Uint32Array(w*h)
+  for(let y=0;y<h/2;y++){
+    for(let x=0;x<w;x++){
+      const [s,d]=perimeter((x+.5-w/2)/3,(y+.5-h/2)/3)
+      const k=Math.min(columns/2-1,Math.floor(s*columns/2))
+      const j=Math.min(depth-1,Math.round(zero+Math.sign(d)*zero*Math.sqrt(Math.abs(d)/radius)))
+      map[y*w+x]=k*depth+j
+      map[(h-y-1)*w+x]=(columns-1-k)*depth+j
+    }
+  }
+  bakeProfile()
+}
+
+// 把轮廓位置变成到达时间。s=0 是左侧中点，沿左边向上 20 DIP 后进入左上圆角。
+// 仅在这段 1/4 圆弧内增加通行时间。首尾导数相同，其余三个圆角和直段的速度一致。
+const miniLap=6,cornerDelay=.58,miniIntro=1.65
+function pathTime(s){
+  const u=(s*half-20)/(7*Math.PI)
+  return ((miniLap-cornerDelay)*s+2*cornerDelay*smooth(u))/miniLap
+}
+const edgeTime=Float32Array.from({length:1024},(_,i)=>pathTime((i+.5)*2/1024))
+
+// 开场从下方拉开蓝光，两端平滑接入循环。亮芯和每个色标分别经过左上角时才减速。
+function phase(t){
+  const p=clamp(t/miniIntro)
+  const center=-.06+(t-miniIntro)*2/miniLap-.105*(1-p)**2
+  return {center,span:mix(.17,.565,smooth(p)),spectrum:smooth(p),gain:.82+.18*smooth(p*2)}
+}
+// 指针靠近轮廓时，局部高光沿最短弧跟随。离开后渐隐，暂停时画面保持不动。
+const hover={at:0, target:0, amount:0, power:0}
+window.addEventListener('pointermove',event=>{
+  if(event.pointerType==='touch'||paused||opened||dialog.open)return
+  const box=hero.getBoundingClientRect()
+  const [s,d]=perimeter((event.clientX-box.left)*224/box.width-112,(event.clientY-box.top)*68/box.height-34)
+  hover.power=smooth(1-Math.abs(d)/22)
+  hover.target=s
+  if(hover.amount<.01)hover.at=hover.target
+})
+function release(){hover.power=0}
+document.documentElement.addEventListener('pointerleave',release)
+window.addEventListener('blur',release)
+function edge(t){
+  const {center,span,spectrum,gain}=phase(t)
+  const bg=light?[247,249,254]:[6,7,11], face=light?[255,255,255]:[14,16,22]
+  for(let i=0;i<columns;i++){
+    const s=(i+.5)*2/columns
+    const v=wrap(edgeTime[i]-center)/span
+    const f=clamp(1-Math.abs(v))
+    const base=gain*smooth(f/.14)*(.83+.17*smooth(f/.74))
+    const spark=hover.amount*smooth(1-Math.abs(wrap(s-hover.at))/.21)
+    const strength=base+spark*(.85-.68*base)
+    const thickness=mix(smooth(f/1.08)**.81,.74,spark*.78)
+    const width=Math.round(thickness*(levels-1))
+    // 色相沿相邻色移动，避免直接把红、绿混成棕色。光尖比主光带偏蓝白。
+    const hue=mix(.72,Math.max(-1,Math.min(1,v-.038)),spectrum)
+    let k=1
+    while(stops[k][0]<hue)k++
+    const a=stops[k-1],b=stops[k],u=(hue-a[0])/(b[0]-a[0])
+    const cold=spark*(1-base)
+    const red=mix(mix(a[1],b[1],u),105,cold)
+    const green=mix(mix(a[2],b[2],u),184,cold)
+    const blue=mix(mix(a[3],b[3],u),255,cold)
+    const tip=.19+.81*(1-thickness)+.68*spark
+    for(let j=0;j<depth;j++){
+      const p=(width*depth+j)*4, out=(i*depth+j)*4
+      const inset=profile[p], rim=profile[p+1]*(1-strength)
+      const halo=strength*profile[p+2], shine=strength*profile[p+3]*tip
+      if(light){
+        const tint=halo*.95+shine
+        stripBytes[out]=mix(mix(bg[0],face[0],inset)-21*rim,red*.82,tint)
+        stripBytes[out+1]=mix(mix(bg[1],face[1],inset)-20*rim,green*.84,tint)
+        stripBytes[out+2]=mix(mix(bg[2],face[2],inset)-16*rim,blue,tint)
+      }else{
+        const white=20*rim+161*shine
+        stripBytes[out]=mix(bg[0],face[0],inset)+red*halo+white
+        stripBytes[out+1]=mix(bg[1],face[1],inset)+green*halo+white
+        stripBytes[out+2]=mix(bg[2],face[2],inset)+blue*halo+white
+      }
+      stripBytes[out+3]=255
+    }
+  }
+  for(let i=0;i<map.length;i++)pixels[i]=strip[map[i]]
+  ctx.putImageData(frame,0,0)
+}
+
+
+
+
+// 整个展开面板只用一个光场。每个像素对应一个沿边位置和向内深度，
+// 亮度的下限由深度决定，移动高光只在这层连续底光上叠加。
+const segments=768, samples=192, weights=128
+const profiles=new Float32Array(samples*weights)
+const stripMap=new Uint32Array(samples*segments)
+const panelFields=new Map()
+let opened=false,salary=false,notes=false,columnsMode=false,writing=false,selected=null
+const card=$('card'),note=$('note'),anchor=$('anchor'),stage=document.querySelector('main')
+let elapsed=reduce.matches?2.4:0,paused=reduce.matches,lastTime=0,request=0
+
+// 颜色先在低亮度下混合，再逐渐过渡到明亮的邻近色，避免高光过早变白。
+const gradients=96, colorsPerStep=1024
+const palette=new Uint32Array((gradients+1)*colorsPerStep)
+function bakeTones(first,second){
+  const bytes=new Uint8ClampedArray(palette.buffer)
+  const base=light?[251,252,255]:[21,21,27]
+  for(let k=0;k<=(dual?gradients:0);k++){
+    const t=k/gradients
+    const pigment=first.map((a,c)=>mix(a,second[c],t)+Math.abs(a-second[c])*t*(1-t)*.36)
+    const [r,g,b]=pigment
+    const cool=Math.max(0,b-Math.max(r,g))
+    const warm=Math.max(0,r-Math.max(b,g))
+    const highlight=[mix(r,255,.28),mix(g,255,.28)+.18*cool,mix(b,255,.28)+.22*warm]
+    for(let i=0;i<colorsPerStep;i++){
+      // 柔和压缩叠加高光，在圆角仍能分辨贴边光和向内的渐变。
+      const energy=i/480
+      const v=energy<.72?energy:.72+.36*(1-Math.exp(-((energy-.72)/.36)))
+      const start=(k*colorsPerStep+i)*4
+      const lift=clamp(v)**1.85
+      for(let c=0;c<3;c++){
+        const tone=light?pigment[c]:mix(pigment[c],highlight[c],lift)
+        bytes[start+c]=mix(base[c],tone,v*(light ? .62:1))
+      }
+      bytes[start+3]=255
+    }
+  }
+}
+// 两层光都从内缘向中心连续衰减。紧贴轮廓的亮部很薄，漫光有独立的深度与强度。
+const diffuseProfiles=new Float32Array(weights*samples)
+function bakeLight(){
+  for(let a=0;a<weights;a++){
+    const breadth=a/(weights-1)
+    for(let j=0;j<samples;j++){
+      const d=(j/(samples-1))**2*155
+      const near=d/(5.4+10.4*breadth), far=d/(16+55*breadth)
+      const key=a*samples+j
+      profiles[key]=.68*Math.exp(-(near**1.45))+.32*Math.exp(-near*.54)
+      diffuseProfiles[key]=Math.exp(-(far**1.78))
+    }
+  }
+}
+function geometry(node,w,h){
+  // 尺寸变化时更新映射，按实际卡面比例处理边缘光。
+  const scale=1.5
+  const cols=node.width=Math.round(w*scale), rows=node.height=Math.round(h*scale)
+  const context=node.getContext('2d',{alpha:false})
+  const image=context.createImageData(cols,rows)
+  const pixels=new Uint32Array(image.data.buffer)
+  const map=new Uint32Array(pixels.length)
+  // 平滑合并相邻两边的距离，圆角对角线上的等值线与外轮廓相切。
+  const feather=4*(1-1/Math.SQRT2)*Math.min(18,w/2,h/2)
+  for(let j=0;j<Math.ceil(rows/2);j++){
+    const y=(j+.5)*h/rows
+    for(let i=0;i<Math.ceil(cols/2);i++){
+      const x=(i+.5)*w/cols
+      let d=Math.min(x,y)-Math.max(0,feather-Math.abs(x-y))**2/(4*feather)
+      // 将从中心发出的射线投到四边，按经过的边长定位。内侧不会出现角平分线断缝。
+      const rx=1-2*x/w,ry=1-2*y/h
+      // 中心的射线在同一点交汇，让光在接近正文时平滑衰减到统一底色。
+      d=mix(Math.min(d,155),155,smooth(1-Math.sqrt(rx*rx+ry*ry)/.59))
+      const depthBin=Math.round((samples-1)*Math.sqrt(clamp(d/155)))
+      const arc=rx>ry ? w+h*(1-ry/rx) : w*rx/(ry||1)
+      const k=Math.min(segments/4-1,Math.floor(segments*.25*arc/(w+h)))
+      const top=j*cols,bottom=(rows-1-j)*cols
+      map[top+i]=(segments-1-k)*samples+depthBin
+      map[top+cols-1-i]=k*samples+depthBin
+      map[bottom+i]=(segments/2+k)*samples+depthBin
+      map[bottom+cols-1-i]=(segments/2-1-k)*samples+depthBin
+    }
+  }
+  const field={w,h,map,context,image,pixels}
+  panelFields.set(node,field)
+  return field
+}
+
+// 内光贴合面板当前外形。开合、纸条和工资各自独立计时。
+const bursts={
+  main:{at:-10,push:.88,duration:1.36,phase:0,fromW:224,toW:280,fromH:68,toH:188},
+  pay:{at:-10,push:.78,duration:1.24,phase:.28,fromH:188,toH:304},
+  paper:{at:-10,push:.96,duration:1.44,phase:.57}
+}
+let paperSize=null
+function ignite(region,from=null){
+  const b=bursts[region]
+  b.at=paused||reduce.matches?-10:elapsed
+  if(region==='paper'){
+    // 新开纸条从相邻侧整条边推开。抽屉增高时从上次的底边继续。
+    b.from=from
+    b.push=from ? .84:.96
+    b.duration=b.push+.48
+  }
+}
+function progressOf(b){
+  if(paused||reduce.matches)return 1
+  const age=elapsed-b.at
+  return age<0?1:clamp(age/b.duration)
+}
+function trackPaper(w,h){
+  if(!notes){paperSize=null;return}
+  const before=paperSize
+  paperSize={w,h}
+  if(!before)ignite('paper')
+  else if(w>before.w||h>before.h){
+    // 快捷入口会在同一帧打开纸条并选中会话，沿用第一次出现时的侧边。
+    const entering=!bursts.paper.from&&elapsed===bursts.paper.at
+    if(!entering){
+      // 连续点击时高度过渡可能尚未结束，使用点击时可见的底边。
+      const current=h>before.h?note.clientHeight:before.h
+      ignite('paper',{w:before.w,h:current||before.h})
+    }
+  }else if(w<before.w||h<before.h)bursts.paper.at=-10
+}
+function outline(b){
+  // 直接展开到工资态时，主卡与工资共用一个光源。
+  if(b===bursts.main&&salary&&b.at===bursts.pay.at)return {...b,toH:304}
+  if(b!==bursts.paper)return b
+  const {w,h}=paperSize
+  const old=b.from
+  const top=note.classList.contains('stacked')
+  const fromW=old?Math.min(w,old.w):top?w:0
+  const fromH=old?Math.min(h,old.h):top?0:h
+  return {fromW,toW:w,fromH,toH:h,right:note.classList.contains('onRight')}
+}
+
+// 用平滑的两次加速叠加在连续的推进上。速度在中段回落，但不停止或反转。
+function surge(u){
+  const x=clamp(u)
+  return x*x*x*(10+x*(-15+6*x))
+}
+function travelAt(t){
+  return .30*smooth(t)+.41*surge(t/.48)+.29*surge((t-.38)/.62)
+}
+// 对 travelAt 求导，让内缘光的亮度和厚度随瞬时速度变化。
+function speedAt(t){
+  const slope=x=>x<=0||x>=1?0:30*x*x*(1-x)*(1-x)
+  return 1.8*t*(1-t)+.41/.48*slope(t/.48)+.29/.62*slope((t-.38)/.62)
+}
+
+// 光源始终附着在当下可见的外形上。扩展时，光沿圆角铺开，并从边缘渗入卡面。
+// 纸条从相邻侧起光，绕上下沿抵达另一侧。增高时从下沿抬起两边的光。
+function bloomFor(b,progress){
+  if(progress>=1)return null
+  const {fromW,toW,fromH,toH,right}=outline(b)
+  const age=progress*b.duration
+  const time=clamp(age/b.push)
+  const t=travelAt(time),speed=speedAt(time)
+  const fade=1-smooth((age-b.push)/(b.duration-b.push))
+  const strength=(.32+.68*smooth(age/.16))*fade
+  return {side:toW>fromW&&!(toH>fromH),right,t,speed,strength,phase:b.phase}
+}
+function wash(node,paper){
+  let field=panelFields.get(node)
+  const w=node.clientWidth,h=node.clientHeight
+  if(!w||!h)return
+  if(!field||field.w!==w||field.h!==h)field=geometry(node,w,h)
+  const {image,pixels,context,map}=field
+  const t=elapsed/12+(paper ? .36:0)
+  const a=t*tau
+  const head=t+.038*Math.sin(2*a)+.01*Math.sin(3*a+.74)+.004*Math.sin(5*a-.6)
+  const primary=paper?bursts.paper:bursts.main
+  const entry=bloomFor(primary,progressOf(primary))
+  const pay=salary&&!paper&&bursts.main.at!==bursts.pay.at?bloomFor(bursts.pay,progressOf(bursts.pay)):null
+  const bloom=pay||entry
+  const lap=2*(w+h)
+  const lean=Math.sin(2*a+.4)+.32*Math.sin(3*a)
+  const chroma=.12*Math.sin(a*2-.6)
+  for(let i=0;i<segments;i++){
+    const s=(i+.5)/segments
+    const along=(s-.5)*lap
+    const dist=Math.abs(along)
+    const rise=(dist-w*.5)/h
+    const lower=1-smooth((rise+.18)/.66)
+    const corner=Math.exp(-((rise/.215)**2))
+    const left=Math.tanh(along/(.18*w))
+    const pool=.5+.5*Math.cos(tau*(s-head))
+    const flicker=.5+.5*Math.sin(tau*(s*3-t*2))
+    const drift=Math.sin(tau*(s+.5)-a*2+.35)
+    // 稳态以底部为主，两个圆角交替蓄光，其他边只留低亮度的反光。
+    let near=.022+.69*lower+.14*corner+.15*pool**6+.056*flicker**2
+    near+=.12*left*lean*corner+.065*drift*lower
+    let fog=.014+.063*lower+.037*corner+.035*pool**3
+    let reach=.12+.14*lower+.13*corner+.07*drift
+    let breadth=.16+.23*lower+.17*corner+.1*drift
+    if(bloom){
+      const {side,right,t:q,speed,strength,phase}=bloom
+      const source=right ? .75:.25
+      const path=side?Math.abs(wrap(2*(s-source))):clamp(rise+.22)
+      const swell=.5+.5*Math.cos(tau*(s*2-.71*q+phase))
+      const front=side?1-smooth((path-q*.93)/.4):1-smooth(path/(.28+.64*q))
+      const opening=strength*front
+      // 亮部沿轮廓先行，紧贴边缘的光逐渐变薄，余晕稍后才铺到内侧。
+      near+=opening*(.11+.085*speed+.075*swell)
+      fog+=opening*(.076+.043*speed+.086*swell)
+      reach+=opening*(.1+.42*q+.13*swell)
+      breadth+=opening*(.065+.045*speed+.055*swell)
+    }
+    const edgeIndex=Math.round(clamp(breadth)*(weights-1))*samples
+    const fogIndex=Math.round(clamp(reach)*(weights-1))*samples
+    const blend=.5+.5*Math.sin(tau*(s-.5+chroma))
+    const colorIndex=dual?Math.round(gradients*smooth(blend))*colorsPerStep:0
+    for(let j=0;j<samples;j++){
+      const energy=near*profiles[edgeIndex+j]+fog*diffuseProfiles[fogIndex+j]
+      stripMap[i*samples+j]=palette[colorIndex+Math.min(1023,Math.round(480*energy))]
+    }
+  }
+  for(let i=0;i<pixels.length;i++)pixels[i]=stripMap[map[i]]
+  context.putImageData(image,0,0)
+}
+function paint(){
+  if(opened){
+    wash($('cardLight'),false)
+    if(notes)wash($('noteLight'),true)
+  }else edge(elapsed)
+}
+
+
+// A 决定界面强调色，B 参与双色内晕、工资与纸条。
+const presets=[
+  ['#548DFF','蓝色'],['#9772FF','紫色'],['#F464A0','玫红'],
+  ['#FF854C','橙色'],['#17C697','薄荷绿'],['#19B7DF','青色']
+]
+const root=document.documentElement
+const themeKey='toolbox-light.appearance.v5'
+let chosen=presets[0][0],secondary='#CF64FF',dual=true,editingB=false
+function mixRGB(a,b,p){return a.map((v,i)=>Math.round(mix(v,b[i],p)))}
+function rgb(a){return 'rgb('+a.join(',')+')'}
+function pigmentFor(hex){
+  const original=hex.slice(1).match(/../g).map(x=>parseInt(x,16))
+  const hi=Math.max(...original),lo=Math.min(...original)
+  const chroma=hi-lo
+  const hue=original.map(v=>chroma?255*(v-lo)/chroma:0)
+  const neutral=light?[0,0,0]:[255,255,255]
+  return mixRGB(original,mixRGB(neutral,hue,Math.min(1,chroma/65)),.37)
+}
+function reflectControls(){
+  const value=editingB?secondary:chosen
+  for(const [key,hex] of [['a',chosen],['b',secondary]]){
+    const [r,g,b]=hex.slice(1).match(/../g).map(x=>parseInt(x,16))
+    root.style.setProperty('--'+key,hex)
+    root.style.setProperty('--'+key+'-ink',r*.3+g*.59+b*.11>145?'#111':'#fff')
+  }
+  root.classList.toggle('dual',dual)
+  $('ends').hidden=!dual
+  $('first').setAttribute('aria-pressed',!editingB)
+  $('second').setAttribute('aria-pressed',editingB)
+  $('mono').setAttribute('aria-pressed',!dual)
+  $('dual').setAttribute('aria-pressed',dual)
+  $('first').title='第一种颜色 '+chosen
+  $('second').title='第二种颜色 '+secondary
+  for(const b of $('swatches').children)b.setAttribute('aria-pressed',b.dataset.color===value)
+  $('custom').value=value
+  $('hex').value=value
+  $('hex').setAttribute('aria-label',dual?(editingB?'第二种颜色 HEX':'第一种颜色 HEX'):'十六进制颜色')
+  $('hex').removeAttribute('aria-invalid')
+  $('picker').classList.toggle('selected',!presets.some(([v])=>v===value))
+  $('day').setAttribute('aria-pressed',light)
+  $('night').setAttribute('aria-pressed',!light)
+}
+function applyTone(save=true){
+  const base=light?[255,255,255]:[12,12,12]
+  const ink=light?[0,0,0]:[255,255,255]
+  const colorant=pigmentFor(chosen)
+  const end=dual?pigmentFor(secondary):colorant
+  const tone=(name,value)=>root.style.setProperty('--'+name,rgb(value))
+  tone('end-progress',mixRGB(end,ink,light ? .30:.31))
+  tone('end-accent',mixRGB(end,ink,light ? .52:.59))
+  tone('end-chip',mixRGB(end,[255,255,255],.74))
+  tone('end-ink',mixRGB(end,[0,0,0],.73))
+  tone('tint',colorant)
+  tone('accent',mixRGB(colorant,ink,light ? .52:.59))
+  tone('active',mixRGB(colorant,base,light ? .84:.75))
+  tone('chip',mixRGB(colorant,[255,255,255],light ? .79:.72))
+  tone('chip-text',mixRGB(colorant,[0,0,0],.73))
+  tone('progress',mixRGB(colorant,ink,light ? .32:.30))
+  tone('rail',mixRGB(colorant,base,light ? .8:.72))
+  tone('pill',mixRGB(base,colorant,light ? .018:.053))
+  tone('tint-icon',mixRGB(colorant,ink,light ? .37:.32))
+  root.classList.toggle('light',light)
+  reflectControls()
+  bakeTones(colorant,end)
+  paint()
+  if(save){
+    try{localStorage.setItem(themeKey,JSON.stringify({chosen,secondary,dual,light}))}catch{}
+  }
+}
+function replay(){
+  if(!opened)change(true,salary,false)
+  if(reduce.matches||paused)return
+  ignite('main')
+  if(salary)ignite('pay')
+  if(notes)ignite('paper')
+  resetIdle()
+}
+function setColor(color){
+  if(editingB)secondary=color.toUpperCase()
+  else chosen=color.toUpperCase()
+  if(!opened)change(true,salary,false)
+  applyTone()
+  resetIdle()
+}
+function switchMode(pair){
+  dual=pair
+  editingB=false
+  applyTone()
+  replay()
+}
+$('first').onclick=()=>{editingB=false;reflectControls()}
+$('second').onclick=()=>{editingB=true;reflectControls()}
+$('mono').onclick=()=>switchMode(false)
+$('dual').onclick=()=>switchMode(true)
+$('replay').onclick=replay
+for(const [value,name] of presets){
+  const button=document.createElement('button')
+  button.title=name+' '+value
+  button.setAttribute('aria-label',name)
+  button.dataset.color=value
+  button.style.setProperty('--swatch',value)
+  button.onclick=()=>setColor(value)
+  $('swatches').append(button)
+}
+$('custom').oninput=e=>setColor(e.target.value)
+$('hex').onfocus=e=>{e.target.select();clearTimeout(idle)}
+$('hex').oninput=e=>{
+  const raw=e.target.value.trim().replace(/^#/,'')
+  const valid=/^[\da-f]{6}$/i.test(raw)
+  e.target.setAttribute('aria-invalid',!valid)
+  if(valid)setColor('#'+raw)
+}
+$('hex').onblur=e=>{e.target.value=editingB?secondary:chosen;e.target.removeAttribute('aria-invalid');resetIdle()}
+$('hex').onkeydown=e=>{
+  if(e.key==='Enter'||e.key==='Escape'){
+    e.stopPropagation()
+    e.target.blur()
+  }
+}
+$('day').onclick=()=>{light=true;applyTone()}
+$('night').onclick=()=>{light=false;applyTone()}
+function restoreTone(){
+  try{
+    const prefs=JSON.parse(localStorage.getItem(themeKey)||localStorage.getItem('toolbox-light.appearance.v4'))
+    if(prefs&&/^#[0-9a-f]{6}$/i.test(prefs.chosen)){
+      chosen=prefs.chosen
+      if(/^#[0-9a-f]{6}$/i.test(prefs.secondary))secondary=prefs.secondary
+      dual=prefs.dual!==false
+      if(!prefs.secondary&&secondary===chosen)secondary=presets[0][0]
+      light=prefs.light===true
+    }
+  }catch{}
+  applyTone(false)
+}
+function animate(time){
+  const delta=lastTime?Math.min(.1,(time-lastTime)/1000):0
+  elapsed+=delta
+  hover.at+=wrap(hover.target-hover.at)*(1-Math.exp(-delta*18))
+  hover.amount=mix(hover.amount,hover.power,1-Math.exp(-delta*(hover.power>hover.amount?13:6)))
+  lastTime=time
+  paint()
+  request=requestAnimationFrame(animate)
+}
+function tool(id,glyph,title){
+  $(id).innerHTML=icon(glyph,id==='layout'?16:19)
+  $(id).title=title
+  $(id).setAttribute('aria-label',title)
+}
+function syncAnimation(){
+  cancelAnimationFrame(request)
+  $('replay').disabled=paused||reduce.matches
+  lastTime=0
+  document.body.classList.toggle('paused',paused)
+  tool('motion',paused?'play':'pause',paused?'播放光效':'暂停光效')
+  if(!paused&&!document.hidden)request=requestAnimationFrame(animate)
+}
+$('motion').onclick=()=>{paused=!paused;release();syncAnimation()}
+reduce.onchange=()=>{
+  paused=reduce.matches
+  if(paused){
+    for(const burst of Object.values(bursts))burst.at=-10
+    hover.amount=hover.power=0;elapsed=2.4;stopDemo();paint()
+  }
+  syncAnimation()
+}
+document.addEventListener('visibilitychange',syncAnimation)
+
+
+// 预览台只负责缩放、避让与停靠。坐标和动画距离均为桌面程序的 DIP。
+let custom=null,drag=null,idle,mode='mini',demoTimers=[],zoom=1
+const fit=(x,lo,hi)=>Math.max(lo,Math.min(x,hi))
+function arrange(){
+  const w=stage.clientWidth, h=innerHeight-document.querySelector('header').offsetHeight-128
+  const cw=opened?280:224, ch=!opened?68:salary?304:188
+  const nw=columnsMode?470:392
+  const extra=34*Math.floor((chats.length-1)/4)
+  const nh=columnsMode?Math.max(writing?546:332,98+40*chats.length):
+    (writing?510:selected?316:124)+extra
+  const stacked=notes&&w<nw+318
+  const group=notes?(stacked?nw:nw+294):cw
+  const preferred=Number($('zoom').value)||fit(h/385,1.25,2.15)
+  const available=(w-30)/Math.max(280,group)
+  zoom=Math.min(preferred,available)
+  if(notes&&!stacked&&$('zoom').value==='auto')zoom=Math.min(zoom,Math.max(1.1,(h-30)/332))
+  const needed=stacked?ch+14+nh:Math.max(ch,notes?nh:0)
+  stage.style.minHeight=Math.max(h,needed*zoom+36)+'px'
+  const area=stage.clientHeight
+  let x=custom?.x??(w+224*zoom)/2
+  let y=custom?.y??Math.max(22,(h-304*zoom-18))
+  const onRight=x+(nw+14)*zoom<=w-10
+  if(notes&&!stacked){
+    if(!custom&&!onRight)x=(w+group*zoom)/2
+    x=fit(x,10+(onRight?cw:group)*zoom,w-10-(onRight?(nw+14)*zoom:0))
+  }else if(stacked)x=(w+cw*zoom)/2
+  else x=fit(x,cw*zoom+10,w-10)
+  y=fit(y,16,area-needed*zoom-16)
+  anchor.style.left=x+'px'
+  anchor.style.top=y+'px'
+  anchor.style.transform='scale('+zoom+')'
+  note.classList.toggle('onRight',onRight&&!stacked)
+  note.classList.toggle('stacked',stacked)
+  trackPaper(nw,nh)
+  note.style.right=stacked?(cw-nw)/2+'px':''
+  note.style.top=stacked?ch+14+'px':'0'
+  note.style.height=nh+'px'
+  note.style.setProperty('--thread-top',92+extra+'px')
+  note.classList.toggle('columns',columnsMode)
+  tool('layout',columnsMode?'drawer':'columns',columnsMode?'切换抽屉式':'切换双栏式')
+}
+function resetIdle(){
+  clearTimeout(idle)
+  if(opened&&!notes&&!dialog.open&&document.activeElement!==$('hex')&&!demoTimers.length&&autoSeconds){
+    idle=setTimeout(()=>card.matches(':hover')||drag?resetIdle():choose('mini'),autoSeconds*1000)
+  }
+}
+function update(){
+  mode=!opened?'mini':notes?'note':salary?'salary':'open'
+  card.classList.toggle('open',opened)
+  card.classList.toggle('salary',opened&&salary)
+  hero.inert=opened
+  $('face').inert=!opened
+  $('salary').inert=!opened||!salary
+  $('payBtn').setAttribute('aria-expanded',opened&&salary)
+  $('notesBtn').setAttribute('aria-expanded',notes)
+  note.classList.toggle('visible',notes)
+  note.inert=!notes
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
+  $('hint').textContent={
+    mini:'单击小卡片展开 · 拖动调整位置',
+    open:'点击纸飞机打开小纸条，点击 ¥ 展开工资条',
+    salary:'再次点击 ¥ 收起工资条 · 点击纸飞机打开小纸条',
+    note:selected?'点击输入框展开历史消息 · 仅在本地模拟发送':'选择对话展开小纸条 · 仅在本地模拟发送'
+  }[mode]
+  arrange()
+  resetIdle()
+  paint()
+}
+function change(big,pay,paper){
+  card.classList.toggle('pay-change',opened&&big&&salary!==pay)
+  if(big&&!opened)ignite('main')
+  if(big&&pay&&(!opened||!salary))ignite('pay')
+  if(!big&&opened){
+    for(const burst of Object.values(bursts))burst.at=-10
+    elapsed=paused?2.4:0
+    hover.amount=hover.power=0
+  }
+  if(paper&&!notes){
+    selected=null
+    writing=false
+    drawChat()
+  }
+  if(!paper)writing=false
+  opened=big;salary=pay;notes=paper
+  update()
+}
+function choose(name){
+  if(name==='mini'&&!opened&&!paused)elapsed=0
+  if(name==='note'){
+    change(true,salary,true)
+    selectChat(chats[1])
+  }else change(name!=='mini',name==='salary',false)
+}
+hero.onclick=()=>change(true,salary,false)
+$('fold').onclick=()=>change(false,salary,false)
+$('payBtn').onclick=$('hidePay').onclick=()=>change(true,!salary,false)
+$('notesBtn').onclick=()=>change(true,salary,!notes)
+$('closeNote').onclick=()=>change(true,salary,false)
+$('layout').onclick=()=>{columnsMode=!columnsMode;arrange()}
+$('zoom').onchange=()=>{custom=null;arrange()}
+$('refresh').onclick=()=>{
+  $('refresh').classList.add('busy')
+  tick();ignite('main')
+  $('status').textContent='已刷新'
+  clearTimeout(refreshTimer)
+  refreshTimer=setTimeout(()=>{$('refresh').classList.remove('busy');previous=-1;tick()},800)
+}
+let refreshTimer
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>choose(b.dataset.mode))
+window.addEventListener('resize',()=>{custom=null;arrange()})
+card.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.target.closest('button:not(#compact)'))return
+  const box=card.getBoundingClientRect()
+  drag={x:e.clientX,y:e.clientY,left:box.right,top:box.top-stage.getBoundingClientRect().top}
+  resetIdle()
+})
+window.addEventListener('pointermove',e=>{
+  if(!drag||!(e.buttons&1))return
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+  if(!drag.moved&&Math.hypot(dx,dy)<4)return
+  if(!drag.moved){
+    stopDemo()
+    anchor.classList.add('dragging')
+    if(notes)change(true,salary,false)
+  }
+  drag.moved=true
+  custom={x:drag.left+dx,y:drag.top+dy}
+  arrange()
+})
+function endDrag(){
+  if(drag?.moved){
+    const swallow=e=>{e.preventDefault();e.stopImmediatePropagation()}
+    document.addEventListener('click',swallow,{capture:true,once:true})
+    setTimeout(()=>document.removeEventListener('click',swallow,true),0)
+    anchor.classList.remove('dragging')
+  }
+  drag=null
+  resetIdle()
+}
+window.addEventListener('pointerup',endDrag)
+window.addEventListener('pointercancel',endDrag)
+function demoButton(running){
+  const title=running?'停止演示':'播放演示'
+  tool('demo',running?'stop':'play',title)
+  $('demo').insertAdjacentHTML('beforeend','<span>'+title+'</span>')
+}
+function stopDemo(){
+  demoTimers.forEach(clearTimeout)
+  demoTimers=[]
+  demoButton(false)
+  resetIdle()
+}
+$('demo').onclick=()=>{
+  if(demoTimers.length)return stopDemo()
+  const previousLayout=columnsMode
+  custom=null;columnsMode=false
+  if(!reduce.matches){paused=false;elapsed=0;syncAnimation()}
+  choose('mini')
+  demoButton(true)
+  // 完整展示小卡一圈，便于比较左上角和其他圆角。减少动态时跳过这段等待。
+  const startOpen=reduce.matches?2900:Math.round((miniIntro+miniLap+.15)*1000)
+  const steps=[
+    [0,()=>choose('open')],[2300,()=>choose('salary')],
+    [5000,()=>change(true,true,true)],[6500,()=>selectChat(chats[1])],
+    [9400,()=>{columnsMode=true;arrange()}],[11700,()=>change(true,true,false)],
+    [12300,()=>choose('open')],[13300,()=>{columnsMode=previousLayout;choose('mini');stopDemo()}]
+  ]
+  demoTimers=steps.map(([ms,step])=>setTimeout(step,startOpen+ms))
+  resetIdle()
+}
+document.addEventListener('click',e=>{
+  if(demoTimers.length&&!e.target.closest('#demo'))stopDemo()
+},true)
+document.addEventListener('keydown',e=>{
+  if(demoTimers.length)stopDemo()
+  if(e.key!=='Escape'||dialog.open)return
+  if(writing){
+    $('text').blur();writing=false;arrange()
+  }else if(notes)change(true,salary,false)
+  else if(opened)change(false,salary,false)
+})
+
+
+// 所有数据仅在这个预览页内保存，不调用考勤或纸条服务。
+const pad=n=>String(n).padStart(2,'0')
+const hm=s=>pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)
+const duration=s=>Math.floor(s/3600)+'h'+pad(Math.floor(s/60)%60)+'m'
+const seconds=s=>Number(s.slice(0,2))*3600+Number(s.slice(3))*60
+const today=new Date(),origin=Date.now()
+const now=()=> (14*3600+26*60+42+(Date.now()-origin)/1000)%86400
+let start=9*3600,finish=18*3600,rate=60,autoSeconds=20
+const nextPay=new Date(today.getFullYear(),today.getMonth()+(today.getDate()>20?1:0),20)
+const days=Math.ceil((nextPay-today)/86400000)
+$('payday').textContent='发薪日 '+pad(nextPay.getMonth()+1)+'/'+pad(nextPay.getDate())
+$('days').textContent=days?days+' 天后':'今天发薪'
+let previous=-1
+function tick(){
+  const t=now(),span=finish-start,worked=fit(t-start,0,span)
+  const income=worked*rate/3600
+  const [whole,part]=income.toFixed(3).split('.')
+  if($('amount').textContent!==whole){
+    $('amount').textContent=whole
+    $('amount').dataset.num=whole
+  }
+  $('fraction').textContent='.'+part
+  $('total').textContent='¥ '+(5400+income).toLocaleString('zh-CN',{minimumFractionDigits:3,maximumFractionDigits:3})
+  const second=Math.floor(t)
+  if(previous===second)return
+  previous=second
+  const early=t<start,late=t>=finish
+  const left=Math.abs((early?start:finish)-second)
+  $('date').textContent='本地模拟 · '+hm(second)+':'+pad(second%60)
+  if(!$('refresh').classList.contains('busy'))$('status').textContent=early?'未上班':late?'已达标':'工作中'
+  $('target').textContent=early?'上班 '+hm(start):'下班 '+hm(finish)
+  const label=early?'距离上班':late?'下班已过':'距离下班'
+  document.querySelectorAll('.label').forEach(el=>el.textContent=label)
+  document.querySelectorAll('.time').forEach(el=>el.innerHTML=(hm(left)+':'+pad(left%60)).replaceAll(':','<span>:</span>'))
+  card.style.setProperty('--work',worked/span*100+'%')
+  $('shift').textContent='上班 '+hm(start)+'  ·  预计下班 '+hm(finish)
+  const lunch=12*3600
+  $('rest').textContent=!early&&!late&&start<lunch&&finish>lunch+3600&&t<lunch+3600?
+    (t<lunch?'距午休  '+duration(lunch-t):'午休还剩  '+duration(lunch+3600-t)):
+    (early?'距上班  ':late?'已超时  ':'距下班  ')+duration(left)
+  $('extra').textContent='已工作 '+duration(worked)+' · 应勤 '+duration(span)
+}
+function show(title,html,save){
+  release();clearTimeout(idle)
+  $('title').textContent=title
+  form.innerHTML=html
+  form.onsubmit=e=>{e.preventDefault();if(save(new FormData(form))!==false)dialog.close()}
+  dialog.showModal()
+}
+document.querySelector('.close').onclick=()=>dialog.close()
+dialog.onclose=resetIdle
+$('settings').onclick=()=>show('工作设置',`
+  <div class="row"><label>上班时间<input name="start" type="time" required value="${hm(start)}"></label>
+  <label>下班时间<input name="end" type="time" required value="${hm(finish)}"></label></div>
+  <div class="row"><label>模拟时薪（元）<input name="rate" type="number" min="0" max="9999" step=".01" required value="${rate}"></label>
+  <label>自动收起（秒）<input name="auto" type="number" min="0" max="3600" required value="${autoSeconds}"></label></div>
+  <label>小纸条布局<select name="layout"><option value="drawer">抽屉式</option><option value="columns" ${columnsMode?'selected':''}>双栏式</option></select></label>
+  <p role="alert">按班次连续模拟计薪。自动收起填 0 可关闭。</p>
+  <button class="primary">保存</button>`,data=>{
+    const a=seconds(data.get('start')),b=seconds(data.get('end'))
+    if(a>=b){form.querySelector('p').textContent='下班时间需晚于上班时间。';return false}
+    start=a;finish=b;rate=Number(data.get('rate'));autoSeconds=Number(data.get('auto'))
+    columnsMode=data.get('layout')==='columns'
+    previous=-1;tick();arrange()
+  })
+const events=[['15:00','产品周会'],['16:30','设计评审'],['17:45','整理日报']]
+function renderEvents(){
+  const list=$('calendarList')
+  list.replaceChildren()
+  events.forEach(([time,name],index)=>{
+    const row=document.createElement('div')
+    row.className='row'
+    row.textContent=time+'  '+name
+    const del=document.createElement('button')
+    del.type='button';del.innerHTML=icon('close',16)
+    del.setAttribute('aria-label','删除'+name)
+    del.onclick=()=>{events.splice(index,1);renderEvents()}
+    row.append(del);list.append(row)
+  })
+  if(!events.length)list.textContent='今天暂无日程'
+}
+$('calendar').onclick=()=>{
+  show('今日日程','<div id="calendarList"></div><label>时间<input name="time" required type="time" value="'+hm(now())+'"></label><label>日程<input required maxlength="30" name="name"></label><button class="primary">添加日程</button>',data=>{
+    if(data.get('name').trim())events.push([data.get('time'),data.get('name').trim()])
+    events.sort((a,b)=>a[0].localeCompare(b[0]))
+    renderEvents();form.elements.namedItem('name').value=''
+    return false
+  })
+  renderEvents()
+}
+
+const chats=[
+  {name:'大字报',messages:[['阿哲：周五下午三点全员会。','13:36'],['小满：收到！','13:42']]},
+  {name:'林晓',unread:true,messages:[['下午的评审提前了吗？','13:50'],['还是四点半，三号会议室。','14:03',true],['好呀，下班一起去吃火锅吗？','14:12']]},
+  {name:'小满',messages:[['新图标放在共享文件夹啦。','13:52']]},
+  {name:'阿哲',messages:[['明早见！','14:08']]}
+]
+function drawChat(){
+  $('contacts').replaceChildren()
+  for(const chat of chats){
+    const b=document.createElement('button')
+    b.textContent=chat.name
+    b.classList.toggle('unread',!!chat.unread)
+    b.setAttribute('aria-pressed',chat===selected)
+    b.onclick=()=>selectChat(chat)
+    $('contacts').append(b)
+  }
+  $('notesBtn').classList.toggle('unread',chats.some(c=>c.unread))
+  $('empty').hidden=!!selected
+  $('chat').hidden=!selected
+  if(!selected)return
+  $('name').textContent=selected.name
+  $('roomInfo').textContent=selected===chats[0]?'公共房间 · 本地预览':'本地模拟'
+  $('text').value=selected.draft||''
+  $('history').replaceChildren()
+  for(const msg of selected.messages)appendMessage(msg)
+  scrollChat()
+}
+function appendMessage([text,time,mine],fresh=false){
+  const row=document.createElement('div')
+  row.className='message'+(mine?' mine':'')+(fresh?' sent':'')
+  const bubble=document.createElement('span'),stamp=document.createElement('time')
+  bubble.textContent=text;stamp.textContent=time
+  row.append(bubble,stamp);$('history').append(row)
+}
+function scrollChat(){$('history').scrollTop=$('history').scrollHeight}
+function selectChat(chat){
+  selected=chat;chat.unread=false;writing=false
+  const previousSize=paperSize
+  drawChat();update()
+  if(previousSize&&previousSize.h===paperSize?.h)ignite('paper')
+}
+note.addEventListener('transitionend',e=>{if(e.propertyName==='height')scrollChat()})
+$('text').onfocus=()=>{writing=true;arrange();scrollChat()}
+$('text').oninput=()=>{selected.draft=$('text').value}
+function send(text){
+  if(!text||!selected)return
+  const msg=[text,hm(now()),true]
+  selected.messages.push(msg)
+  appendMessage(msg,true);scrollChat();ignite('paper')
+}
+$('compose').onsubmit=e=>{
+  e.preventDefault()
+  send($('text').value.trim())
+  selected.draft=$('text').value=''
+  $('text').focus()
+}
+const reactions=[['like','👍'],['love','❤️'],['laugh','😆'],['party','🥳'],['coffee','☕'],['noodles','🍜'],['hands','🙌']]
+for(const [glyph,emoji] of reactions){
+  const b=document.createElement('button')
+  b.title='发送 '+emoji
+  b.setAttribute('aria-label',b.title)
+  b.innerHTML=icon(glyph,16)
+  b.onclick=()=>send(emoji)
+  $('emoji').append(b)
+}
+$('newChat').onclick=()=>show('新建本地对话','<label>对方昵称<input name="name" required maxlength="5"></label><p role="alert">仅在当前页面中模拟对话。</p><button class="primary">创建对话</button>',data=>{
+  const name=data.get('name').trim()
+  if(!name)return false
+  let chat=chats.find(c=>c.name===name)
+  if(!chat){
+    if(chats.length>=16){form.querySelector('p').textContent='预览最多支持 16 个对话。';return false}
+    chat={name,messages:[]};chats.push(chat)
+  }
+  selectChat(chat)
+})
+buildEdge()
+bakeLight()
+restoreTone()
+const watchSize=new ResizeObserver(()=>{if(paused)paint()})
+watchSize.observe($('face'))
+watchSize.observe(note)
+demoButton(false)
+drawChat()
+tick()
+setInterval(()=>{if(!document.hidden&&(opened&&salary||previous!==Math.floor(now())))tick()},56)
+change(true,true,true)
+selectChat(chats[1])
+syncAnimation()
+</script>
+</body>
+</html>

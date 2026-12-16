@@ -28,7 +28,7 @@ namespace WorkCountdown
         /// <summary>这一份设置要不要按磨砂玻璃画：只看「背景风格」设置。</summary>
         public static bool On(UiSettings ui)
         {
-            return ui != null && ui.bgStyle == Glass;
+            return ui != null && !GeminiSkin.On(ui) && ui.bgStyle == Glass;
         }
 
         public static string Normalize(string style)

@@ -3142,8 +3142,8 @@ class Check
                 var look = tabs.TabPages[3];
                 string cardTitles = "";
                 foreach (Control c in look.Controls) cardTitles += (cardTitles.Length == 0 ? "" : "/") + c.Text;
-                Ok("外观页七张卡含三个独立的皮肤选择区",
-                    look.Controls.Count == 7 && cardTitles == "皮肤风格/主题配色/绢本主题/亏贼主题/外观与提醒/配置备份/软件更新",
+                Ok("外观页八张卡含四个独立的皮肤选择区",
+                    look.Controls.Count == 8 && cardTitles == "皮肤风格/主题配色/绢本主题/亏贼主题/Gemini 流光/外观与提醒/配置备份/软件更新",
                     look.Controls.Count + " 张：" + cardTitles);
 
                 int skinCardY = -1, themeCardY = -1, silkCardY = -1, lookCardY = -1, backupCardY = -1, themeCardH = -1, updateCardY = -1;
@@ -5400,11 +5400,35 @@ class Check
         source.ui.theme = "ivory";
         using (var dialog = new SettingsForm(new SettingsStore(), source, 3))
         {
+            var gemini = (RadioButton)Get(dialog, "rbSkinGemini");
+            gemini.Checked = true;
+            var gm = (Settings)Get(dialog, "s");
+            var panel = (Control)Get(dialog, "cardGemini");
+            foreach (Control control in panel.Controls)
+                if (control is ComboBox)
+                    ((ComboBox)control).SelectedIndex = control.AccessibleName == "Gemini 明暗" ? 1 : 0;
+            Ok("Gemini 切换深浅和光色只影响草稿", GeminiSkin.On(gm.ui) && gm.ui.geminiLight &&
+                !gm.ui.geminiDual && !source.ui.gemini && gm.ui.theme == "ivory", Themes.Current(gm.ui).id);
+            gm.ui.reducedMotion = true;
+            using (var painter = new GeminiPainter())
+            using (var bitmap = new Bitmap(280,188))
+            using (var g = Graphics.FromImage(bitmap))
+            using (var outline = Ui.RoundPath(new Rectangle(0,0,280,188),18))
+            {
+                painter.Paint(g,outline,bitmap.Size,1,gm.ui,false,1,false,false);
+                int edge=bitmap.GetPixel(140,186).R;
+                int inside=bitmap.GetPixel(140,172).R;
+                int center=bitmap.GetPixel(140,94).R;
+                Ok("Gemini 静态单色光由底边向内衰减", edge<inside && inside<center, edge+"/"+inside+"/"+center);
+                painter.Ignite(.78,0);
+                painter.Paint(g,outline,bitmap.Size,1,gm.ui,false,1,false,false);
+                Ok("Gemini 减少动态时跳过工资扩散", bitmap.GetPixel(140,186).R==edge, edge.ToString());
+            }
             var choose = (RadioButton)Get(dialog, "rbSkinKuizei");
             var themes = (ComboBox)Get(dialog, "kuizeiPicker");
             var draft = (Settings)Get(dialog, "s");
             choose.Checked = true;
-            Ok("亏贼七套主题独立于原版和绢本", themes.Items.Count == 7 && draft.ui.kuizei && !draft.ui.silk, themes.Items.Count.ToString());
+            Ok("亏贼七套主题独立于原版、绢本和 Gemini", themes.Items.Count == 7 && draft.ui.kuizei && !draft.ui.silk && !draft.ui.gemini, themes.Items.Count.ToString());
             for (int i = 0; i < KuizeiSkin.All.Length; i++)
             {
                 themes.SelectedIndex = i;

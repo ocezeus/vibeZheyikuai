@@ -55,8 +55,43 @@ internal static class Test
         return new SettingsStore(new FileSettingsStorage(), dir, false);
     }
 
+    private static void TestGemini()
+    {
+        var old = new Settings();
+        old.ui.bgStyle = Frost.Glass;
+        var active = old.Clone();
+        active.ui.gemini = true;
+        Check("Gemini 默认关闭", GeminiSkin.On(old.ui).ToString(), "False");
+        Check("Gemini 深色双色", Themes.Current(active.ui).id + active.ui.geminiDual, "gemini-darkTrue");
+        Check("Gemini 切换保留玻璃配置", Frost.On(active.ui) + "/" + active.ui.bgStyle, "False/" + Frost.Glass);
+        var light = active.Clone();
+        light.ui.geminiLight = true;
+        light.ui.geminiDual = false;
+        light.ui.geminiA = 0x22aa88;
+        light.ui.geminiB = 0x9922cc;
+        var saved = light.Clone();
+        Check("Gemini 配色往返", Themes.Current(saved.ui).id + "/" + saved.ui.geminiA.ToString("X6")
+            + "/" + saved.ui.geminiB.ToString("X6") + "/" + saved.ui.geminiDual, "gemini-light/22AA88/9922CC/False");
+        saved.ui.gemini = false;
+        Check("Gemini 切回原主题", Themes.Current(saved.ui).id + Frost.On(saved.ui), Themes.Current(old.ui).id + "True");
+        var tint = active.Clone();
+        tint.ui.geminiB = 0;
+        var plan = SettingsChangePlanner.Plan(active, tint, null);
+        Check("Gemini 单独调整 B 同步卡片和纸条", (plan.DisplayChanged && plan.NotePanelRefresh).ToString(), "True");
+        active.ui.reducedMotion = true;
+        Check("Gemini 减少动态效果", GeminiSkin.Animated(active.ui).ToString(), "False");
+        double half = 236 + 14 * Math.PI;
+        double arc = 7 * Math.PI / half;
+        double left = 20 / half;
+        double slow = GeminiPainter.Arrival(left + arc) - GeminiPainter.Arrival(left);
+        double fast = GeminiPainter.Arrival(1 - left) - GeminiPainter.Arrival(1 - left - arc);
+        Check("Gemini 左上/右上圆角时长 ms", Math.Round(slow * 3000) + "/" + Math.Round(fast * 3000), "793/213");
+        Check("Gemini 每圈秒数", Math.Round(GeminiPainter.Arrival(2) * 3).ToString(), "6");
+    }
+
     private static void Main()
     {
+        TestGemini();
         // 探针只读配置，绝不回写用户自己的设置
         Environment.SetEnvironmentVariable("WC_NO_SAVE", "1");
         var s = new Settings();

@@ -49,6 +49,14 @@ namespace WorkCountdown
         {
             var list = new List<ChangelogEntry>();
 
+            list.Add(new ChangelogEntry("5.9.0", "2026-12-16", "新增 Gemini 外观",
+                "在设置的外观页选择 Gemini，保存后生效。",
+                new string[] {
+                    "收起时彩色流光沿圆角移动，只在左上角放慢",
+                    "展开卡片、工资条和小纸条时，光从边缘晕入卡面",
+                    "支持深浅切换、单色和双色自选，减少动态效果时保留静态光色"
+                }));
+
             list.Add(new ChangelogEntry("5.8.1", "2026-12-08", "展开卡片图标更新",
                 "展开卡片右上角的五个图标改用圆头短线。",
                 new string[] {

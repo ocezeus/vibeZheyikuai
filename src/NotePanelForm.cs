@@ -71,6 +71,8 @@ namespace WorkCountdown
 
         private readonly Func<Settings> settingsProvider;
         private UiSettings appearance;
+        private readonly GeminiPainter gemini = new GeminiPainter();
+        private bool MovingSurface { get { return KuizeiSkin.Animated(appearance) || GeminiSkin.Animated(appearance); } }
         private bool glass;                      // 磨砂玻璃底座（背景风格 = glass）
         private ThemeDef theme;
         private SilkTheme silk;                  // 绢本皮肤（null = 原版）
@@ -304,7 +306,7 @@ namespace WorkCountdown
             if (IsDisposed || next == null) return;
             appearance = next.ui;
             glass = Frost.On(next.ui);
-            if (KuizeiSkin.Animated(appearance)) anim.Start();
+            if (MovingSurface) anim.Start();
             silk = SilkSkin.On(next.ui) ? SilkSkin.Current(next.ui) : null;
             theme = silk != null ? SilkSkin.PaperThemeFor(next.ui)
                 : (resolvedTheme != null ? resolvedTheme : Themes.Current(next.ui));
@@ -412,7 +414,7 @@ namespace WorkCountdown
         private bool Light { get { return theme != null && Luminance(theme.bgTop) > 0.56; } }
         private Color Ink { get { return theme.textMain; } }
         private Color Muted { get { return Mix(theme.textMain, theme.bgBottom, DesktopDesign.SecondaryMix); } }
-        private Color Dim { get { return Mix(theme.textMain, theme.bgBottom, DesktopDesign.QuietMix); } }
+        private Color Dim { get { return GeminiSkin.On(appearance) ? theme.textDim : Mix(theme.textMain, theme.bgBottom, DesktopDesign.QuietMix); } }
         private Color Accent { get { return theme.accent; } }
         private Color SurfaceTop { get { return Mix(theme.bgTop, Color.White, Light ? 0.02 : 0.04); } }
         private Color SurfaceBottom { get { return theme.bgBottom; } }
@@ -455,6 +457,7 @@ namespace WorkCountdown
         {
             base.OnShown(e);
             openedAt = Environment.TickCount;
+            gemini.Ignite(.96, toRight ? 1 : -1);
             stateAt = openedAt;
             MarkSelectedRead();
             // 面板开着的过程中收滚轮：鼠标滚轮消息只发给焦点窗口，面板不一定拿到焦点，
@@ -539,8 +542,8 @@ namespace WorkCountdown
             int settle = historySettleMs;
             int lastAct = Math.Max(stateAt, sentAt);
             bool idle = !closing && Environment.TickCount - lastAct > settle && !heightAnimating;
-            anim.Interval = idle && KuizeiSkin.Animated(appearance) ? 33 : 15;
-            if (idle && !KuizeiSkin.Animated(appearance)) anim.Stop();
+            anim.Interval = idle && MovingSurface ? 33 : 15;
+            if (idle && !MovingSurface) anim.Stop();
         }
 
         /// <summary>
@@ -584,6 +587,7 @@ namespace WorkCountdown
             float target = S(PanelHDip);
             if (Math.Abs(target - heightNow) > 1)
             {
+                if (target > heightNow) gemini.Ignite(.84, 0);
                 heightFrom = heightNow;
                 heightTo = target;
                 heightAnimAt = Environment.TickCount;
@@ -1521,7 +1525,7 @@ namespace WorkCountdown
                 int bi = (int)Math.Max(1, Math.Round(bw / 2.0));
                 var border = new Rectangle(bi, bi, Math.Max(2, w - bi * 2), Math.Max(2, h - bi * 2));
                 using (var path = RoundPath(border, Math.Max(2, NoteRadius - bi)))
-                    PaintPanelBorder(g, path, border, bw, alpha);
+                    if (!GeminiSkin.On(appearance)) PaintPanelBorder(g, path, border, bw, alpha);
                 g.Restore(saved);
             }
         }
@@ -1529,6 +1533,11 @@ namespace WorkCountdown
         /// <summary>面板底：磨砂玻璃（背景风格 = glass）走 Frost，否则用主题渐变。</summary>
         private void PaintPanelBackdrop(Graphics g, GraphicsPath path, Rectangle r, double a)
         {
+            if (GeminiSkin.On(appearance))
+            {
+                gemini.Paint(g, path, r.Size, scale, appearance, false, a, true, false);
+                return;
+            }
             if (glass)
             {
                 Frost.PaintSurface(g, path, r, theme, a, 1);
@@ -2564,6 +2573,7 @@ namespace WorkCountdown
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             anim.Stop();
+            gemini.Dispose();
             if (emojiT != null) { emojiT.Stop(); emojiT.Dispose(); emojiT = null; }
             if (wheelFilter != null)
             {

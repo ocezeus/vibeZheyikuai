@@ -48,7 +48,9 @@ namespace WorkCountdown
         // 皮肤风格：原版（39 套）/ 绢本（7 套绢面）
         private RadioButton rbSkinClassic;
         private RadioButton rbSkinSilk;
-        private RadioButton rbSkinKuizei;
+        private RadioButton rbSkinKuizei, rbSkinGemini;
+        private Control cardGemini;
+        private GeminiPreview geminiPreview;
         private Control cardKuizei;
         private ComboBox kuizeiPicker;
         private KuizeiPreview kuizeiPreview;
@@ -2002,7 +2004,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         {
             // 皮肤风格：原版保留现有 39 套；绢本切到 7 套参考图绢面。
             var skinCard = CardBox(page, "皮肤风格", 8, 8, 492, 76);
-            skinCard.RightHint = "原版 · 绢本 · 亏贼";
+            skinCard.RightHint = "选好后点「保存」应用";
             rbSkinClassic = new SkinRadio();
             rbSkinClassic.Text = "原版";
             rbSkinClassic.SetBounds(14, 30, 70, 24);
@@ -2023,7 +2025,11 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             rbSkinKuizei.SetBounds(170, 30, 70, 24);
             rbSkinKuizei.CheckedChanged += delegate { if (rbSkinKuizei.Checked) SetSkin("kuizei"); };
             skinCard.Controls.Add(rbSkinKuizei);
-            skinCard.Controls.Add(Hint("选好皮肤后点「保存」应用。", 256, 32, 218, 28));
+            rbSkinGemini = new SkinRadio();
+            rbSkinGemini.Text = "Gemini";
+            rbSkinGemini.SetBounds(248, 30, 105, 24);
+            rbSkinGemini.CheckedChanged += delegate { if (rbSkinGemini.Checked) SetSkin("gemini"); };
+            skinCard.Controls.Add(rbSkinGemini);
 
             var g = CardBox(page, "主题配色", 8, 92, 492, 252);
             cardClassic = g;
@@ -2139,6 +2145,71 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             kz.Controls.Add(resetTint);
             kz.Controls.Add(Hint("粒子从进度条末端扩散；开启「减少动态效果」后显示静态材质。", 14, 194, 464, 34));
             kz.Visible = false;
+
+            var gm = CardBox(page, "Gemini 流光", 8, 92, 492, 252);
+            cardGemini = gm;
+            gm.RightHint = "小卡彩色流光 · 展开后使用自选光色";
+            var mode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Gemini 明暗" };
+            mode.Items.AddRange(new object[] { "深色", "浅色" });
+            mode.SelectedIndex = s.ui.geminiLight ? 1 : 0;
+            mode.SetBounds(14, 34, 82, 27);
+            var blend = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Gemini 光色模式" };
+            blend.Items.AddRange(new object[] { "单色光", "双色光" });
+            blend.SelectedIndex = s.ui.geminiDual ? 1 : 0;
+            blend.SetBounds(104, 34, 90, 27);
+            var first = FlatButton("", 202, 33, 100, 28);
+            var second = FlatButton("", 310, 33, 100, 28);
+            PaintEventHandler swatch = delegate(object sender, PaintEventArgs args)
+            {
+                Button button = (Button)sender;
+                if (!button.Enabled) return;
+                float d = button.Height * .25f;
+                args.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using (var brush = new SolidBrush(GeminiSkin.Ink(button == first ? s.ui.geminiA : s.ui.geminiB)))
+                    args.Graphics.FillEllipse(brush, d * .8f, (button.Height - d) / 2, d, d);
+            };
+            first.Paint += swatch;
+            second.Paint += swatch;
+            first.Padding = second.Padding = new Padding(10, 0, 0, 0);
+            var reset = FlatButton("重置", 418, 33, 56, 28);
+            geminiPreview = new GeminiPreview(s.ui);
+            geminiPreview.SetBounds(14, 74, 460, 160);
+            gm.Controls.AddRange(new Control[] { mode, blend, first, second, reset, geminiPreview });
+            Action refresh = delegate
+            {
+                first.Text = "A  #" + s.ui.geminiA.ToString("X6");
+                second.Text = "B  #" + s.ui.geminiB.ToString("X6");
+                second.Enabled = s.ui.geminiDual;
+                geminiPreview.RefreshLight();
+            };
+            mode.SelectedIndexChanged += delegate { s.ui.geminiLight = mode.SelectedIndex == 1; refresh(); ApplySkin(); };
+            blend.SelectedIndexChanged += delegate { s.ui.geminiDual = blend.SelectedIndex == 1; refresh(); };
+            EventHandler pick = delegate(object sender, EventArgs args)
+            {
+                bool isFirst = sender == first;
+                using (var dlg = new ColorDialog())
+                {
+                    dlg.FullOpen = true;
+                    dlg.Color = GeminiSkin.Ink(isFirst ? s.ui.geminiA : s.ui.geminiB);
+                    if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                    if (isFirst) s.ui.geminiA = dlg.Color.ToArgb() & 0xffffff;
+                    else s.ui.geminiB = dlg.Color.ToArgb() & 0xffffff;
+                    refresh();
+                    ApplySkin();
+                }
+            };
+            first.Click += pick;
+            second.Click += pick;
+            reset.Click += delegate
+            {
+                s.ui.geminiA = GeminiSkin.Blue;
+                s.ui.geminiB = GeminiSkin.Violet;
+                blend.SelectedIndex = 1;
+                refresh();
+                ApplySkin();
+            };
+            refresh();
+            gm.Visible = false;
         }
 
         /// <summary>切原版 / 绢本：只改草稿，点保存才落盘；设置窗口自己立刻跟着换皮。</summary>
@@ -2147,6 +2218,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             if (s == null || s.ui == null) return;
             s.ui.silk = skin == "silk";
             s.ui.kuizei = skin == "kuizei";
+            s.ui.gemini = skin == "gemini";
             ApplySkinVisibility();
             if (rail != null) ApplySkin();
         }
@@ -2155,7 +2227,9 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
         {
             bool silk = s != null && s.ui != null && s.ui.silk;
             bool kuizei = KuizeiSkin.On(s.ui);
-            if (cardClassic != null) cardClassic.Visible = !silk && !kuizei;
+            bool gemini = GeminiSkin.On(s.ui);
+            if (cardClassic != null) cardClassic.Visible = !silk && !kuizei && !gemini;
+            if (cardGemini != null) cardGemini.Visible = gemini;
             if (cardKuizei != null) cardKuizei.Visible = kuizei;
             if (kuizeiPicker != null) kuizeiPicker.SelectedIndex = KuizeiSkin.Index(s.ui.kuizeiTheme);
             if (cardSilk != null) cardSilk.Visible = silk;
@@ -2375,7 +2449,12 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
 
             cbReducedMotion = new SkinCheckBox();
             cbReducedMotion.Text = "减少动态效果";
-            cbReducedMotion.CheckedChanged += delegate { if (kuizeiPreview != null) kuizeiPreview.Quiet = cbReducedMotion.Checked; };
+            cbReducedMotion.CheckedChanged += delegate
+            {
+                if (kuizeiPreview != null) kuizeiPreview.Quiet = cbReducedMotion.Checked;
+                s.ui.reducedMotion = cbReducedMotion.Checked;
+                if (geminiPreview != null) geminiPreview.Quiet = cbReducedMotion.Checked;
+            };
             cbReducedMotion.SetBounds(14, 110, 142, 24);
             g.Controls.Add(cbReducedMotion);
             g.Controls.Add(Hint("少动一点，提醒内容照旧。", 164, 110, 310, 24));
@@ -2597,7 +2676,7 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             }
             if (rbBgSolid != null)
             {
-                bool glass = Frost.On(s.ui);
+                bool glass = s.ui.bgStyle == Frost.Glass;
                 rbBgSolid.Checked = !glass;
                 rbBgGlass.Checked = glass;
             }
@@ -2613,7 +2692,8 @@ var n = CardBox(page, "说明", 8, 446, 492, 66);
             {
                 bool silkSkin = s.ui.silk;
                 rbSkinSilk.Checked = silkSkin;
-                rbSkinClassic.Checked = !silkSkin && !s.ui.kuizei;
+                rbSkinClassic.Checked = !silkSkin && !s.ui.kuizei && !s.ui.gemini;
+                rbSkinGemini.Checked = s.ui.gemini;
                 rbSkinKuizei.Checked = s.ui.kuizei;
                 ApplySkinVisibility();
             }

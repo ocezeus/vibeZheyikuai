@@ -11,7 +11,7 @@ namespace WorkCountdown
     /// <summary>程序版本：界面标题、关于文案和打包脚本都从这里取。</summary>
     public static class AppInfo
     {
-        public const string Version = "5.8.1";
+        public const string Version = "5.9.0";
     }
 
     public class HolidayEntry
@@ -756,6 +756,11 @@ namespace WorkCountdown
         /// <summary>绢本主题 id（zhusha / qingjin / shiliu / kongque / zitan / hupo / baoxiang）。</summary>
         public string silkTheme { get; set; }
         public bool kuizei { get; set; }
+        public bool gemini { get; set; }
+        public bool geminiLight { get; set; }
+        public bool geminiDual { get; set; }
+        public int geminiA { get; set; }
+        public int geminiB { get; set; }
         public string kuizeiTheme { get; set; }
         public Dictionary<string, int> kuizeiAccents { get; set; }
         public string lunchReminderStyle { get; set; }   // 午休提醒配色（ReminderStyles 的 id）
@@ -797,6 +802,9 @@ namespace WorkCountdown
             bgStyle = "solid";
             silkTheme = SilkThemes.DefaultId;
             kuizeiTheme = KuizeiSkin.DefaultId;
+            geminiDual = true;
+            geminiA = GeminiSkin.Blue;
+            geminiB = GeminiSkin.Violet;
             kuizeiAccents = new Dictionary<string, int>();
             lunchReminderStyle = "lan-yuming";
             eveningReminderStyle = "zi-jiegeng";
@@ -1596,6 +1604,9 @@ namespace WorkCountdown
             if (s.ui.goalCelebratedDay == null) s.ui.goalCelebratedDay = "";
             if (s.ui.bgStyle != "glass") s.ui.bgStyle = "solid";
             if (s.ui.silk) s.ui.kuizei = false;
+            if (s.ui.silk || s.ui.kuizei) s.ui.gemini = false;
+            if ((uint)s.ui.geminiA > 0xffffff) s.ui.geminiA = GeminiSkin.Blue;
+            if ((uint)s.ui.geminiB > 0xffffff) s.ui.geminiB = GeminiSkin.Violet;
             s.ui.kuizeiTheme = KuizeiSkin.All[KuizeiSkin.Index(s.ui.kuizeiTheme)].id;
             if (s.ui.kuizeiAccents == null) s.ui.kuizeiAccents = new Dictionary<string, int>();
             if (!SilkThemes.Known(s.ui.silkTheme)) s.ui.silkTheme = SilkThemes.DefaultId;
@@ -2046,13 +2057,14 @@ namespace WorkCountdown
         /// <summary>设置里当前选中的主题（未知 / null 回退 midnight）。</summary>
         public static ThemeDef Current(UiSettings ui)
         {
+            if (GeminiSkin.On(ui)) return GeminiSkin.Resolve(ui, ui.geminiLight);
             return KuizeiSkin.On(ui) ? KuizeiSkin.Resolve(ui, ui.kuizeiTheme) : Get(ui == null ? null : ui.theme);
         }
 
         /// <summary>是否需要按磨砂玻璃画：只有「背景风格 = glass」一种来源（v5.0 删皮肤后）。</summary>
         public static bool UsesGlass(UiSettings ui)
         {
-            return ui != null && ui.bgStyle == "glass";
+            return Frost.On(ui);
         }
 
         /// <summary>卡片描边色：主题的 edge（保留给 UI 层，语义和 v4 默认皮肤一致）。</summary>

@@ -194,7 +194,7 @@ namespace WorkCountdown
         private void Step()
         {
             if (owner == null || owner.IsDisposed) { CloseNow(); return; }
-            if (!owner.Visible)
+            if (!owner.Visible || (owner.GeminiActive && !owner.GeminiMini))
             {
                 if (Visible) Hide();
                 return;
@@ -272,6 +272,15 @@ namespace WorkCountdown
                 if (baseFrame != null) { baseFrame.Dispose(); baseFrame = null; }
             }
             frame.SetResolution(96f * scale, 96f * scale);
+            if (owner.GeminiActive)
+            {
+                using (var g = Graphics.FromImage(frame))
+                {
+                    g.Clear(Color.Transparent);
+                    if (owner.GeminiMini) owner.Gemini.PaintOutside(g, pad);
+                }
+                return;
+            }
 
             double t = (Now - startAt) / 1000.0;
             double breath = HaloAlpha >= 0
