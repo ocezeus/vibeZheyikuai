@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     步骤：① 检查 dist\上班工具箱-v<Version>.zip 和 dist\WorkCountdown.exe 都存在，
-           并校验 exe 的 FileVersion == <Version>.0.0（自动更新包必须是本次编译产物）
+           并校验 exe 的 FileVersion 与补齐到四段的 Version 一致
           ② git add -A；工作区有改动就 commit（"release: 上班工具箱 v<Version>"）
           ③ git push origin main（-SkipPush 可跳过）
           ④ 查 Release（tag=v<Version>）：存在就 PATCH 更新，不存在就 POST 创建
@@ -17,7 +17,7 @@
     失败：任意一步失败都 exit 1（package.ps1 会据此中止）。
 
 .PARAMETER Version
-    版本号，默认 3.6.0；决定 zip 名、exe 的期望 FileVersion（<Version> 后面补一个 .0，如 3.6.0 -> 3.6.0.0）、tag（v<Version>）。
+    两段或三段版本号，决定 zip 名及 tag。校验 exe 时补零至四段，如 6.0 对应 6.0.0.0。
 
 .PARAMETER Notes
     Release 说明正文；不传就从 CHANGELOG.md 里抽对应版本的小节，再没有就用默认文案。
@@ -40,7 +40,7 @@
     本文件必须保持 UTF-8 BOM（PowerShell 5.1 靠 BOM 保住中文字符串）。
 #>
 param(
-    [string]$Version = '5.9.2',
+    [string]$Version = '6.0',
     [string]$Repo = 'ocezeus/vibeZheyikuai',
     [string]$Branch = 'main',
     [string]$Notes = '',
@@ -62,7 +62,8 @@ $exe = Join-Path $dist $exeName
 $zipAssetName = "WorkCountdown-v$Version.zip"
 $tag = "v$Version"
 $releaseName = "上班工具箱 v$Version"
-$expectedFileVersion = "$($Version).0"
+# 发布标签可用主次版本（v6.0）或包含补丁号（v5.9.2），Windows 文件版本始终为四段。
+$expectedFileVersion = if ($Version -match '^\d+\.\d+$') { "$Version.0.0" } else { "$Version.0" }
 $api = 'https://api.github.com'
 $script:Headers = $null
 

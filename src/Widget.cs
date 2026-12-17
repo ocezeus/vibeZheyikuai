@@ -1906,33 +1906,25 @@ namespace WorkCountdown
         /// <summary>工资面板的逐行进度：header / 数字 / 本月收入 三行依次浮现；收起时反过来。</summary>
         private void SalaryRowProgress(out double head, out double money, out double stats)
         {
-            double elapsed;
-            bool closing = false;
-            if (salaryAnimating)
-            {
-                elapsed = Environment.TickCount - salaryAnimStart;
-                closing = !salaryAnimOpen;
-            }
-            else if (expandAnim && salaryOpen)
-            {
-                elapsed = Environment.TickCount - expandStart;
-            }
-            else
+            if (!salaryAnimating && !(expandAnim && salaryOpen))
             {
                 head = 1; money = 1; stats = 1;
                 return;
             }
-            if (closing)
+            if (salaryAnimating && !salaryAnimOpen)
             {
+                double elapsed = Environment.TickCount - salaryAnimStart;
                 head = Clamp01(1 - elapsed / 140.0);
                 money = Clamp01(1 - Math.Max(0, elapsed - 30) / 150.0);
                 stats = Clamp01(1 - Math.Max(0, elapsed - 70) / 160.0);
             }
             else
             {
-                head = Clamp01(elapsed / 180.0);
-                money = Clamp01((elapsed - 60) / 220.0);
-                stats = Clamp01((elapsed - 140) / 220.0);
+                // 前 474 ms 只展开约四分之一。等各行有足够的可见高度再淡入，避免文字被下沿截断。
+                int visible = Height - S(CardHeightDip(ShowLunchRow));
+                head = Clamp01((visible - S(24)) / (double)S(14));
+                money = Clamp01((visible - S(68)) / (double)S(16));
+                stats = Clamp01((visible - S(108)) / (double)S(8));
             }
         }
 

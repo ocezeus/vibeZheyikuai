@@ -535,7 +535,7 @@ namespace WorkCountdown
                 }
                 SetBounds(winLeft, TopForHeight(heightNow), winWidth, (int)heightNow);
                 BuildHits();      // 高度在变：输入框 / 发送按钮的命中区要跟着走，否则长高后点不到
-                // 四次缓出末段可能连续多帧停在同一个像素。位置稳定后即可输入。
+                // 展开末段可能连续多帧停在同一个像素。位置稳定后即可输入。
                 if (!heightAnimating || heightNow == heightTo) RunPendingEdit();
             }
             animTick++;

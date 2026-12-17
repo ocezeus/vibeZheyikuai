@@ -57,22 +57,28 @@ internal static class Test
 
     private static void TestExpansion()
     {
-        int[] ms = { 0, 82, 190, 345, 540, 780 };
-        int[] tenths = { 0, 359, 673, 903, 991, 1000 };
+        int[] ms = { 0, 65, 474, 514, 540, 582, 780 };
+        int[] tenths = { 0, 97, 262, 677, 832, 928, 1000 };
         for (int i = 0; i < ms.Length; i++)
-            Check("全局展开 B 曲线（千分比）" + ms[i] + " ms",
-                Math.Round(1000 * CardExpansion.Progress(ms[i])).ToString(), tenths[i].ToString());
-        bool smooth = CardExpansion.DurationMs == 780 && CardExpansion.Progress(-1) == 0
+            Check("全局展开 PCHIP 关键点 " + ms[i] + " ms",
+                (Math.Abs(1000 * CardExpansion.Progress(ms[i]) - tenths[i]) < 1e-9).ToString(), "True");
+
+        // 每个区间取一个编辑器参考值，防止退化成折线或等间距插值。
+        int[] sampleMs = { 32, 270, 494, 527, 560, 681 };
+        double[] expected = { .055021348182394, .164107262606667, .437550625491043,
+            .767519521540422, .891650276253876, .982425746413339 };
+        for (int i = 0; i < sampleMs.Length; i++)
+            Check("展开曲线区间采样 " + sampleMs[i] + " ms",
+                (Math.Abs(CardExpansion.Progress(sampleMs[i]) - expected[i]) < 1e-12).ToString(), "True");
+
+        bool forward = CardExpansion.DurationMs == 780 && CardExpansion.Progress(-1) == 0
             && CardExpansion.Progress(781) == 1;
-        double prev = 0, speed = 1;
         for (int i = 1; i <= 780; i++)
-        {
-            double p = CardExpansion.Progress(i);
-            smooth &= p > prev && p - prev < speed;
-            speed = p - prev;
-            prev = p;
-        }
-        Check("全局展开逐毫秒单调减速、无回弹", smooth.ToString(), "True");
+            forward &= CardExpansion.Progress(i) > CardExpansion.Progress(i - 1);
+        Check("全局展开逐毫秒单调前进、无回弹", forward.ToString(), "True");
+        Check("v6.0 标签可从 5.9.2 升级且与 6.0.0 同版",
+            (UpdateService.IsNewer("v6.0", "5.9.2") && !UpdateService.IsNewer("v6.0", "6.0.0")
+             && !UpdateService.IsNewer("6.0.0", "v6.0")).ToString(), "True");
     }
 
     private static void TestGemini()

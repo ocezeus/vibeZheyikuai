@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="944" font-size="12" font-family="Segoe UI, Microsoft YaHei, sans-serif" fill="#f7f8ff">
+<title>Gemini v6.0 · 全局七点展开曲线</title><defs>
+ <filter id="diffusion" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="3.1"/></filter>
+ <linearGradient id="bar"><stop stop-color="#7cf2ff"/><stop offset=".48" stop-color="#77aaff"/><stop offset="1" stop-color="#f981ff"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#73c7ff"/><stop offset=".49" stop-color="#9dafff"/><stop offset="1" stop-color="#e48fff"/></linearGradient>
+ <linearGradient id="rainbow"><stop stop-color="#3788ff"/><stop offset=".3" stop-color="#23edd6"/><stop offset=".52" stop-color="#a6ed3e"/><stop offset=".66" stop-color="#ffbd40"/><stop offset=".85" stop-color="#ff5d85"/><stop offset="1" stop-color="#ef75ff"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#6b83fd" stop-opacity=".34"/><stop offset="1" stop-color="#7565ff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="cove" x2="0" y2="1"><stop stop-color="#131522"/><stop offset=".55" stop-color="#21233c"/><stop offset="1" stop-color="#5a68be"/></linearGradient>
+
+<linearGradient id="lift" x2="0" y2="1"><stop stop-color="#6271ed" stop-opacity="0"/><stop offset=".6" stop-color="#677bf8" stop-opacity=".03"/><stop offset="1" stop-color="#717cec" stop-opacity=".45"/></linearGradient></defs>
+<rect width="1180" height="944" fill="#08090e"/>
+<text x="46" y="49" font-size="23" font-weight="600">全局展开动画　/　PCHIP</text><text x="1130" y="49" fill="#a9b1cb" text-anchor="end" font-size="15">Windows   ·   v6.0</text>
+<g transform="translate(52 134)" id="主卡"><text y="-30" font-size="15">主卡片　·　780 ms 展开</text><g id="轮廓光"><rect width="280" height="188" rx="18" fill="#11131f"/>
+<rect width="280" height="188" rx="18" fill="url(#edge)" opacity=".14"/>
+<rect width="280" height="188" rx="18" fill="url(#lift)"/>
+<g filter="url(#diffusion)"><rect x="0" y="0" width="280" height="188" rx="18" stroke-width="4.0" stroke="url(#edge)" fill="none" opacity="0.440"/>
+<rect x="1.36" y="0.68" width="277.28" height="185.96" rx="18.544" stroke-width="5.0" stroke="url(#edge)" fill="none" opacity="0.362"/>
+<rect x="2.72" y="1.36" width="274.56" height="183.92" rx="19.088" stroke-width="6.0" stroke="url(#edge)" fill="none" opacity="0.298"/>
+<rect x="4.08" y="2.04" width="271.84" height="181.88" rx="19.632" stroke-width="7.0" stroke="url(#edge)" fill="none" opacity="0.246"/>
+<rect x="5.44" y="2.72" width="269.12" height="179.84" rx="20.176000000000002" stroke-width="8.0" stroke="url(#edge)" fill="none" opacity="0.202"/>
+<rect x="6.800000000000001" y="3.4000000000000004" width="266.4" height="177.8" rx="20.72" stroke-width="9.0" stroke="url(#edge)" fill="none" opacity="0.167"/>
+<rect x="8.16" y="4.08" width="263.68" height="175.76" rx="21.264" stroke-width="10.0" stroke="url(#edge)" fill="none" opacity="0.137"/>
+<rect x="9.520000000000001" y="4.760000000000001" width="260.96" height="173.72" rx="21.808" stroke-width="11.0" stroke="url(#edge)" fill="none" opacity="0.113"/>
+<rect x="10.88" y="5.44" width="258.24" height="171.68" rx="22.352" stroke-width="12.1" stroke="url(#edge)" fill="none" opacity="0.093"/>
+<rect x="12.24" y="6.12" width="255.52" height="169.64" rx="22.896" stroke-width="13.1" stroke="url(#edge)" fill="none" opacity="0.077"/>
+<rect x="13.600000000000001" y="6.800000000000001" width="252.8" height="167.6" rx="23.44" stroke-width="14.1" stroke="url(#edge)" fill="none" opacity="0.063"/>
+<rect x="14.96" y="7.48" width="250.07999999999998" height="165.56" rx="23.984" stroke-width="15.1" stroke="url(#edge)" fill="none" opacity="0.052"/>
+<rect x="16.32" y="8.16" width="247.36" height="163.52" rx="24.528" stroke-width="16.1" stroke="url(#edge)" fill="none" opacity="0.043"/>
+<rect x="17.68" y="8.84" width="244.64" height="161.48" rx="25.072" stroke-width="17.1" stroke="url(#edge)" fill="none" opacity="0.035"/>
+<rect x="19.040000000000003" y="9.520000000000001" width="241.92" height="159.44" rx="25.616" stroke-width="18.1" stroke="url(#edge)" fill="none" opacity="0.029"/>
+<rect x="20.400000000000002" y="10.200000000000001" width="239.2" height="157.4" rx="26.160000000000004" stroke-width="19.1" stroke="url(#edge)" fill="none" opacity="0.024"/>
+<rect x="21.76" y="10.88" width="236.48" height="155.36" rx="26.704" stroke-width="20.1" stroke="url(#edge)" fill="none" opacity="0.020"/>
+<rect x="23.12" y="11.56" width="233.76" height="153.32" rx="27.248" stroke-width="21.1" stroke="url(#edge)" fill="none" opacity="0.016"/>
+<rect x="24.48" y="12.24" width="231.04" height="151.28" rx="27.792" stroke-width="22.1" stroke="url(#edge)" fill="none" opacity="0.013"/>
+<rect x="25.840000000000003" y="12.920000000000002" width="228.32" height="149.24" rx="28.336000000000002" stroke-width="23.1" stroke="url(#edge)" fill="none" opacity="0.011"/>
+<rect x="27.200000000000003" y="13.600000000000001" width="225.6" height="147.2" rx="28.880000000000003" stroke-width="24.1" stroke="url(#edge)" fill="none" opacity="0.009"/>
+<rect x="28.560000000000002" y="14.280000000000001" width="222.88" height="145.16" rx="29.424" stroke-width="25.1" stroke="url(#edge)" fill="none" opacity="0.007"/>
+<rect x="29.92" y="14.96" width="220.16" height="143.12" rx="29.968000000000004" stroke-width="26.1" stroke="url(#edge)" fill="none" opacity="0.006"/>
+<rect x="31.28" y="15.64" width="217.44" height="141.07999999999998" rx="30.512" stroke-width="27.1" stroke="url(#edge)" fill="none" opacity="0.005"/>
+<rect x="32.64" y="16.32" width="214.72" height="139.04" rx="31.056" stroke-width="28.2" stroke="url(#edge)" fill="none" opacity="0.004"/></g>
+<rect width="280" height="188" rx="18" stroke="url(#edge)" fill="none"/></g><circle cx="21" cy="22" r="2.5" fill="#669eff"/><text x="32" y="26" font-size="11" fill="#ced3e6">工作中</text>
+<g id="操作" fill="none" stroke="#e5e5f3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(138 14) scale(.667)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5"/><path transform="translate(166 14) scale(.667)" d="M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12"/><path transform="translate(194 14) scale(.667)" d="M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/><path transform="translate(222 14) scale(.667)" d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/><path transform="translate(250 14) scale(.667)" d="M9 5l7 7-7 7"/></g>
+<text x="18" y="51" font-size="12" fill="#c7c8d2">距离下班</text><text x="18" y="90" font-family="Consolas" font-weight="bold" font-size="36">02:36:18</text>
+<rect x="18" y="102" width="244" height="4" rx="2" fill="#ffffff" opacity=".15"/><rect x="18" y="102" width="164" height="4" rx="2" fill="url(#bar)"/>
+<text x="18" y="125" fill="#d2d7eb">上班 09:00 · 预计下班 18:00</text>
+<text x="18" y="148">距晚休   2h36m</text><text x="18" y="171" fill="#d2d7eb">已工作 5h24m · 应勤 8h00m</text>
+<text y="230" fill="#a9b1cb">倒计时与进度条随卡面移动。</text><text y="254" fill="#a9b1cb">底边与两侧亮起，内晕向中央铺开。</text></g>
+<g transform="translate(394 134)" id="工资"><text y="-30" font-size="15">工资条　·　780 ms 增高</text><g id="轮廓光-2"><rect width="280" height="304" rx="18" fill="#11131f"/>
+<rect width="280" height="304" rx="18" fill="url(#edge)" opacity=".14"/>
+<rect width="280" height="304" rx="18" fill="url(#lift)"/>
+<g filter="url(#diffusion)"><rect x="0" y="0" width="280" height="304" rx="18" stroke-width="4.0" stroke="url(#edge)" fill="none" opacity="0.440"/>
+<rect x="1.36" y="0.68" width="277.28" height="301.96" rx="18.544" stroke-width="5.0" stroke="url(#edge)" fill="none" opacity="0.362"/>
+<rect x="2.72" y="1.36" width="274.56" height="299.92" rx="19.088" stroke-width="6.0" stroke="url(#edge)" fill="none" opacity="0.298"/>
+<rect x="4.08" y="2.04" width="271.84" height="297.88" rx="19.632" stroke-width="7.0" stroke="url(#edge)" fill="none" opacity="0.246"/>
+<rect x="5.44" y="2.72" width="269.12" height="295.84" rx="20.176000000000002" stroke-width="8.0" stroke="url(#edge)" fill="none" opacity="0.202"/>
+<rect x="6.800000000000001" y="3.4000000000000004" width="266.4" height="293.8" rx="20.72" stroke-width="9.0" stroke="url(#edge)" fill="none" opacity="0.167"/>
+<rect x="8.16" y="4.08" width="263.68" height="291.76" rx="21.264" stroke-width="10.0" stroke="url(#edge)" fill="none" opacity="0.137"/>
+<rect x="9.520000000000001" y="4.760000000000001" width="260.96" height="289.72" rx="21.808" stroke-width="11.0" stroke="url(#edge)" fill="none" opacity="0.113"/>
+<rect x="10.88" y="5.44" width="258.24" height="287.68" rx="22.352" stroke-width="12.1" stroke="url(#edge)" fill="none" opacity="0.093"/>
+<rect x="12.24" y="6.12" width="255.52" height="285.64" rx="22.896" stroke-width="13.1" stroke="url(#edge)" fill="none" opacity="0.077"/>
+<rect x="13.600000000000001" y="6.800000000000001" width="252.8" height="283.6" rx="23.44" stroke-width="14.1" stroke="url(#edge)" fill="none" opacity="0.063"/>
+<rect x="14.96" y="7.48" width="250.07999999999998" height="281.56" rx="23.984" stroke-width="15.1" stroke="url(#edge)" fill="none" opacity="0.052"/>
+<rect x="16.32" y="8.16" width="247.36" height="279.52" rx="24.528" stroke-width="16.1" stroke="url(#edge)" fill="none" opacity="0.043"/>
+<rect x="17.68" y="8.84" width="244.64" height="277.48" rx="25.072" stroke-width="17.1" stroke="url(#edge)" fill="none" opacity="0.035"/>
+<rect x="19.040000000000003" y="9.520000000000001" width="241.92" height="275.44" rx="25.616" stroke-width="18.1" stroke="url(#edge)" fill="none" opacity="0.029"/>
+<rect x="20.400000000000002" y="10.200000000000001" width="239.2" height="273.4" rx="26.160000000000004" stroke-width="19.1" stroke="url(#edge)" fill="none" opacity="0.024"/>
+<rect x="21.76" y="10.88" width="236.48" height="271.36" rx="26.704" stroke-width="20.1" stroke="url(#edge)" fill="none" opacity="0.020"/>
+<rect x="23.12" y="11.56" width="233.76" height="269.32" rx="27.248" stroke-width="21.1" stroke="url(#edge)" fill="none" opacity="0.016"/>
+<rect x="24.48" y="12.24" width="231.04" height="267.28" rx="27.792" stroke-width="22.1" stroke="url(#edge)" fill="none" opacity="0.013"/>
+<rect x="25.840000000000003" y="12.920000000000002" width="228.32" height="265.24" rx="28.336000000000002" stroke-width="23.1" stroke="url(#edge)" fill="none" opacity="0.011"/>
+<rect x="27.200000000000003" y="13.600000000000001" width="225.6" height="263.2" rx="28.880000000000003" stroke-width="24.1" stroke="url(#edge)" fill="none" opacity="0.009"/>
+<rect x="28.560000000000002" y="14.280000000000001" width="222.88" height="261.15999999999997" rx="29.424" stroke-width="25.1" stroke="url(#edge)" fill="none" opacity="0.007"/>
+<rect x="29.92" y="14.96" width="220.16" height="259.12" rx="29.968000000000004" stroke-width="26.1" stroke="url(#edge)" fill="none" opacity="0.006"/>
+<rect x="31.28" y="15.64" width="217.44" height="257.08" rx="30.512" stroke-width="27.1" stroke="url(#edge)" fill="none" opacity="0.005"/>
+<rect x="32.64" y="16.32" width="214.72" height="255.04" rx="31.056" stroke-width="28.2" stroke="url(#edge)" fill="none" opacity="0.004"/></g>
+<rect width="280" height="304" rx="18" stroke="url(#edge)" fill="none"/></g><circle cx="21" cy="22" r="2.5" fill="#669eff"/><text x="32" y="26" font-size="11" fill="#ced3e6">工作中</text>
+<g id="操作-2" fill="none" stroke="#e5e5f3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(138 14) scale(.667)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5"/><path transform="translate(166 14) scale(.667)" d="M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12"/><path transform="translate(194 14) scale(.667)" d="M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/><path transform="translate(222 14) scale(.667)" d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/><path transform="translate(250 14) scale(.667)" d="M9 5l7 7-7 7"/></g>
+<text x="18" y="51" font-size="12" fill="#c7c8d2">距离下班</text><text x="18" y="90" font-family="Consolas" font-weight="bold" font-size="36">02:36:18</text>
+<rect x="18" y="102" width="244" height="4" rx="2" fill="#ffffff" opacity=".15"/><rect x="18" y="102" width="164" height="4" rx="2" fill="url(#bar)"/>
+<text x="18" y="125" fill="#d2d7eb">上班 09:00 · 预计下班 18:00</text>
+<text x="18" y="148">距晚休   2h36m</text><text x="18" y="171" fill="#d2d7eb">已工作 5h24m · 应勤 8h00m</text>
+<path d="M18 188H262M18 256H262" stroke="white" opacity=".13"/>
+<text x="18" y="208" fill="#d1d6ec">今日收入</text><text x="87" y="208" fill="#63ecc9">● 实时</text><text x="263" y="208" fill="#d1d6ec" text-anchor="end">单击收起</text>
+<text x="18" y="245" font-family="Consolas" font-size="25" font-weight="600"><tspan fill="#aacaff">¥ 368</tspan>.758</text><text x="18" y="274" font-size="10">本月收入</text><text x="262" y="274" text-anchor="end" font-size="10">发薪日 01/15</text>
+<text x="18" y="291">¥6,456.108</text><text x="262" y="291" text-anchor="end">29 天后</text></g>
+<g transform="translate(732 134)" id="小纸条"><text y="-30" font-size="15">小纸条　·　780 ms 滑入</text><g id="轮廓光-3"><rect width="392" height="124" rx="18" fill="#11131f"/>
+<rect width="392" height="124" rx="18" fill="url(#edge)" opacity=".14"/>
+<rect width="392" height="124" rx="18" fill="url(#lift)"/>
+<g filter="url(#diffusion)"><rect x="0" y="0" width="392" height="124" rx="18" stroke-width="4.0" stroke="url(#edge)" fill="none" opacity="0.440"/>
+<rect x="1.36" y="0.68" width="389.28" height="121.96" rx="18.544" stroke-width="5.0" stroke="url(#edge)" fill="none" opacity="0.362"/>
+<rect x="2.72" y="1.36" width="386.56" height="119.92" rx="19.088" stroke-width="6.0" stroke="url(#edge)" fill="none" opacity="0.298"/>
+<rect x="4.08" y="2.04" width="383.84" height="117.88" rx="19.632" stroke-width="7.0" stroke="url(#edge)" fill="none" opacity="0.246"/>
+<rect x="5.44" y="2.72" width="381.12" height="115.84" rx="20.176000000000002" stroke-width="8.0" stroke="url(#edge)" fill="none" opacity="0.202"/>
+<rect x="6.800000000000001" y="3.4000000000000004" width="378.4" height="113.8" rx="20.72" stroke-width="9.0" stroke="url(#edge)" fill="none" opacity="0.167"/>
+<rect x="8.16" y="4.08" width="375.68" height="111.76" rx="21.264" stroke-width="10.0" stroke="url(#edge)" fill="none" opacity="0.137"/>
+<rect x="9.520000000000001" y="4.760000000000001" width="372.96" height="109.72" rx="21.808" stroke-width="11.0" stroke="url(#edge)" fill="none" opacity="0.113"/>
+<rect x="10.88" y="5.44" width="370.24" height="107.68" rx="22.352" stroke-width="12.1" stroke="url(#edge)" fill="none" opacity="0.093"/>
+<rect x="12.24" y="6.12" width="367.52" height="105.64" rx="22.896" stroke-width="13.1" stroke="url(#edge)" fill="none" opacity="0.077"/>
+<rect x="13.600000000000001" y="6.800000000000001" width="364.8" height="103.6" rx="23.44" stroke-width="14.1" stroke="url(#edge)" fill="none" opacity="0.063"/>
+<rect x="14.96" y="7.48" width="362.08" height="101.56" rx="23.984" stroke-width="15.1" stroke="url(#edge)" fill="none" opacity="0.052"/>
+<rect x="16.32" y="8.16" width="359.36" height="99.52" rx="24.528" stroke-width="16.1" stroke="url(#edge)" fill="none" opacity="0.043"/>
+<rect x="17.68" y="8.84" width="356.64" height="97.48" rx="25.072" stroke-width="17.1" stroke="url(#edge)" fill="none" opacity="0.035"/>
+<rect x="19.040000000000003" y="9.520000000000001" width="353.92" height="95.44" rx="25.616" stroke-width="18.1" stroke="url(#edge)" fill="none" opacity="0.029"/>
+<rect x="20.400000000000002" y="10.200000000000001" width="351.2" height="93.4" rx="26.160000000000004" stroke-width="19.1" stroke="url(#edge)" fill="none" opacity="0.024"/>
+<rect x="21.76" y="10.88" width="348.48" height="91.36" rx="26.704" stroke-width="20.1" stroke="url(#edge)" fill="none" opacity="0.020"/>
+<rect x="23.12" y="11.56" width="345.76" height="89.32" rx="27.248" stroke-width="21.1" stroke="url(#edge)" fill="none" opacity="0.016"/>
+<rect x="24.48" y="12.24" width="343.04" height="87.28" rx="27.792" stroke-width="22.1" stroke="url(#edge)" fill="none" opacity="0.013"/>
+<rect x="25.840000000000003" y="12.920000000000002" width="340.32" height="85.24" rx="28.336000000000002" stroke-width="23.1" stroke="url(#edge)" fill="none" opacity="0.011"/>
+<rect x="27.200000000000003" y="13.600000000000001" width="337.6" height="83.19999999999999" rx="28.880000000000003" stroke-width="24.1" stroke="url(#edge)" fill="none" opacity="0.009"/>
+<rect x="28.560000000000002" y="14.280000000000001" width="334.88" height="81.16" rx="29.424" stroke-width="25.1" stroke="url(#edge)" fill="none" opacity="0.007"/>
+<rect x="29.92" y="14.96" width="332.15999999999997" height="79.12" rx="29.968000000000004" stroke-width="26.1" stroke="url(#edge)" fill="none" opacity="0.006"/>
+<rect x="31.28" y="15.64" width="329.44" height="77.08" rx="30.512" stroke-width="27.1" stroke="url(#edge)" fill="none" opacity="0.005"/>
+<rect x="32.64" y="16.32" width="326.72" height="75.03999999999999" rx="31.056" stroke-width="28.2" stroke="url(#edge)" fill="none" opacity="0.004"/></g>
+<rect width="392" height="124" rx="18" stroke="url(#edge)" fill="none"/></g>
+<path transform="translate(17 16) scale(.8)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5" stroke="#83acff" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<text x="48" y="33" font-size="14">小纸条</text><text x="48" y="46" font-size="9">我的 ID  48372</text>
+<g fill="#ffffff" fill-opacity=".08" stroke="#98adfc" stroke-opacity=".42"><rect x="178" y="16" width="94" height="28" rx="14"/><rect x="280" y="16" width="96" height="28" rx="14"/><rect x="16" y="56" width="86" height="29" rx="15"/><rect x="110" y="56" width="86" height="29" rx="15"/></g>
+<text x="203" y="34">＋ 昵称</text><text x="293" y="34">＋ 新建对话</text><text x="40" y="75">大字报</text><text x="141" y="75">测试</text>
+<text x="16" y="108" font-size="10">点一个对话，看最后一条小纸条</text>
+<g fill="#a9b1cb"><text y="171">从靠近主卡的一侧起光，左右停靠方向互为镜像。</text><text y="197">进入聊天或历史记录时，面板增高 780 ms。</text><text y="223">从底边重新铺光，深度随高度变化。</text></g></g>
+<path d="M52 481H1124" stroke="url(#bar)" stroke-width="2"/>
+<g id="展开进度">
+<text x="52" y="519" font-size="16">原版、绢本、亏贼与 Gemini　·　780 ms　·　七个关键点</text>
+<text x="1124" y="519" font-size="14" text-anchor="end" fill="#b8c2e0">主卡、工资条、小纸条与提醒抽屉</text>
+<rect x="703.45" y="541" width="90.7" height="136" fill="#c29dff" opacity=".13"/>
+<path d="M52 677H1124M52 614.5H1124M52 552H1124" stroke="#39435e" stroke-dasharray="4 4"/>
+<path d="M52 677L53.37 676.79L54.75 676.59L56.12 676.38L57.5 676.17L58.87 675.95L60.25 675.74L61.62 675.53L62.99 675.31L64.37 675.1L65.74 674.88L67.12 674.66L68.49 674.44L69.87 674.22L71.24 674L72.62 673.79L73.99 673.57L75.36 673.35L76.74 673.13L78.11 672.91L79.49 672.69L80.86 672.47L82.24 672.25L83.61 672.03L84.98 671.82L86.36 671.6L87.73 671.39L89.11 671.17L90.48 670.96L91.86 670.75L93.23 670.54L94.61 670.33L95.98 670.12L97.35 669.92L98.73 669.71L100.1 669.51L101.48 669.31L102.85 669.11L104.23 668.92L105.6 668.73L106.97 668.53L108.35 668.35L109.72 668.16L111.1 667.98L112.47 667.8L113.85 667.62L115.22 667.45L116.59 667.28L117.97 667.11L119.34 666.95L120.72 666.79L122.09 666.63L123.47 666.48L124.84 666.33L126.22 666.18L127.59 666.04L128.96 665.9L130.34 665.77L131.71 665.64L133.09 665.52L134.46 665.4L135.84 665.28L137.21 665.17L138.58 665.07L139.96 664.97L141.33 664.88L142.71 664.78L144.08 664.69L145.46 664.6L146.83 664.51L148.21 664.42L149.58 664.34L150.95 664.25L152.33 664.16L153.7 664.08L155.08 663.99L156.45 663.91L157.83 663.82L159.2 663.74L160.57 663.66L161.95 663.58L163.32 663.5L164.7 663.42L166.07 663.34L167.45 663.26L168.82 663.18L170.19 663.11L171.57 663.03L172.94 662.96L174.32 662.88L175.69 662.81L177.07 662.73L178.44 662.66L179.82 662.59L181.19 662.52L182.56 662.45L183.94 662.38L185.31 662.31L186.69 662.24L188.06 662.17L189.44 662.11L190.81 662.04L192.18 661.97L193.56 661.91L194.93 661.84L196.31 661.78L197.68 661.72L199.06 661.65L200.43 661.59L201.81 661.53L203.18 661.47L204.55 661.41L205.93 661.35L207.3 661.29L208.68 661.23L210.05 661.17L211.43 661.11L212.8 661.06L214.17 661L215.55 660.94L216.92 660.89L218.3 660.84L219.67 660.78L221.05 660.73L222.42 660.67L223.79 660.62L225.17 660.57L226.54 660.52L227.92 660.47L229.29 660.42L230.67 660.37L232.04 660.32L233.42 660.27L234.79 660.22L236.16 660.17L237.54 660.13L238.91 660.08L240.29 660.03L241.66 659.99L243.04 659.94L244.41 659.9L245.78 659.85L247.16 659.81L248.53 659.77L249.91 659.72L251.28 659.68L252.66 659.64L254.03 659.6L255.41 659.56L256.78 659.51L258.15 659.47L259.53 659.43L260.9 659.39L262.28 659.36L263.65 659.32L265.03 659.28L266.4 659.24L267.77 659.2L269.15 659.17L270.52 659.13L271.9 659.09L273.27 659.06L274.65 659.02L276.02 658.99L277.39 658.95L278.77 658.92L280.14 658.88L281.52 658.85L282.89 658.82L284.27 658.78L285.64 658.75L287.02 658.72L288.39 658.69L289.76 658.66L291.14 658.62L292.51 658.59L293.89 658.56L295.26 658.53L296.64 658.5L298.01 658.47L299.38 658.44L300.76 658.41L302.13 658.39L303.51 658.36L304.88 658.33L306.26 658.3L307.63 658.27L309.01 658.25L310.38 658.22L311.75 658.19L313.13 658.17L314.5 658.14L315.88 658.11L317.25 658.09L318.63 658.06L320 658.04L321.37 658.01L322.75 657.99L324.12 657.96L325.5 657.94L326.87 657.91L328.25 657.89L329.62 657.86L330.99 657.84L332.37 657.82L333.74 657.79L335.12 657.77L336.49 657.75L337.87 657.73L339.24 657.7L340.62 657.68L341.99 657.66L343.36 657.64L344.74 657.61L346.11 657.59L347.49 657.57L348.86 657.55L350.24 657.53L351.61 657.51L352.98 657.49L354.36 657.47L355.73 657.44L357.11 657.42L358.48 657.4L359.86 657.38L361.23 657.36L362.61 657.34L363.98 657.32L365.35 657.3L366.73 657.28L368.1 657.26L369.48 657.24L370.85 657.22L372.23 657.2L373.6 657.18L374.97 657.16L376.35 657.14L377.72 657.13L379.1 657.11L380.47 657.09L381.85 657.07L383.22 657.05L384.59 657.03L385.97 657.01L387.34 656.99L388.72 656.97L390.09 656.95L391.47 656.93L392.84 656.91L394.22 656.9L395.59 656.88L396.96 656.86L398.34 656.84L399.71 656.82L401.09 656.8L402.46 656.78L403.84 656.76L405.21 656.74L406.58 656.72L407.96 656.7L409.33 656.68L410.71 656.66L412.08 656.64L413.46 656.63L414.83 656.61L416.21 656.59L417.58 656.57L418.95 656.55L420.33 656.53L421.7 656.51L423.08 656.49L424.45 656.47L425.83 656.45L427.2 656.43L428.57 656.41L429.95 656.38L431.32 656.36L432.7 656.34L434.07 656.32L435.45 656.3L436.82 656.28L438.19 656.26L439.57 656.24L440.94 656.22L442.32 656.19L443.69 656.17L445.07 656.15L446.44 656.13L447.82 656.1L449.19 656.08L450.56 656.06L451.94 656.04L453.31 656.01L454.69 655.99L456.06 655.97L457.44 655.94L458.81 655.92L460.18 655.89L461.56 655.87L462.93 655.85L464.31 655.82L465.68 655.8L467.06 655.77L468.43 655.74L469.81 655.72L471.18 655.69L472.55 655.67L473.93 655.64L475.3 655.61L476.68 655.59L478.05 655.56L479.43 655.53L480.8 655.5L482.17 655.48L483.55 655.45L484.92 655.42L486.3 655.39L487.67 655.36L489.05 655.33L490.42 655.3L491.79 655.27L493.17 655.24L494.54 655.21L495.92 655.18L497.29 655.15L498.67 655.12L500.04 655.08L501.42 655.05L502.79 655.02L504.16 654.99L505.54 654.95L506.91 654.92L508.29 654.88L509.66 654.85L511.04 654.81L512.41 654.78L513.78 654.74L515.16 654.71L516.53 654.67L517.91 654.63L519.28 654.6L520.66 654.56L522.03 654.52L523.41 654.48L524.78 654.44L526.15 654.4L527.53 654.36L528.9 654.32L530.28 654.28L531.65 654.24L533.03 654.2L534.4 654.16L535.77 654.12L537.15 654.07L538.52 654.03L539.9 653.99L541.27 653.94L542.65 653.9L544.02 653.85L545.39 653.81L546.77 653.76L548.14 653.72L549.52 653.67L550.89 653.62L552.27 653.57L553.64 653.53L555.02 653.48L556.39 653.43L557.76 653.38L559.14 653.33L560.51 653.27L561.89 653.22L563.26 653.17L564.64 653.12L566.01 653.07L567.38 653.01L568.76 652.96L570.13 652.9L571.51 652.85L572.88 652.79L574.26 652.73L575.63 652.68L577.01 652.62L578.38 652.56L579.75 652.5L581.13 652.44L582.5 652.38L583.88 652.32L585.25 652.26L586.63 652.2L588 652.14L589.37 652.07L590.75 652.01L592.12 651.94L593.5 651.88L594.87 651.81L596.25 651.75L597.62 651.68L598.99 651.61L600.37 651.54L601.74 651.48L603.12 651.41L604.49 651.34L605.87 651.27L607.24 651.19L608.62 651.12L609.99 651.05L611.36 650.97L612.74 650.9L614.11 650.83L615.49 650.75L616.86 650.67L618.24 650.6L619.61 650.52L620.98 650.44L622.36 650.36L623.73 650.28L625.11 650.2L626.48 650.12L627.86 650.04L629.23 649.95L630.61 649.87L631.98 649.79L633.35 649.7L634.73 649.61L636.1 649.53L637.48 649.44L638.85 649.35L640.23 649.26L641.6 649.17L642.97 649.08L644.35 648.99L645.72 648.9L647.1 648.81L648.47 648.71L649.85 648.62L651.22 648.52L652.59 648.43L653.97 648.33L655.34 648.23L656.72 648.13L658.09 648.03L659.47 647.93L660.84 647.83L662.22 647.73L663.59 647.63L664.96 647.52L666.34 647.42L667.71 647.31L669.09 647.21L670.46 647.1L671.84 646.99L673.21 646.88L674.58 646.77L675.96 646.66L677.33 646.55L678.71 646.44L680.08 646.32L681.46 646.21L682.83 646.09L684.21 645.98L685.58 645.86L686.95 645.74L688.33 645.62L689.7 645.5L691.08 645.38L692.45 645.26L693.83 645.14L695.2 645.01L696.57 644.89L697.95 644.76L699.32 644.64L700.7 644.51L702.07 644.38L703.45 644.25L704.82 644.05L706.19 643.73L707.57 643.28L708.94 642.71L710.32 642.03L711.69 641.25L713.07 640.36L714.44 639.38L715.82 638.31L717.19 637.15L718.56 635.92L719.94 634.62L721.31 633.25L722.69 631.82L724.06 630.34L725.44 628.81L726.81 627.23L728.18 625.62L729.56 623.98L730.93 622.31L732.31 620.62L733.68 618.91L735.06 617.2L736.43 615.49L737.81 613.77L739.18 612.07L740.55 610.38L741.93 608.71L743.3 607.07L744.68 605.46L746.05 603.89L747.43 602.36L748.8 600.88L750.17 599.45L751.55 598.09L752.92 596.79L754.3 595.56L755.67 594.42L757.05 593.35L758.42 592.38L759.79 591.45L761.17 590.53L762.54 589.61L763.92 588.7L765.29 587.8L766.67 586.91L768.04 586.04L769.42 585.17L770.79 584.32L772.16 583.48L773.54 582.65L774.91 581.85L776.29 581.06L777.66 580.29L779.04 579.54L780.41 578.82L781.78 578.11L783.16 577.43L784.53 576.78L785.91 576.15L787.28 575.55L788.66 574.98L790.03 574.43L791.41 573.92L792.78 573.45L794.15 573L795.53 572.57L796.9 572.15L798.28 571.74L799.65 571.32L801.03 570.92L802.4 570.52L803.77 570.12L805.15 569.73L806.52 569.35L807.9 568.97L809.27 568.59L810.65 568.23L812.02 567.87L813.39 567.52L814.77 567.17L816.14 566.83L817.52 566.5L818.89 566.17L820.27 565.85L821.64 565.54L823.02 565.24L824.39 564.95L825.76 564.66L827.14 564.38L828.51 564.11L829.89 563.85L831.26 563.6L832.64 563.36L834.01 563.12L835.38 562.9L836.76 562.69L838.13 562.48L839.51 562.29L840.88 562.1L842.26 561.93L843.63 561.76L845.01 561.61L846.38 561.46L847.75 561.33L849.13 561.21L850.5 561.1L851.88 561L853.25 560.91L854.63 560.81L856 560.72L857.37 560.63L858.75 560.54L860.12 560.45L861.5 560.36L862.87 560.27L864.25 560.18L865.62 560.09L866.99 560.01L868.37 559.92L869.74 559.83L871.12 559.75L872.49 559.66L873.87 559.58L875.24 559.49L876.62 559.41L877.99 559.32L879.36 559.24L880.74 559.16L882.11 559.07L883.49 558.99L884.86 558.91L886.24 558.83L887.61 558.75L888.98 558.67L890.36 558.59L891.73 558.51L893.11 558.43L894.48 558.36L895.86 558.28L897.23 558.2L898.61 558.12L899.98 558.05L901.35 557.97L902.73 557.9L904.1 557.82L905.48 557.75L906.85 557.68L908.23 557.6L909.6 557.53L910.97 557.46L912.35 557.39L913.72 557.32L915.1 557.25L916.47 557.18L917.85 557.11L919.22 557.04L920.59 556.97L921.97 556.9L923.34 556.83L924.72 556.77L926.09 556.7L927.47 556.63L928.84 556.57L930.22 556.5L931.59 556.44L932.96 556.37L934.34 556.31L935.71 556.25L937.09 556.18L938.46 556.12L939.84 556.06L941.21 556L942.58 555.94L943.96 555.88L945.33 555.82L946.71 555.76L948.08 555.7L949.46 555.64L950.83 555.58L952.21 555.52L953.58 555.47L954.95 555.41L956.33 555.35L957.7 555.3L959.08 555.24L960.45 555.19L961.83 555.14L963.2 555.08L964.57 555.03L965.95 554.98L967.32 554.92L968.7 554.87L970.07 554.82L971.45 554.77L972.82 554.72L974.19 554.67L975.57 554.62L976.94 554.57L978.32 554.52L979.69 554.47L981.07 554.43L982.44 554.38L983.82 554.33L985.19 554.29L986.56 554.24L987.94 554.2L989.31 554.15L990.69 554.11L992.06 554.06L993.44 554.02L994.81 553.98L996.18 553.94L997.56 553.89L998.93 553.85L1000.31 553.81L1001.68 553.77L1003.06 553.73L1004.43 553.69L1005.81 553.65L1007.18 553.61L1008.55 553.58L1009.93 553.54L1011.3 553.5L1012.68 553.46L1014.05 553.43L1015.43 553.39L1016.8 553.36L1018.17 553.32L1019.55 553.29L1020.92 553.25L1022.3 553.22L1023.67 553.19L1025.05 553.15L1026.42 553.12L1027.79 553.09L1029.17 553.06L1030.54 553.03L1031.92 553L1033.29 552.97L1034.67 552.94L1036.04 552.91L1037.42 552.88L1038.79 552.85L1040.16 552.83L1041.54 552.8L1042.91 552.77L1044.29 552.75L1045.66 552.72L1047.04 552.7L1048.41 552.67L1049.78 552.65L1051.16 552.62L1052.53 552.6L1053.91 552.58L1055.28 552.55L1056.66 552.53L1058.03 552.51L1059.41 552.49L1060.78 552.47L1062.15 552.45L1063.53 552.43L1064.9 552.41L1066.28 552.39L1067.65 552.37L1069.03 552.35L1070.4 552.34L1071.77 552.32L1073.15 552.3L1074.52 552.29L1075.9 552.27L1077.27 552.25L1078.65 552.24L1080.02 552.23L1081.39 552.21L1082.77 552.2L1084.14 552.19L1085.52 552.17L1086.89 552.16L1088.27 552.15L1089.64 552.14L1091.02 552.13L1092.39 552.12L1093.76 552.11L1095.14 552.1L1096.51 552.09L1097.89 552.08L1099.26 552.07L1100.64 552.06L1102.01 552.06L1103.38 552.05L1104.76 552.04L1106.13 552.04L1107.51 552.03L1108.88 552.03L1110.26 552.02L1111.63 552.02L1113.01 552.01L1114.38 552.01L1115.75 552.01L1117.13 552.01L1118.5 552L1119.88 552L1121.25 552L1122.63 552L1124 552" stroke="url(#edge)" fill="none" stroke-width="3"/>
+<text x="689.45" y="583" font-size="13" text-anchor="end" fill="#cdb8ff">474–540 ms　·　从 26.2% 加速至 83.2%</text>
+<g id="frame-0ms">
+<circle cx="52" cy="677" r="5" stroke="#101324" stroke-width="2" fill="#e7e9ff"/>
+<g transform="translate(120 756)">
+<rect x="-57.12" y="-17.34" width="114.24" height="34.68" rx="7.14" fill="url(#cove)" stroke="url(#edge)"/>
+<circle cx="-48.12" cy="-8.34" r="1.6" fill="#6de5c0"/>
+<text x="-42.12" y="-6.34" font-size="6.5">工作中</text>
+<text x="-48.12" y="7.66" font-size="12" font-weight="600">02:36:18</text>
+<rect x="-48.12" y="12.66" width="96.24" height="2" rx="1" fill="#656689"/>
+<rect x="-48.12" y="12.66" width="64.48" height="2" rx="1" fill="url(#bar)"/>
+
+<text y="72" font-size="14" text-anchor="middle">0 ms</text>
+<text y="93" font-size="14" fill="#b7cfff" text-anchor="middle">0%</text>
+</g></g>
+<g id="frame-65ms">
+<circle cx="141.33" cy="664.88" r="5" stroke="#101324" stroke-width="2" fill="#e7e9ff"/>
+<g transform="translate(276 756)">
+<rect x="-58.51" y="-20.31" width="117.01" height="40.62" rx="7.33" fill="url(#cove)" stroke="url(#edge)"/>
+<circle cx="-49.51" cy="-11.31" r="1.6" fill="#6de5c0"/>
+<text x="-43.51" y="-9.31" font-size="6.5">工作中</text>
+<text x="-49.51" y="6.73" font-size="12.58" font-weight="600">02:36:18</text>
+<rect x="-49.51" y="11.82" width="99.01" height="2" rx="1" fill="#656689"/>
+<rect x="-49.51" y="11.82" width="66.34" height="2" rx="1" fill="url(#bar)"/>
+
+<text y="72" font-size="14" text-anchor="middle">65 ms</text>
+<text y="93" font-size="14" fill="#b7cfff" text-anchor="middle">9.7%</text>
+</g></g>
+<g id="frame-474ms">
+<circle cx="703.45" cy="644.25" r="5" stroke="#101324" stroke-width="2" fill="#e7e9ff"/>
+<g transform="translate(432 756)">
+<rect x="-60.86" y="-25.36" width="121.72" height="50.71" rx="7.66" fill="url(#cove)" stroke="url(#edge)"/>
+<circle cx="-51.86" cy="-16.36" r="1.6" fill="#6de5c0"/>
+<text x="-45.86" y="-14.36" font-size="6.5">工作中</text>
+<text x="-51.86" y="5.15" font-size="13.57" font-weight="600">02:36:18</text>
+<rect x="-51.86" y="10.41" width="103.72" height="2" rx="1" fill="#656689"/>
+<rect x="-51.86" y="10.41" width="69.49" height="2" rx="1" fill="url(#bar)"/>
+
+<text y="72" font-size="14" text-anchor="middle">474 ms</text>
+<text y="93" font-size="14" fill="#b7cfff" text-anchor="middle">26.2%</text>
+</g></g>
+<g id="frame-514ms">
+<circle cx="758.42" cy="592.38" r="5" stroke="#101324" stroke-width="2" fill="#e7e9ff"/>
+<g transform="translate(588 756)">
+<rect x="-66.79" y="-38.05" width="133.58" height="76.11" rx="8.49" fill="url(#cove)" stroke="url(#edge)"/>
+<circle cx="-57.79" cy="-29.05" r="1.6" fill="#6de5c0"/>
+<text x="-51.79" y="-27.05" font-size="6.5">工作中</text>
+<text x="-57.79" y="1.16" font-size="16.06" font-weight="600">02:36:18</text>
+<rect x="-57.79" y="6.84" width="115.58" height="2" rx="1" fill="#656689"/>
+<rect x="-57.79" y="6.84" width="77.44" height="2" rx="1" fill="url(#bar)"/>
+
+<text y="72" font-size="14" text-anchor="middle">514 ms</text>
+<text y="93" font-size="14" fill="#b7cfff" text-anchor="middle">67.7%</text>
+</g></g>
+<g id="frame-540ms">
+<circle cx="794.15" cy="573" r="5" stroke="#101324" stroke-width="2" fill="#e7e9ff"/>
+<g transform="translate(744 756)">
+<rect x="-69" y="-42.8" width="138" height="85.6" rx="8.8" fill="url(#cove)" stroke="url(#edge)"/>
+<circle cx="-60" cy="-33.8" r="1.6" fill="#6de5c0"/>
+<text x="-54" y="-31.8" font-size="6.5">工作中</text>
+<text x="-60" y="-0.33" font-size="16.99" font-weight="600">02:36:18</text>
+<rect x="-60" y="5.5" width="120" height="2" rx="1" fill="#656689"/>
+<rect x="-60" y="5.5" width="80.4" height="2" rx="1" fill="url(#bar)"/>
+<text x="-60" y="26.2" font-size="7">09:00　　　18:00　　　67%</text>
+<text y="72" font-size="14" text-anchor="middle">540 ms</text>
+<text y="93" font-size="14" fill="#b7cfff" text-anchor="middle">83.2%</text>
+</g></g>
+<g id="frame-582ms">
+<circle cx="851.88" cy="561" r="5" stroke="#101324" stroke-width="2" fill="#e7e9ff"/>
+<g transform="translate(900 756)">
+<rect x="-70.37" y="-45.73" width="140.74" height="91.47" rx="9" fill="url(#cove)" stroke="url(#edge)"/>
+<circle cx="-61.37" cy="-36.73" r="1.6" fill="#6de5c0"/>
+<text x="-55.37" y="-34.73" font-size="6.5">工作中</text>
+<text x="-61.37" y="-1.25" font-size="17.57" font-weight="600">02:36:18</text>
+<rect x="-61.37" y="4.68" width="122.74" height="2" rx="1" fill="#656689"/>
+<rect x="-61.37" y="4.68" width="82.24" height="2" rx="1" fill="url(#bar)"/>
+<text x="-61.37" y="23.27" font-size="7">09:00　　　18:00　　　67%</text>
+<text y="72" font-size="14" text-anchor="middle">582 ms</text>
+<text y="93" font-size="14" fill="#b7cfff" text-anchor="middle">92.8%</text>
+</g></g>
+<g id="frame-780ms">
+<circle cx="1124" cy="552" r="5" stroke="#101324" stroke-width="2" fill="#e7e9ff"/>
+<g transform="translate(1056 756)">
+<rect x="-71.4" y="-47.94" width="142.8" height="95.88" rx="9.14" fill="url(#cove)" stroke="url(#edge)"/>
+<circle cx="-62.4" cy="-38.94" r="1.6" fill="#6de5c0"/>
+<text x="-56.4" y="-36.94" font-size="6.5">工作中</text>
+<text x="-62.4" y="-1.94" font-size="18" font-weight="600">02:36:18</text>
+<rect x="-62.4" y="4.06" width="124.8" height="2" rx="1" fill="#656689"/>
+<rect x="-62.4" y="4.06" width="83.62" height="2" rx="1" fill="url(#bar)"/>
+<text x="-62.4" y="21.06" font-size="7">09:00　　　18:00　　　67%</text>
+<text y="72" font-size="14" text-anchor="middle">780 ms</text>
+<text y="93" font-size="14" fill="#b7cfff" text-anchor="middle">100%</text>
+</g></g>
+</g>
+<text x="52" y="887" font-size="14" fill="#bdc4db">主卡 224 × 68 → 280 × 188 DIP　·　工资条 +116 DIP　·　纸条滑入 14 DIP　·　提醒抽屉从卡片下方滑出</text>
+<text x="52" y="915" font-size="14" fill="#bdc4db">Gemini 内晕 1.22 秒铺开，2.69 秒回落。减少动态效果或高对比度下，直接显示展开终态和静态内晕。</text>
+</svg>

@@ -49,6 +49,14 @@ namespace WorkCountdown
         {
             var list = new List<ChangelogEntry>();
 
+            list.Add(new ChangelogEntry("6.0.0", "2026-12-17", "卡片展开节奏更新",
+                "卡片先缓缓展开，再快速铺开，最后轻轻停稳。",
+                new string[] {
+                    "四种皮肤的主卡、工资条、小纸条和提醒抽屉均使用新的 780 毫秒曲线",
+                    "工资条按展开高度显示各行，避免收入数字提前露出",
+                    "保留原有光色、铺光和收起节奏，减少动态效果时直接展开"
+                }));
+
             list.Add(new ChangelogEntry("5.9.2", "2026-12-17", "统一卡片展开动画",
                 "所有皮肤的卡片都会快速展开，再轻轻减速到位。",
                 new string[] {

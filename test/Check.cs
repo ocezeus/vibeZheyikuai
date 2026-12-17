@@ -1872,8 +1872,9 @@ class Check
             double e20 = CardExpansion.Progress(DrawerForm.SlideMs / 5);
             double e50 = CardExpansion.Progress(DrawerForm.SlideMs / 2);
             double e100 = CardExpansion.Progress(DrawerForm.SlideMs);
-            Ok("提醒抽屉滑出 780 ms，半程到达 93.75%",
-                DrawerForm.SlideMs == 780 && e20 > 0.5 && e50 == 0.9375 && e100 == 1,
+            Ok("提醒抽屉滑出 780 ms，半程到达约 19.89%",
+                DrawerForm.SlideMs == 780 && Math.Abs(e20 - .1420714184) < 1e-8
+                    && Math.Abs(e50 - .1989148237) < 1e-8 && e100 == 1,
                 "0.2->" + e20.ToString("0.000") + " 0.5->" + e50.ToString("0.000") + " 1.0->" + e100.ToString("0.000"));
 
             var ds = new Settings();
@@ -3856,6 +3857,17 @@ class Check
                 Ok("点工资按钮开始拉长动画",
                     (bool)Get(form, "salaryOpen") && (bool)Get(form, "salaryAnimating"),
                     "open=" + Get(form, "salaryOpen") + " anim=" + Get(form, "salaryAnimating"));
+                var reveal = new object[] { 0.0, 0.0, 0.0 };
+                form.Height = closedH + (int)Math.Round(174 * CardExpansion.Progress(474));
+                Call(form, "SalaryRowProgress", reveal);
+                Ok("工资条慢段只显示标题，金额不会被下沿截断",
+                    (double)reveal[0] > 0 && (double)reveal[1] == 0 && (double)reveal[2] == 0,
+                    string.Join("/", reveal));
+                form.Height = closedH + (int)Math.Round(174 * CardExpansion.Progress(540));
+                Call(form, "SalaryRowProgress", reveal);
+                Ok("工资条提速后显示金额，月收入等高度足够再出现",
+                    (double)reveal[0] == 1 && (double)reveal[1] == 1 && (double)reveal[2] == 0,
+                    string.Join("/", reveal));
                 Call(form, "FinishSalaryAnimNow");
                 Ok("动画结束后卡片变高",
                     (bool)Get(form, "salaryOpen") && form.Height > baseH + 100,
