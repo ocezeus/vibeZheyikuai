@@ -55,6 +55,26 @@ internal static class Test
         return new SettingsStore(new FileSettingsStorage(), dir, false);
     }
 
+    private static void TestExpansion()
+    {
+        int[] ms = { 0, 82, 190, 345, 540, 780 };
+        int[] tenths = { 0, 359, 673, 903, 991, 1000 };
+        for (int i = 0; i < ms.Length; i++)
+            Check("全局展开 B 曲线（千分比）" + ms[i] + " ms",
+                Math.Round(1000 * CardExpansion.Progress(ms[i])).ToString(), tenths[i].ToString());
+        bool smooth = CardExpansion.DurationMs == 780 && CardExpansion.Progress(-1) == 0
+            && CardExpansion.Progress(781) == 1;
+        double prev = 0, speed = 1;
+        for (int i = 1; i <= 780; i++)
+        {
+            double p = CardExpansion.Progress(i);
+            smooth &= p > prev && p - prev < speed;
+            speed = p - prev;
+            prev = p;
+        }
+        Check("全局展开逐毫秒单调减速、无回弹", smooth.ToString(), "True");
+    }
+
     private static void TestGemini()
     {
         var old = new Settings();
@@ -104,6 +124,7 @@ internal static class Test
 
     private static void Main()
     {
+        TestExpansion();
         TestGemini();
         // 探针只读配置，绝不回写用户自己的设置
         Environment.SetEnvironmentVariable("WC_NO_SAVE", "1");

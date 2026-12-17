@@ -25,7 +25,7 @@ namespace WorkCountdown
         public const int GapDip = 12;         // 文字离卡片边
         public const int FarPadDip = 22;      // 文字离外端
         public const int RadiusDip = 14;
-        public const int SlideMs = 550;       // 拉出（用户定的：展开 400 / 收起 400 / 抽屉 550）
+        public const int SlideMs = CardExpansion.DurationMs;
         public const int CloseMs = 240;       // 收回
         public const float TitlePt = 12.75f;  // 17px
         public const float MetaPt = 9.75f;    // 13px
@@ -98,7 +98,7 @@ namespace WorkCountdown
             this.scale = scale <= 0 ? 1f : scale;
             this.topMost = topMost;
             this.onDismiss = onDismiss;
-            instant = settings != null && settings.ui.reducedMotion;
+            instant = settings != null && !CardExpansion.Enabled(settings.ui);
 
             title = ev == null ? "" : (ev.title ?? "");
             place = ev == null ? "" : (ev.place ?? "");
@@ -201,9 +201,9 @@ namespace WorkCountdown
 
         private void StepAnim()
         {
-            double t = Math.Min(1.0, (Environment.TickCount - animStart) / (double)animMs);
-            // 和 HTML 预览同一条曲线：cubic-bezier(.22,.9,.28,1) —— 先窜出去，再慢慢落定
-            double e = CssEase(t);
+            int elapsed = Environment.TickCount - animStart;
+            double t = Math.Min(1.0, elapsed / (double)animMs);
+            double e = closing ? CssEase(t) : CardExpansion.Progress(elapsed);
             p = pFrom + (pTo - pFrom) * e;
             RenderAndPush();
             if (t >= 1)

@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini · 展开曲线编辑器</title>
+<style>
+body{background:#0b0d12;margin:0;min-height:100dvh;display:grid;align-items:center;justify-items:center}
+body:has(#gm-ease.day){background:#edf1f8}
+#gm-ease{width:min(1130px,100%);--height:clamp(300px,43vh,470px)}
+#gm-ease .cursor-interaction:not(:disabled){cursor:pointer}
+@media(min-width:701px){#gm-ease #chart{min-height:var(--height)}}
+</style>
+</head>
+<body>
+<style>
+#gm-ease {
+  --bg:#0b0d12;--box:#14171f;--sunken:#0d1017;--stroke:#292e3a;--ink:#f2f5ff;--sub:#a5aec1;--soft:#222735;--accent:#a3c8ff;--handle:#c5adff;--on:#072754;--c1:77,151,255;--c2:209,94,255;
+  background:var(--bg);color:var(--ink);color-scheme:dark;font:14px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif;
+  font-variant-numeric:tabular-nums;user-select:none;border-radius:22px;container-type:inline-size;
+  &.day{color-scheme:light;--bg:#edf1f8;--box:#fff;--sunken:#f4f6fb;--stroke:#dbe0eb;--ink:#182138;--sub:#56637a;--soft:#e5ecf8;--accent:#255fc5;--handle:#8455d9;--on:#fff}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  svg{display:block;flex:none;pointer-events:none}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button,select{border:none;border-radius:18px;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;white-space:nowrap;padding:0 11px;font-size:13px;touch-action:manipulation}
+  button:not(:disabled):hover,select:hover{background:var(--soft)}
+  button:disabled{opacity:.32}
+  .surface{padding:16px 20px 20px}
+  .row,.brand,.tools,.inspect,.controls,.sets,.summary,.data{display:flex;align-items:center;gap:8px}
+  .row,.inspect,.summary{justify-content:space-between}
+  .brand{font-size:21px;font-weight:600;letter-spacing:-.6px}
+  .brand span{font-size:16px;letter-spacing:0;font-weight:500;margin-left:6px;border-left:1px solid var(--stroke);padding-left:14px}
+  .icon{padding:0;width:34px;flex:none;color:var(--sub)}
+  .tools{gap:4px}
+  .primary,.primary:hover{background:var(--accent)!important;color:var(--on);font-weight:600}
+  .primary:hover{filter:brightness(1.08)}
+  #copy{margin-left:7px;padding:0 15px}
+  .sets{margin:17px 0 14px;gap:5px;flex-wrap:wrap}
+  .sets button{border:1px solid var(--stroke);height:36px;color:var(--sub);gap:8px}
+  .sets button[aria-pressed=true],button#loop[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+  .sets button.dirty:after{content:'';width:5px;height:5px;border-radius:100%;background:var(--handle)}
+  #reset{margin-left:auto;color:var(--sub)}
+  .workspace{display:grid;grid-template-columns:40fr 60fr;gap:12px}
+  .pane{background:var(--box);border:1px solid var(--stroke);border-radius:20px;overflow:hidden;min-width:0;display:flex;flex-direction:column;position:relative}
+  .summary{padding:16px 17px 0;z-index:1}
+  h2{font-size:15px;color:inherit;margin:0;font-weight:600}
+  .muted,#count,#actual{font-size:12px;color:var(--sub)}
+  #actual{color:var(--accent);font-size:14px;font-weight:550}
+  .stage{width:100%;min-height:236px;flex:1;position:relative;padding:0;border-radius:0}
+  .stage:hover{background:none!important}
+  .stage:focus-visible{outline-offset:-6px}
+  .controls{position:relative;padding:0 15px 14px;gap:5px}
+  .controls select{padding:0 3px;color:var(--sub);max-width:77px}
+  .controls option{background:var(--box);color:var(--ink)}
+  .track{display:flex;align-items:center;gap:12px;padding:0 18px 6px;z-index:1}
+  #seek{display:block;width:100%;margin:0;height:22px;min-width:0;accent-color:var(--accent);touch-action:none}
+  #stamp{font-size:12px;white-space:nowrap;color:var(--sub);min-width:78px;text-align:right}
+  #stamp b{color:var(--ink);font-weight:550}
+  #loop{margin-left:auto}
+  #chart{position:relative;height:254px;flex:1;min-height:254px;touch-action:none;cursor:crosshair;margin:4px 5px 0}
+  #chart svg{width:100%;height:100%;position:absolute;left:0;top:0;overflow:visible}
+  .knot{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;padding:0;border-radius:50%;cursor:grab;background:transparent!important;touch-action:none}
+  .knot:before{content:'';width:10px;height:10px;display:block;border:2px solid var(--handle);background:var(--box);border-radius:50%;box-sizing:border-box}
+  .knot[aria-pressed=true]:before,.knot:hover:before{width:13px;height:13px;background:var(--handle);border-color:var(--ink);box-shadow:0 0 0 5px color-mix(in srgb,var(--handle) 20%,transparent)}
+  .knot[aria-pressed=true]{z-index:2}
+  .knot:active{cursor:grabbing}
+  .inspect{margin:4px 15px 14px;gap:6px;flex-wrap:wrap;border-top:1px solid var(--stroke);padding-top:13px}
+  .data{gap:6px;color:var(--sub);font-size:12px}
+  .value{display:flex;align-items:center;gap:4px;background:var(--sunken);border:1px solid var(--stroke);padding:0 8px;height:35px;border-radius:10px}
+  .value input{padding:0;width:45px;background:none;border:none;text-align:right;color:var(--ink);font-size:14px;appearance:textfield}
+  #pct{min-width:45px}
+  input::-webkit-inner-spin-button{appearance:none}
+  #add{color:var(--accent);background:var(--soft);padding:0 10px}
+  #remove:not(:disabled):hover{color:#eb727a}
+  .hint{font-size:12px;color:var(--sub);margin:12px 2px 0;display:flex;gap:8px;align-items:center;line-height:1.6}
+  #out{width:100%;padding:10px;background:var(--sunken);border:1px solid var(--stroke);border-radius:10px;margin-top:10px;resize:vertical;user-select:text}
+  #notice{color:var(--accent);font-size:13px}
+  .cardbox{color:var(--ink)}
+.scene{pointer-events:none;width:280px;height:188px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--zoom,1));transform-origin:center}
+.air{position:absolute;inset:-200px -245px;pointer-events:none;background:radial-gradient(ellipse 31% 39% at 38% 56%,rgba(var(--c1),.24),transparent),radial-gradient(ellipse 32% 38% at 62% 60%,rgba(var(--c2),.22),transparent);z-index:-2}
+.cardbox{position:absolute;isolation:isolate;display:block;text-align:left;outline-offset:6px;box-shadow:0 14px 38px #0003}
+&.day .cardbox{box-shadow:0 12px 30px #39476d14}
+.field{position:absolute;inset:-34px;z-index:-1;pointer-events:none}
+.face{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.face>span{position:absolute;white-space:nowrap;line-height:1}
+.status,.icons{display:flex;align-items:center}
+.status{gap:6px;font-size:10px;height:16px;font-weight:500;letter-spacing:.3px}
+.status:before{content:"";width:5px;height:5px;background:#61e5b8;border-radius:50%;box-shadow:0 0 6px #4dffd249}
+&.day .status:before{background:#12936c}
+.icons{top:12px;right:13px;gap:10px;opacity:.84;height:20px}
+.end{right:14px;top:12px;font-size:10px;color:inherit;opacity:.7}
+.label{font-size:11px;letter-spacing:.3px}
+.clock{font-family:"Segoe UI Variable Display","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.037em;font-weight:550;line-height:1.07}
+.barline{background:#ffffff26;border-radius:9px;overflow:hidden}
+&.day .barline{background:#26395022}
+.barline i{display:block;height:100%;width:67.44%;border-radius:inherit;background:linear-gradient(90deg,#80cdff 0%,rgb(var(--c1)) 24%,rgb(var(--c2)) 100%);filter:brightness(1.24)}
+&.day .barline i{filter:saturate(1.25) brightness(.8)}
+.stats{top:119px;left:18px;right:18px;display:flex;justify-content:space-between}
+.stats span{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:550;font-variant-numeric:tabular-nums}
+.stats small{font-size:9.6px;letter-spacing:.1px;font-weight:400;opacity:.78}
+.stats span:last-child{text-align:right}
+.stats span:nth-child(2){text-align:center}
+.stats span+span:before{content:"";width:1px;height:22px;position:absolute;top:5px;background:currentColor;opacity:.14;margin-left:-28px}
+
+  @container(max-width:850px){
+    .surface{padding:14px}.inspect{margin:4px 10px 12px}.summary{padding:14px 12px 0}.workspace{gap:9px}
+    .sets button{padding:0 9px;gap:5px}.data{gap:4px}.value{padding:0 5px;gap:2px}.value input{width:39px}.tools{gap:1px}
+    .controls{padding:0 10px 12px}.track{padding:0 12px 4px}
+  }
+  @container(max-width:690px){
+    .workspace{grid-template-columns:1fr}.surface{padding:11px}
+    .brand span{display:none}.sets{margin:10px 0;gap:5px}
+    .sets button{flex:1;font-size:12px;padding:0 6px}.sets button svg{display:none}
+    .stage{min-height:192px}.controls{padding-bottom:9px}.controls .icon{height:31px}
+    .summary{padding-top:10px}#chart{height:222px;min-height:222px}
+    .brand{font-size:18px}.brand svg{width:23px}#copy{padding:0 11px;margin-left:3px}
+    .value input{font-size:16px;width:46px}
+    #reset{flex:none}
+  }
+  @container(max-width:510px){
+    .sets button span,.compact,#copy svg,.brand svg{display:none}
+    .sets button svg{display:block}.sets button{gap:4px}
+    #copy{font-size:12px}.tools .icon{width:30px}#reset{font-size:12px}
+    .data{gap:5px}.value{padding:0 4px}.inspect{gap:3px}
+    .stage{min-height:186px}#add{padding:0;width:32px}
+    .hint{font-size:11px}
+  }
+  @container(max-width:365px){
+    .sets button svg{display:none}.data>span{display:none}#copy{padding:0 7px}
+    .brand{font-size:16px}.surface{padding:9px}
+  }
+}
+</style>
+<div id="gm-ease" lang="zh-CN" aria-label="Gemini 展开曲线编辑器">
+<div class="surface">
+  <div class="row">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+      <defs><linearGradient id="gemstar" x1=".15" x2=".88" y1="0" y2=".86"><stop stop-color="#ff867d"/><stop offset=".28" stop-color="#c58bff"/><stop offset=".59" stop-color="#568cff"/><stop offset="1" stop-color="#68ebff"/></linearGradient></defs>
+      <path fill="url(#gemstar)" d="M16 0C17.8 10 22 14.2 32 16 22 17.8 17.8 22 16 32 14.2 22 10 17.8 0 16 10 14.2 14.2 10 16 0Z"/>
+    </svg>Gemini<span>展开曲线</span>
+  </div>
+
+
+    <div class="tools">
+      <button id="undo" class="icon" aria-label="撤销"></button>
+      <button id="redo" class="icon" aria-label="重做"></button>
+      <button id="mode" class="icon" aria-label="切换深浅色"></button>
+      <button id="copy" class="primary">复制参数</button>
+    </div>
+  </div>
+  <div class="sets" role="group" aria-label="曲线预设"><button id="reset">重置</button></div>
+  <div class="workspace">
+    <section class="pane">
+      <div class="summary"><h2>实时预览</h2><span id="actual"></span></div>
+      <button class="stage" id="preview" aria-label="从头重播">
+  <div class="scene" aria-hidden="true">
+    <div class="air"></div>
+    <div class="cardbox">
+      <canvas class="field" aria-hidden="true"></canvas>
+      <span class="face">
+        <span class="status">工作中</span>
+        <span class="end">18:00 下班</span>
+        <span class="icons" aria-hidden="true"></span>
+        <span class="label">距离下班</span>
+        <span class="clock">02:36:18</span>
+        <span class="barline"><i></i></span>
+        <span class="stats">
+          <span><small>上班时间</small>09:00</span>
+          <span><small>预计下班</small>18:00</span>
+          <span><small>今日进度</small>67%</span>
+        </span>
+      </span>
+    </div>
+  </div>
+
+
+      </button>
+      <div class="track"><input type="range" id="seek" min="0" max="780" step="1" aria-label="预览时刻，毫秒"><span id="stamp"><b id="num"></b> / 780 ms</span></div>
+      <div class="controls">
+        <button id="play" class="icon primary" aria-label="播放"></button>
+        <button id="replay" class="icon" aria-label="从头重播"></button>
+        <select id="rate" aria-label="播放速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+        <button id="loop" class="icon" aria-label="循环播放"></button>
+      </div>
+    </section>
+    <section class="pane">
+      <div class="summary"><h2>展开进度</h2><span id="count" aria-live="polite"></span></div>
+      <div id="chart" role="group" aria-label="时间与展开比例，点击空白添加关键点" aria-describedby="help">
+        <svg aria-hidden="true">
+          <defs>
+            <linearGradient id="gmeLine"><stop stop-color="var(--accent)"/><stop offset="1" stop-color="var(--handle)"/></linearGradient>
+            <linearGradient id="gmeFill" x2="0" y2="1"><stop stop-color="var(--handle)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".02"/></linearGradient>
+          </defs>
+          <g id="axes"></g><path id="shade" fill="url(#gmeFill)"/>
+          <path id="path" stroke="url(#gmeLine)" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <g id="heads"></g><g id="cursor"><path id="guide" stroke="var(--accent)" stroke-dasharray="3 3"/><circle id="bead" r="4.5" fill="var(--ink)" stroke="var(--box)" stroke-width="1.5"/></g>
+        </svg>
+      </div>
+      <div class="inspect">
+        <div class="data">
+          <span>时间</span><label class="value"><input id="ms" type="number" aria-label="关键点时间，毫秒" step="1">ms</label>
+          <span>展开</span><label class="value"><input id="pct" type="number" aria-label="关键点展开比例，百分比" min="0" max="120" step="0.1">%</label>
+        </div>
+        <div class="tools"><button id="add" aria-label="添加关键点"><span class="compact">加点</span></button><button class="icon" id="remove" aria-label="删除所选关键点"></button></div>
+      </div>
+    </section>
+  </div>
+  <div class="hint" id="help">点击曲线区加点，拖动调整时间和展开比例。选中后按 Delete 删点，超过 100% 可做回弹。</div>
+  <div id="notice" role="status"></div><textarea id="out" rows="3" hidden readonly aria-label="曲线参数"></textarea>
+</div>
+</div>
+<script>
+(()=>{
+'use strict'
+const host=document.getElementById('gm-ease')
+const $=id=>host.querySelector('#'+id)
+const get=name=>host.querySelector('.'+name)
+const svg=(d,size=20,fill='none')=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="${size}" height="${size}" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
+const glyphs={
+ settings:'M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+ plane:'M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5',
+ yen:'M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12',
+ refresh:'M20 10a8 8 0 1 0-.6 6M20 4v6h-6',
+ chevron:'M9 5l7 7-7 7',
+ sun:'M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0 M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5',
+ moon:'M21 14a9.5 9.5 0 0 1-11-11 9.5 9.5 0 1 0 11 11z',
+}
+
+
+const canvas=get('field'),ctx=canvas.getContext('2d')
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const clamp=x=>Math.max(0,Math.min(1,x)),mix=(x,y,t)=>x+(y-x)*t
+function smooth(x){x=clamp(x);return x*x*(3-2*x)}
+function ease(x){x=clamp(x);return x*x*x*(10+x*(-15+6*x))}
+const ramp=(x,start,duration)=>smooth((x-start)/duration)
+
+const schemes=[[[60,144,255],[208,88,255]],[[37,224,177],[49,110,255]],[[255,147,49],[255,56,138]]]
+let scheme=0,light=false,zoom=1
+
+// 小卡沿圆角矩形的真实弧长走，左上 1/4 圆弧单独延长 580 ms。
+const spectrum=[
+  [-1,92,137,255],[-.84,148,123,255],[-.61,237,113,210],[-.4,255,92,116],
+  [-.24,255,153,61],[-.13,255,210,48],[-.04,149,229,66],[.095,30,220,145],
+  [.29,27,205,222],[.50,59,151,255],[.76,72,136,255],[1,107,175,255]
+]
+const half=236+14*Math.PI, bins=720
+const edgeHue=new Float32Array(bins*4)
+function miniLight(t){
+  const center=1.49+(t<3?t:t-3.58)/3
+  for(let i=0;i<bins;i++){
+    const s=(i+.5)*2/bins
+    const pos=(5.42*s+1.16*smooth((s*half-20)/(7*Math.PI)))/6
+    const v=pos-center-2*Math.floor((pos-center+1)/2)
+    const h=Math.min(1,Math.max(-1,v/.565))
+    let k=1
+    while(spectrum[k][0]<h)k++
+    const a=spectrum[k-1],b=spectrum[k],u=(h-a[0])/(b[0]-a[0])
+    for(let c=0;c<3;c++)edgeHue[4*i+c]=mix(a[1+c],b[1+c],u)
+    edgeHue[4*i+3]=smooth((1-Math.abs(h))/.41)
+  }
+}
+
+// 内晕与外晕共用同一条轮廓。深度以 DIP 计，避免把小卡画面直接拉伸。
+const table=new Float32Array(4097)
+for(let i=0;i<table.length;i++)table[i]=Math.exp(-i/512)
+function bell(x){return table[Math.min(4096,Math.floor(512*x*x))]}
+let frame,arcs,miniKey
+function miniMap(cols,rows,dx,dy){
+  if(miniKey===cols+':'+rows)return
+  miniKey=cols+':'+rows
+  arcs=new Uint16Array(cols*rows)
+  for(let j=0;j<rows;j++){
+    const y=(j+.5-rows/2)*dy
+    for(let i=0;i<cols;i++){
+      const x=(i+.5-cols/2)*dx
+      const a=Math.abs(x)-98,b=Math.abs(y)-20
+      const arc=a>0&&b>0?98+14*Math.atan2(a,b):a<=0?Math.abs(x):half/2-Math.abs(y)
+      let s=.5+Math.sign(x)*arc/half
+      if(y>0)s=2-s
+      arcs[j*cols+i]=4*Math.min(bins-1,Math.floor(s*bins/2))
+    }
+  }
+}
+const row=new Float32Array(1024*8)
+function renderLight(t,q,w,h,r,travel,power,charge){
+  // 固定纹理尺寸，沿正在展开的几何体重新采样，每一帧都从当前边界计算距离。
+  const density=Math.max(.85,Math.min(1.65,zoom*devicePixelRatio))
+  const cols=2*Math.round(174*density), rows=2*Math.round(128*density)
+  const dx=(w+68)/cols,dy=(h+68)/rows
+  if(!frame||frame.width!==cols||frame.height!==rows){
+    canvas.width=cols;canvas.height=rows
+    frame=ctx.createImageData(cols,rows)
+  }
+  canvas.style.width=w+68+'px'
+  canvas.style.height=h+68+'px'
+  const out=frame.data,[A,B]=schemes[scheme]
+  const mini=q===0
+  if(mini){miniMap(cols,rows,dx,dy);miniLight(t)}
+  const flood=mini?charge:1
+  const sky=light?250:15,white=light?255:23
+  const a=2*Math.PI*t/5.6, drift=.5+.5*Math.sin(a+.5)
+  const rise=travel*power
+  const flash=charge*(1-.86*q)
+  // 横向的波动比前进方向的位移小。两侧的光肩比中段稍早抵达。
+  for(let i=0;i<cols;i++){
+    const x=(i+.5-cols/2)*dx
+    const u=x/w+.5
+    const wave=Math.sin(5.8*u-2.7*t)+.37*Math.sin(10*u+4*t)
+    const tint=smooth((u+.13*Math.sin(t*1.9)+.055*wave-.02)/.96)
+    const p=i*8
+    row[p]=w/2-Math.abs(x)
+    row[p+1]=.81+.16*Math.cos(t*3.8+u*5.4)+.10*wave
+    row[p+2]=1/(16+6*drift+9*u+rise*(106+30*wave+32*Math.abs(2*u-1)))
+    row[p+3]=1/(3+3*drift+4*q+rise*(12+5*wave))
+    for(let c=0;c<3;c++)
+      row[p+4+c]=mix(A[c],B[c],tint)+Math.abs(A[c]-B[c])*tint*(1-tint)*.6
+    row[p+7]=bell((u-(.07+.86*travel))/.22)
+  }
+  for(let j=0;j<rows;j++){
+    const y=(j+.5)*dy-34, v=y/h
+    const edgeY=Math.min(y,h-y)
+    const bottom=h-y
+    const yr=Math.max(0,r-edgeY)
+    const sidePulse=.76+.23*Math.sin(5*v-3*t)
+    const flank=1/(6+9*sidePulse+rise*(41+18*sidePulse))
+    const sideReach=.1+.9*smooth((v-.63+.64*travel)/.66)
+    const sidePower=sideReach*(.13+.40*power)
+    const crown=bell(y/(4+rise*41))*(.022+.13*rise)
+    const bend=(.5-v)*.12*Math.sin(a*1.9+v*3)
+    for(let i=0;i<cols;i++){
+      const p=i*8,n=j*cols+i,k=n*4
+      const edgeX=row[p],xr=r-edgeX
+      const d=xr>0 && yr>0 ? r-Math.sqrt(xr*xr+yr*yr) : Math.min(edgeX,edgeY)
+      if(d < -31){out[k+3]=0;continue}
+      const inside=clamp(d/dx+.5)
+      const strength=row[p+1],hot=row[p+7]
+      let red=row[p+4]+bend*(B[0]-A[0]),green=row[p+5]+bend*(B[1]-A[1]),blue=row[p+6]+bend*(B[2]-A[2])
+      let small=0
+      if(mini){
+        const index=arcs[n]
+        small=edgeHue[index+3]*(1-charge)
+        red=mix(edgeHue[index],red,charge)
+        green=mix(edgeHue[index+1],green,charge)
+        blue=mix(edgeHue[index+2],blue,charge)
+      }
+      const border=bell(d/.72),halo=bell(d/(1.9+1.5*power))
+      const edgeGain=flood*(.05+.1*q+.37*power+.18*flash)*(.65+.35*strength)
+      let body=0,shine=0
+      if(d> -1){
+        const x=Math.max(0,edgeX)
+        const yb=Math.max(0,bottom)
+        // 光芯、散射和很宽的尾光分别衰减。以平滑并集融合两边，转角没有拼缝。
+        const broad=bell(yb*row[p+2])*(.13+.46*power+.13*hot*power)*strength
+        const fromSide=bell(x*flank)*sidePower*sidePulse
+        const spread=broad+fromSide-broad*fromSide+.12*rise*bell(yb/148)
+        const softness=Math.min(62,21+.68*Math.max(0,d))
+        const overlap=Math.max(0,softness-Math.abs(x-edgeY))
+        const depth=Math.min(x,edgeY)-overlap*overlap/(4*softness)
+        const rim=bell(depth*row[p+3])*(.058+.64*smooth(v)+.055*power)*strength
+        const reflection=bell(depth/(5+8*power))*(.06+.30*hot*power)
+        // 将漫反射留在正文下方，贴边的高光保持清晰。
+        const protect=.62+.38*bell(d/11)
+        const edgeWhite=bell(d/1.5)*(.22+.23*power)*(.35+.65*strength)
+        body=flood*(protect*(spread+crown)+rim+reflection+edgeWhite)+small*.18*bell(d/7)
+        shine=border*(.13+.34*small)+halo*(edgeGain+.17*small)
+      }
+      const outside=1-inside
+      let haze=0
+      if(outside>0){
+        const bounce=.3+.7*clamp(v)
+        haze=small*(.49*halo+.33*bell(d/6.8)+.18*bell(d/14))
+            +edgeGain*bounce*(.51*halo+.24*bell(d/7)+.15*bell(d/15))
+      }
+      const alpha=inside+outside*haze
+      if(alpha<.002){out[k+3]=0;continue}
+      const f=inside/alpha
+      const energy=body<.68?body:.68+.35*(body-.68)/(body-.33)
+      const value=clamp(energy)
+      if(light){
+        const ink=clamp(value*.74+shine*.37)
+        out[k]=mix(red*.86,mix(sky,red*.82,ink),f)
+        out[k+1]=mix(green*.86,mix(sky+2,green*.86,ink),f)
+        out[k+2]=mix(blue,mix(white,blue,ink),f)
+      }else{
+        const gleam=clamp(value*value*value*.24+shine*.48)
+        const cr=mix(sky+red*value,255,gleam)
+        const cg=mix(sky+2+green*value,255,gleam)
+        const cb=mix(white+blue*value,255,gleam)
+        out[k]=mix(red,cr,f)
+        out[k+1]=mix(green,cg,f)
+        out[k+2]=mix(blue,cb,f)
+      }
+      out[k+3]=alpha*255
+    }
+  }
+  ctx.putImageData(frame,0,0)
+}
+
+
+const curves=[
+  {id:'A',name:'现版节奏',dark:'#92bdff',day:'#225fc2',fn:x=>.72*ease(x*1.37)+.28*smooth(x)},
+  {id:'B',name:'快速起步',dark:'#70dfc0',day:'#077463',fn:x=>1-(1-x)**4},
+  {id:'C',name:'蓄力加速',dark:'#ffbf80',day:'#a6520a',fn:x=>x*x*x*(4-3*x)},
+  {id:'D',name:'轻微回弹',dark:'#c8a7ff',day:'#7947b8',fn:x=>x<=.55?1.055*smooth(x/.55):1+.055*(1-smooth((x-.55)/.45))}
+]
+
+get('icons').innerHTML=['plane','yen','settings','refresh','chevron'].map(k=>svg(glyphs[k],16)).join('')
+$('undo').innerHTML=svg('M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',18)
+$('redo').innerHTML=svg('M15 5l6 6-6 6m6-6H10a6 6 0 0 0-6 6v2',18)
+$('remove').innerHTML=svg('M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',17)
+$('add').insertAdjacentHTML('afterbegin',svg('M12 4v16M4 12h16',16))
+$('copy').insertAdjacentHTML('afterbegin',svg('M9 8h11v13H9zM5 16H3V3h12v2',15))
+$('reset').insertAdjacentHTML('afterbegin',svg(glyphs.refresh,15))
+$('replay').innerHTML=svg('M4 10a8.2 8.2 0 1 1 1.5 7 M4 4v6h6')
+$('loop').innerHTML=svg('M20 10V8a3 3 0 0 0-3-3H4m4-3L4 5l4 3M4 14v2a3 3 0 0 0 3 3h13m-4-3 4 3-4 3')
+
+const chart=$('chart'),seek=$('seek'),grid=get('sets')
+const duration=780,gap=10
+const limit=(v,a,b)=>Math.max(a,Math.min(b,v))
+const rounded=v=>Math.round(v*10)/10
+const seeds=[[0,145,304,460,604,780],[0,82,190,345,540,780],[0,178,340,479,645,780],[0,106,207,320,429,604,780]]
+const initial=i=>seeds[i].map(t=>[t,rounded(100*curves[i].fn(t/duration))])
+let bank=curves.map((_,i)=>initial(i)),active=0,selected=2
+let time=reduce.matches?2690:-310,playing=false,looping=!reduce.matches,rate=1,last=0,raf=0
+let drag=null,undo=[],redo=[],handles=[],easing,rect,toastTimer
+const points=()=>bank[active]
+const pristine=i=>JSON.stringify(bank[i])===JSON.stringify(initial(i))
+const snapshot=()=>JSON.stringify({bank,active,selected})
+const config=()=>({durationMs:duration,interpolation:pristine(active)?'gemini-'+curves[active].id:'pchip',pointsMsPercent:points()})
+const storageKey='gemini.openCurve.v1'
+
+// 保形分段三次插值。局部峰谷处速度为零，单调区间内不会产生额外回弹。
+function pchip(p){
+  const n=p.length-1,h=[],s=[],d=[]
+  for(let i=0;i<n;i++){
+    h[i]=p[i+1][0]-p[i][0]
+    s[i]=(p[i+1][1]-p[i][1])/h[i]
+  }
+  function edge(a,b,u,v){
+    const t=((2*a+b)*u-a*v)/(a+b)
+    if(t*u<=0)return 0
+    return u*v<0&&Math.abs(t)>3*Math.abs(u)?3*u:t
+  }
+  d[0]=n===1?s[0]:edge(h[0],h[1],s[0],s[1])
+  d[n]=n===1?s[0]:edge(h[n-1],h[n-2],s[n-1],s[n-2])
+  for(let i=1;i<n;i++){
+    const a=2*h[i]+h[i-1],b=h[i]+2*h[i-1]
+    d[i]=s[i-1]*s[i]<=0?0:(a+b)/(a/s[i-1]+b/s[i])
+  }
+  return x=>{
+    const ms=clamp(x)*duration
+    let i=0
+    while(i<n-1&&ms>p[i+1][0])i++
+    const t=(ms-p[i][0])/h[i],v=1-t
+    return (p[i][1]*v*v*(1+2*t)+p[i+1][1]*t*t*(1+2*v)+h[i]*t*v*(d[i]*v-d[i+1]*t))/100
+  }
+}
+
+function restore(state){
+  if(!state||!Array.isArray(state.bank)||state.bank.length!==4)return false
+  const valid=arr=>Array.isArray(arr)&&arr.length>=2&&arr.length<=79&&
+    arr.every((p,j)=>Array.isArray(p)&&p.length===2&&Number.isInteger(p[0])&&Number.isFinite(p[1])&&
+      p[1]>=0&&p[1]<=120&&(!j||p[0]>=arr[j-1][0]+gap))&&
+    arr[0][0]===0&&arr[0][1]===0&&arr.at(-1)[0]===duration&&arr.at(-1)[1]===100
+  if(!state.bank.every(valid)||!Number.isInteger(state.active)||state.active<0||state.active>3)return false
+  bank=JSON.parse(JSON.stringify(state.bank));active=state.active
+  selected=points().length>2?limit(Number.isInteger(state.selected)?state.selected:1,1,points().length-2):0
+  return true
+}
+function save(){
+  const state=JSON.parse(snapshot())
+  try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}
+}
+function commit(before){
+  if(snapshot()===before)return
+  undo.push(before)
+  if(undo.length>80)undo.shift()
+  redo=[];save();inspector()
+}
+function history(from,to){
+  if(!from.length||drag)return
+  to.push(snapshot())
+  restore(JSON.parse(from.pop()))
+  changed();save();preview()
+}
+const tabs=curves.map(({id,name,fn},i)=>{
+  const b=document.createElement('button')
+  const line=Array.from({length:32},(_,k)=>(k?'L':'M')+(1+k*.72)+' '+(16-14*fn(k/31))).join('')
+  b.innerHTML='<svg width="24" height="18" aria-hidden="true"><path d="'+line+'" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'+id+'<span>'+name+'</span>'
+  b.setAttribute('aria-label',id+' '+name)
+  b.onclick=()=>{
+    if(drag)return
+    active=i;selected=points().length>2?Math.min(2,points().length-2):0
+    changed();save();preview()
+  }
+  grid.insertBefore(b,$('reset'))
+  return b
+})
+const X=ms=>rect.l+rect.w*ms/duration
+const Y=pct=>rect.t+rect.h*(1-pct/120)
+function axes(){
+  const {width,height}=chart.getBoundingClientRect()
+  rect={l:45,t:16,w:Math.max(1,width-68),h:Math.max(1,height-50)}
+  let lines=''
+  for(const pct of [0,25,50,75,100,120]){
+    const y=Y(pct)
+    lines+='<path d="M'+X(0)+' '+y+'h'+rect.w+'" stroke="'+(pct===100?'var(--sub)':'var(--stroke)')+'" '+(pct===100?'stroke-dasharray="5 4" opacity=".55"':'')+'/><text x="33" y="'+(y+4)+'" text-anchor="end">'+pct+'%</text>'
+  }
+  for(const t of [0,195,390,585,780]){
+    const x=X(t)
+    lines+='<path d="M'+x+' '+rect.t+'v'+rect.h+'" stroke="var(--stroke)"/><text x="'+x+'" y="'+(Y(0)+21)+'" text-anchor="middle">'+t+(t===780?' ms':'')+'</text>'
+  }
+  $('axes').innerHTML='<g fill="var(--sub)" font-size="11">'+lines+'</g>'
+  $('heads').innerHTML=[0,780].map(t=>'<rect x="'+(X(t)-4)+'" y="'+(Y(t?100:0)-4)+'" width="8" height="8" rx="2" fill="var(--sub)"/>').join('')
+}
+function inspector(){
+  const p=points(),has=selected>0&&selected<p.length-1
+  $('count').textContent=has?'关键点 '+selected+' / '+(p.length-2):'无中间点'
+  $('remove').disabled=$('ms').disabled=$('pct').disabled=!has
+  $('ms').min=has?p[selected-1][0]+gap:0
+  $('ms').max=has?p[selected+1][0]-gap:780
+  ;['ms','pct'].forEach((k,i)=>{
+    const v=has?p[selected][i]:null
+    if($(k).valueAsNumber!==v)$(k).value=v??''
+  })
+  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length
+  $('reset').disabled=pristine(active)
+  $('add').disabled=!p.some((v,i)=>i>0&&v[0]-p[i-1][0]>=2*gap)
+  tabs.forEach((tab,i)=>{
+    tab.setAttribute('aria-pressed',i===active)
+    tab.classList.toggle('dirty',!pristine(i))
+  })
+}
+function changed(){
+  const p=points()
+  easing=pristine(active)?curves[active].fn:pchip(p)
+  const path=Array.from({length:781},(_,ms)=>(ms?'L':'M')+X(ms).toFixed(2)+' '+Y(easing(ms/duration)*100).toFixed(2)).join('')
+  $('path').setAttribute('d',path)
+  $('shade').setAttribute('d',path+'V'+Y(0)+'H'+X(0)+'Z')
+  if(handles.length!==p.length-2){
+    handles.forEach(el=>el.remove())
+    handles=p.slice(1,-1).map((_,k)=>{
+      const b=document.createElement('button')
+      b.className='knot';b.dataset.index=k+1
+      b.onclick=e=>{if(e.detail===0){selected=k+1;changed();scrub(points()[selected][0])}}
+      chart.append(b);return b
+    })
+  }
+  handles.forEach((b,k)=>{
+    const [ms,pct]=p[k+1]
+    b.style.left=X(ms)+'px';b.style.top=Y(pct)+'px'
+    b.setAttribute('aria-pressed',k+1===selected)
+    b.setAttribute('aria-label','关键点 '+(k+1)+'，'+ms+' 毫秒，'+pct+'%')
+  })
+  $('out').hidden=true
+  inspector()
+}
+
+function paint(){
+  const t=.88+time/1000,open=clamp(time/780),close=ramp(time,2690,380)
+  const charge=ramp(time,-300,300)*(1-ramp(time,3070,190))
+  const u=clamp(time/1220)
+  const travel=(.27*smooth(u)+.39*ease(u/.49)+.34*ease((u-.37)/.63))*(1-close)
+  const power=ramp(time,0,500)*(1-ramp(time,1270,1420))*(.91+.09*Math.sin(11*t))
+  const q=easing(open)*(1-close)
+  const ms=780*open
+  $('cursor').style.opacity=close||time<0?'0':'1'
+  $('guide').setAttribute('d','M'+X(ms)+' '+rect.t+'v'+rect.h)
+  $('bead').setAttribute('cx',X(ms))
+  $('bead').setAttribute('cy',Y(q*100))
+  $('actual').textContent=close?'收起中':(100*q).toFixed(1)+'%'
+  const w=224+56*q,h=68+120*q,r=14+4*q
+  const place=(id,l,y)=>{const el=get(id).style;el.left=l+'px';el.top=y+'px';return el}
+  const style=place('cardbox',(280-w)/2,(188-h)*.415)
+  style.width=w+'px';style.height=h+'px';style.borderRadius=r+'px'
+  get('air').style.opacity=.07+.23*q+.69*power+.15*charge*(1-q)
+  renderLight(t,q,w,h,r,travel,power,charge)
+  const pad=14+4*q
+  place('status',pad,9+5*q).opacity=.85
+  get('icons').style.opacity=.88*ramp(q,.28,.67)
+  get('end').style.opacity=.72*(1-ramp(q,0,.26))
+  place('label',pad,16+23*q).opacity=.8*ramp(q,.55,.45)
+  place('clock',pad-1,26+29*q).fontSize=23+12*q+'px'
+  const bar=place('barline',pad,58+41*q)
+  bar.right=pad+'px';bar.height=3+.5*q+'px'
+  const reveal=ramp(q,.72,.26)
+  get('stats').style.opacity=reveal
+  get('stats').style.transform='translateY('+(1-reveal)*7+'px)'
+  seek.value=Math.round(ms)
+  $('num').textContent=seek.value
+}
+function resize(){
+  const box=$('preview').getBoundingClientRect()
+  zoom=Math.max(.35,Math.min((box.width-18)/303,(box.height-7)/218,1.67))
+  host.style.setProperty('--zoom',zoom)
+  axes();changed();paint()
+}
+function tick(now){
+  if(!playing)return
+  if(last)time+=(now-last)*rate
+  last=now
+  if(!looping&&time>=2690){time=2690;play(false)}
+  if(time>=3260)time=(time+320)%3580-320
+  paint()
+  if(playing)raf=requestAnimationFrame(tick)
+}
+function play(on){
+  playing=on;last=0
+  cancelAnimationFrame(raf)
+  if(on)raf=requestAnimationFrame(tick)
+  $('play').innerHTML=svg(on?'M7 5h3v14H7zM14 5h3v14h-3z':'M7 5v14l12-7z',17,'currentColor')
+  $('play').setAttribute('aria-label',on?'暂停':'播放')
+}
+function theme(day){
+  light=day
+  host.classList.toggle('day',day)
+  $('mode').innerHTML=svg(day?glyphs.moon:glyphs.sun,18)
+  paint()
+}
+function loop(on){looping=on;$('loop').setAttribute('aria-pressed',on)}
+function scrub(ms){play(false);time=ms;paint()}
+function replay(){time=0;play(true);paint()}
+function preview(){if(playing&&!reduce.matches)replay();else paint()}
+function toggle(){if(!playing&&time>=780)replay();else play(!playing)}
+function toast(message){
+  clearTimeout(toastTimer);$('notice').textContent=message
+  toastTimer=setTimeout(()=>$('notice').textContent='',2600)
+}
+$('loop').onclick=()=>loop(!looping)
+$('play').onclick=toggle
+$('rate').onchange=()=>{rate=+$('rate').value}
+$('mode').onclick=()=>theme(!light)
+$('preview').onclick=$('replay').onclick=replay
+seek.oninput=()=>scrub(+seek.value)
+$('undo').onclick=()=>history(undo,redo)
+$('redo').onclick=()=>history(redo,undo)
+$('reset').onclick=()=>{
+  const before=snapshot()
+  bank[active]=initial(active);selected=2
+  changed();commit(before);preview()
+}
+function locate(e){
+  const box=chart.getBoundingClientRect()
+  const ms=Math.round((e.clientX-box.left-rect.l)/rect.w*duration)
+  const pct=rounded((1-(e.clientY-box.top-rect.t)/rect.h)*120)
+  return [ms,pct]
+}
+function insert(ms,pct){
+  const p=points(),i=p.findIndex(v=>v[0]>=ms)
+  if(i<=0||p[i][0]-p[i-1][0]<gap*2)return false
+  ms=limit(ms,p[i-1][0]+gap,p[i][0]-gap)
+  selected=i;p.splice(i,0,[ms,pct])
+  return true
+}
+function move(ms,pct){
+  const p=points()
+  if(!selected)return
+  p[selected]=[limit(Math.round(ms),p[selected-1][0]+gap,p[selected+1][0]-gap),rounded(limit(pct,0,120))]
+  changed();time=p[selected][0];paint()
+}
+chart.onpointerdown=e=>{
+  if(e.button!==0||drag)return
+  const [ms,pct]=locate(e),target=e.target.closest('.knot')
+  const before=snapshot()
+  if(target)selected=+target.dataset.index
+  else{
+    if(ms<=0||ms>=duration||pct<0||pct>120)return
+    if(!insert(ms,pct)){toast('这里的点太密了，请换一个位置');return}
+  }
+  e.preventDefault()
+  drag={before,id:e.pointerId,resume:playing,inserted:!target,x:e.clientX,y:e.clientY,dx:points()[selected][0]-ms,dy:points()[selected][1]-pct}
+  chart.setPointerCapture(e.pointerId)
+  changed();scrub(points()[selected][0])
+  handles[selected-1].focus({preventScroll:true})
+}
+chart.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.id)return
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<2)return
+  drag.moved=true
+  const [ms,pct]=locate(e)
+  move(ms+drag.dx,pct+drag.dy)
+}
+function endDrag(e){
+  if(!drag||drag.id!==e.pointerId)return
+  const {before,resume,inserted,moved}=drag
+  drag=null
+  if(e.type==='pointercancel'){restore(JSON.parse(before));changed();paint()}
+  else if(inserted||moved)commit(before)
+  if(resume&&!reduce.matches)replay()
+}
+chart.onpointerup=chart.onpointercancel=chart.onlostpointercapture=endDrag
+$('add').onclick=()=>{
+  const p=points(),before=snapshot()
+  let span=0,ms=0
+  for(let i=1;i<p.length;i++){
+    const space=p[i][0]-p[i-1][0]
+    if(space>span){span=space;ms=Math.round((p[i][0]+p[i-1][0])/2)}
+  }
+  if(!insert(ms,rounded(100*easing(ms/duration))))return
+  changed();commit(before);time=ms;preview()
+  handles[selected-1].focus({preventScroll:true})
+}
+function remove(){
+  if(!selected||drag)return
+  const before=snapshot()
+  points().splice(selected,1)
+  selected=Math.min(selected,points().length-2)
+  changed();commit(before);preview()
+  if(selected)handles[selected-1].focus({preventScroll:true})
+}
+$('remove').onclick=remove
+for(const key of ['ms','pct']){
+  const input=$(key)
+  input.onchange=()=>{
+    if(!selected)return
+    if(!Number.isFinite(input.valueAsNumber)){inspector();return}
+    const before=snapshot()
+    move(+$('ms').value,+$('pct').value)
+    commit(before);preview()
+  }
+  input.onkeydown=e=>{
+    if(e.key==='Enter')input.blur()
+    if(e.key==='Escape'){inspector();input.blur()}
+  }
+}
+host.addEventListener('keydown',e=>{
+  if(drag||e.target.matches('input,textarea,select'))return
+  const key=e.key.toLowerCase()
+  if(e.ctrlKey||e.metaKey){
+    if(key==='z'||key==='y'){
+      e.preventDefault()
+      if(e.shiftKey||key==='y')history(redo,undo)
+      else history(undo,redo)
+    }
+    return
+  }
+  if(key==='delete'||key==='backspace'){
+    e.preventDefault()
+    if(e.target.matches('.knot'))selected=+e.target.dataset.index
+    remove()
+  }
+  if(e.target.matches('.knot')&&key.startsWith('arrow')){
+    e.preventDefault()
+    selected=+e.target.dataset.index
+    const before=snapshot(),step=e.shiftKey?10:1
+    const [ms,pct]=points()[selected]
+    move(ms+step*((key==='arrowright')-(key==='arrowleft')),pct+step*((key==='arrowup')-(key==='arrowdown')))
+    commit(before);preview()
+  }
+})
+$('copy').onclick=async()=>{
+  const text=JSON.stringify(config())
+  try{
+    await navigator.clipboard.writeText(text)
+    toast('参数已复制，可直接粘贴到对话中')
+  }catch{
+    $('out').hidden=false;$('out').value=text;$('out').focus();$('out').select()
+    toast('参数已选中，请复制到对话中')
+  }
+}
+document.addEventListener('visibilitychange',()=>{last=0})
+reduce.addEventListener('change',()=>{if(reduce.matches){loop(false);scrub(2690)}})
+try{restore(JSON.parse(localStorage.getItem(storageKey)))}catch{}
+for(const b of host.querySelectorAll('button,select,input[type=range]')){
+  b.classList.add('cursor-interaction')
+  if(b.getAttribute('aria-label')&&b.id!=='play')b.title=b.getAttribute('aria-label')
+}
+resize()
+loop(looping)
+theme(false)
+play(!reduce.matches)
+new ResizeObserver(resize).observe(chart)
+new ResizeObserver(resize).observe($('preview'))
+})()
+</script>
+</body>
+</html>

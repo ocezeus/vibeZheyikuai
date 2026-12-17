@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="612" viewBox="0 0 1140 612" font-family="Segoe UI,Microsoft YaHei,sans-serif">
+<title>Gemini 展开曲线编辑器 · D 预设 429 ms 峰值</title>
+<defs>
+  <linearGradient id="edge"><stop stop-color="#67afff"/><stop offset="1" stop-color="#df85ff"/></linearGradient>
+  <linearGradient id="inner" x2="0" y2="1"><stop stop-color="#141724"/><stop offset=".57" stop-color="#17172a"/><stop offset=".89" stop-color="#413879"/><stop offset="1" stop-color="#ab8cff"/></linearGradient>
+  <linearGradient id="fill" x2="0" y2="1"><stop stop-color="#c5adff" stop-opacity=".22"/><stop offset="1" stop-color="#a3c8ff" stop-opacity=".02"/></linearGradient>
+  <filter id="blur" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<rect width="1140" height="612" rx="24" fill="#0b0d12"/>
+<g id="Toolbar">
+ <path transform="translate(24 20)" fill="url(#edge)" d="M16 0C18 11 22 14 32 16 22 18 18 22 16 32 14 22 10 18 0 16 10 14 14 10 16 0Z"/>
+ <text x="65" y="44" fill="#eef3ff" font-size="23" text-anchor="start">Gemini</text><text x="164" y="43" fill="#eef3ff" font-size="17" text-anchor="start">展开曲线</text>
+ <path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2" transform="translate(900 25) scale(0.85)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M15 5l6 6-6 6m6-6H10a6 6 0 0 0-6 6v2" transform="translate(937 25) scale(0.85)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0 M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5" transform="translate(975 25) scale(0.85)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ <rect x="1010" y="18" width="108" height="35" rx="18" fill="#a3c8ff" stroke="#2b3040"/><text x="1064" y="41" fill="#072754" font-size="14" text-anchor="middle">复制参数</text>
+ <g id="Preset-A" transform="translate(23 72)">
+ <rect x="0" y="0" width="130" height="36" rx="18" fill="#0b0d12" stroke="#2b3040"/>
+ <path d="M13 25.0L14 25.0L15 24.8L16 24.4L17 23.9L18 23.1L19 22.1L20 21.0L21 19.8L22 18.5L23 17.2L24 15.9L25 14.8L26 13.8L27 13.1L28 12.5L29 12.1L30 11.8L31 11.6L32 11.4L33 11.3L34 11.2L35 11.1L36 11.0L37 11.0" stroke="#a5aec1" stroke-width="2" fill="none"/>
+ <text x="46" y="23" fill="#a5aec1" font-size="14" text-anchor="start">A  现版节奏</text></g>
+<g id="Preset-B" transform="translate(160 72)">
+ <rect x="0" y="0" width="130" height="36" rx="18" fill="#0b0d12" stroke="#2b3040"/>
+ <path d="M13 25.0L14 22.8L15 20.9L16 19.2L17 17.8L18 16.5L19 15.4L20 14.5L21 13.8L22 13.1L23 12.6L24 12.2L25 11.9L26 11.6L27 11.4L28 11.3L29 11.2L30 11.1L31 11.1L32 11.0L33 11.0L34 11.0L35 11.0L36 11.0L37 11.0" stroke="#a5aec1" stroke-width="2" fill="none"/>
+ <text x="46" y="23" fill="#a5aec1" font-size="14" text-anchor="start">B  快速起步</text></g>
+<g id="Preset-C" transform="translate(297 72)">
+ <rect x="0" y="0" width="130" height="36" rx="18" fill="#0b0d12" stroke="#2b3040"/>
+ <path d="M13 25.0L14 25.0L15 25.0L16 24.9L17 24.8L18 24.6L19 24.3L20 23.9L21 23.4L22 22.9L23 22.2L24 21.5L25 20.6L26 19.7L27 18.7L28 17.7L29 16.7L30 15.7L31 14.7L32 13.7L33 12.8L34 12.1L35 11.5L36 11.1L37 11.0" stroke="#a5aec1" stroke-width="2" fill="none"/>
+ <text x="46" y="23" fill="#a5aec1" font-size="14" text-anchor="start">C  蓄力加速</text></g>
+<g id="Preset-D" transform="translate(434 72)">
+ <rect x="0" y="0" width="130" height="36" rx="18" fill="#25344e" stroke="#2b3040"/>
+ <path d="M13 25.0L14 24.8L15 24.1L16 23.1L17 21.8L18 20.2L19 18.6L20 16.9L21 15.3L22 13.8L23 12.4L24 11.3L25 10.6L26 10.2L27 10.2L28 10.3L29 10.4L30 10.4L31 10.6L32 10.7L33 10.8L34 10.9L35 10.9L36 11.0L37 11.0" stroke="#a3c8ff" stroke-width="2" fill="none"/>
+ <text x="46" y="23" fill="#a3c8ff" font-size="14" text-anchor="start">D  轻微回弹</text></g>
+ <rect x="1033" y="72" width="84" height="36" rx="18" fill="#0b0d12" stroke="#2b3040"/><path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6" transform="translate(1047 82) scale(0.65)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="1071" y="95" fill="#a5aec1" font-size="14" text-anchor="start">重置</text>
+</g>
+<g id="Live-preview">
+ <rect x="22" y="125" width="430" height="414" rx="22" fill="#14171f" stroke="#2b3040"/><text x="42" y="159" fill="#eef3ff" font-size="16" text-anchor="start">实时预览</text><text x="430" y="159" fill="#a3c8ff" font-size="15" text-anchor="end">105.5%</text>
+ <g id="Expanded-card" transform="translate(69 196) scale(1.18)">
+ <rect width="283" height="195" rx="18" fill="url(#inner)" stroke="url(#edge)" stroke-width="8" filter="url(#blur)"/>
+ <rect width="283" height="195" rx="18" fill="url(#inner)" stroke="url(#edge)" stroke-width="2"/>
+ <circle cx="18" cy="22" r="3" fill="#61e5b8"/><text x="27" y="26" fill="#eef3ff" font-size="11" text-anchor="start">工作中</text>
+ <path d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5" transform="translate(146 14) scale(0.67)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12" transform="translate(172 14) scale(0.67)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0" transform="translate(198 14) scale(0.67)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6" transform="translate(224 14) scale(0.67)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M9 5l7 7-7 7" transform="translate(250 14) scale(0.67)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ <text x="18" y="52" fill="#a5aec1" font-size="12" text-anchor="start">距离下班</text><text x="17" y="88" fill="#eef3ff" font-size="36" text-anchor="start">02:36:18</text>
+ <rect x="18" y="101" width="247" height="4" rx="2" fill="#444251"/><rect x="18" y="101" width="166" height="4" rx="2" fill="url(#edge)"/>
+ <text x="18" y="134" fill="#a5aec1" font-size="11" text-anchor="start">上班时间</text><text x="18" y="157" fill="#eef3ff" font-size="15" text-anchor="start">09:00</text><text x="118" y="134" fill="#a5aec1" font-size="11" text-anchor="start">预计下班</text><text x="118" y="157" fill="#eef3ff" font-size="15" text-anchor="start">18:00</text><text x="218" y="134" fill="#a5aec1" font-size="11" text-anchor="start">今日进度</text><text x="218" y="157" fill="#eef3ff" font-size="15" text-anchor="start">67%</text>
+ </g>
+ <g id="Transport">
+ <path d="M43 464H328" stroke="#494f62" stroke-width="5"/><path d="M43 464H200" stroke="#a3c8ff" stroke-width="5"/><circle cx="200" cy="464" r="7" fill="#a3c8ff"/>
+ <text x="431" y="468" fill="#a5aec1" font-size="13" text-anchor="end">429 / 780 ms</text>
+ <circle cx="58" cy="505" r="17" fill="#a3c8ff"/><path d="M53 497l13 8-13 8Z" fill="#072754"/>
+ <path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6" transform="translate(88 496) scale(0.8)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="132" y="510" fill="#a5aec1" font-size="14" text-anchor="start">1×</text><path d="M20 10V8a3 3 0 0 0-3-3H4m4-3L4 5l4 3M4 14v2a3 3 0 0 0 3 3h13m-4-3 4 3-4 3" transform="translate(401 495) scale(0.85)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ </g>
+</g>
+<g id="Curve-editor">
+ <rect x="465" y="125" width="653" height="414" rx="22" fill="#14171f" stroke="#2b3040"/><text x="482" y="159" fill="#eef3ff" font-size="16" text-anchor="start">展开进度</text><text x="1095" y="159" fill="#a5aec1" font-size="13" text-anchor="end">关键点 4 / 5</text>
+ <g id="Axes">
+ <path d="M510 435h583" stroke="#292e3a" /><text x="500" y="439" fill="#a5aec1" font-size="11" text-anchor="end">0%</text>
+<path d="M510 385h583" stroke="#292e3a" /><text x="500" y="389" fill="#a5aec1" font-size="11" text-anchor="end">25%</text>
+<path d="M510 335h583" stroke="#292e3a" /><text x="500" y="339" fill="#a5aec1" font-size="11" text-anchor="end">50%</text>
+<path d="M510 285h583" stroke="#292e3a" /><text x="500" y="289" fill="#a5aec1" font-size="11" text-anchor="end">75%</text>
+<path d="M510 235h583" stroke="#a5aec1" stroke-dasharray="4 4"/><text x="500" y="239" fill="#a5aec1" font-size="11" text-anchor="end">100%</text>
+<path d="M510 195h583" stroke="#292e3a" /><text x="500" y="199" fill="#a5aec1" font-size="11" text-anchor="end">120%</text>
+ <path d="M510 195v240" stroke="#292e3a"/><text x="510" y="456" fill="#a5aec1" font-size="11" text-anchor="middle">0</text>
+<path d="M655.75 195v240" stroke="#292e3a"/><text x="655.75" y="456" fill="#a5aec1" font-size="11" text-anchor="middle">195</text>
+<path d="M801.5 195v240" stroke="#292e3a"/><text x="801.5" y="456" fill="#a5aec1" font-size="11" text-anchor="middle">390</text>
+<path d="M947.25 195v240" stroke="#292e3a"/><text x="947.25" y="456" fill="#a5aec1" font-size="11" text-anchor="middle">585</text>
+<path d="M1093 195v240" stroke="#292e3a"/><text x="1093" y="456" fill="#a5aec1" font-size="11" text-anchor="middle">780 ms</text>
+ </g>
+ <path d="M510 435L514.48 434.88L518.97 434.51L523.45 433.92L527.94 433.09L532.42 432.05L536.91 430.79L541.39 429.33L545.88 427.67L550.36 425.81L554.85 423.77L559.33 421.55L563.82 419.16L568.3 416.61L572.78 413.9L577.27 411.04L581.75 408.03L586.24 404.89L590.72 401.62L595.21 398.22L599.69 394.71L604.18 391.09L608.66 387.36L613.15 383.55L617.63 379.64L622.12 375.65L626.6 371.59L631.08 367.46L635.57 363.27L640.05 359.02L644.54 354.73L649.02 350.4L653.51 346.04L657.99 341.65L662.48 337.24L666.96 332.82L671.45 328.39L675.93 323.97L680.42 319.55L684.9 315.15L689.38 310.78L693.87 306.43L698.35 302.12L702.84 297.85L707.32 293.63L711.81 289.47L716.29 285.37L720.78 281.34L725.26 277.4L729.75 273.53L734.23 269.76L738.72 266.09L743.2 262.52L747.68 259.07L752.17 255.73L756.65 252.52L761.14 249.45L765.62 246.51L770.11 243.73L774.59 241.09L779.08 238.62L783.56 236.31L788.05 234.18L792.53 232.24L797.02 230.48L801.5 228.91L805.98 227.55L810.47 226.4L814.95 225.47L819.44 224.76L823.92 224.27L828.41 224.03L832.89 224L837.38 224.02L841.86 224.06L846.35 224.11L850.83 224.19L855.32 224.27L859.8 224.38L864.28 224.5L868.77 224.63L873.25 224.78L877.74 224.94L882.22 225.11L886.71 225.29L891.19 225.49L895.68 225.69L900.16 225.91L904.65 226.13L909.13 226.36L913.62 226.6L918.1 226.85L922.58 227.11L927.07 227.37L931.55 227.63L936.04 227.9L940.52 228.17L945.01 228.45L949.49 228.73L953.98 229.01L958.46 229.29L962.95 229.57L967.43 229.85L971.92 230.13L976.4 230.41L980.88 230.69L985.37 230.96L989.85 231.24L994.34 231.5L998.82 231.77L1003.31 232.02L1007.79 232.27L1012.28 232.52L1016.76 232.75L1021.25 232.98L1025.73 233.2L1030.22 233.41L1034.7 233.61L1039.18 233.8L1043.67 233.98L1048.15 234.15L1052.64 234.3L1057.12 234.44L1061.61 234.57L1066.09 234.68L1070.58 234.77L1075.06 234.85L1079.55 234.92L1084.03 234.96L1088.52 234.99L1093 235V435H510Z" fill="url(#fill)"/><path d="M510 435L514.48 434.88L518.97 434.51L523.45 433.92L527.94 433.09L532.42 432.05L536.91 430.79L541.39 429.33L545.88 427.67L550.36 425.81L554.85 423.77L559.33 421.55L563.82 419.16L568.3 416.61L572.78 413.9L577.27 411.04L581.75 408.03L586.24 404.89L590.72 401.62L595.21 398.22L599.69 394.71L604.18 391.09L608.66 387.36L613.15 383.55L617.63 379.64L622.12 375.65L626.6 371.59L631.08 367.46L635.57 363.27L640.05 359.02L644.54 354.73L649.02 350.4L653.51 346.04L657.99 341.65L662.48 337.24L666.96 332.82L671.45 328.39L675.93 323.97L680.42 319.55L684.9 315.15L689.38 310.78L693.87 306.43L698.35 302.12L702.84 297.85L707.32 293.63L711.81 289.47L716.29 285.37L720.78 281.34L725.26 277.4L729.75 273.53L734.23 269.76L738.72 266.09L743.2 262.52L747.68 259.07L752.17 255.73L756.65 252.52L761.14 249.45L765.62 246.51L770.11 243.73L774.59 241.09L779.08 238.62L783.56 236.31L788.05 234.18L792.53 232.24L797.02 230.48L801.5 228.91L805.98 227.55L810.47 226.4L814.95 225.47L819.44 224.76L823.92 224.27L828.41 224.03L832.89 224L837.38 224.02L841.86 224.06L846.35 224.11L850.83 224.19L855.32 224.27L859.8 224.38L864.28 224.5L868.77 224.63L873.25 224.78L877.74 224.94L882.22 225.11L886.71 225.29L891.19 225.49L895.68 225.69L900.16 225.91L904.65 226.13L909.13 226.36L913.62 226.6L918.1 226.85L922.58 227.11L927.07 227.37L931.55 227.63L936.04 227.9L940.52 228.17L945.01 228.45L949.49 228.73L953.98 229.01L958.46 229.29L962.95 229.57L967.43 229.85L971.92 230.13L976.4 230.41L980.88 230.69L985.37 230.96L989.85 231.24L994.34 231.5L998.82 231.77L1003.31 232.02L1007.79 232.27L1012.28 232.52L1016.76 232.75L1021.25 232.98L1025.73 233.2L1030.22 233.41L1034.7 233.61L1039.18 233.8L1043.67 233.98L1048.15 234.15L1052.64 234.3L1057.12 234.44L1061.61 234.57L1066.09 234.68L1070.58 234.77L1075.06 234.85L1079.55 234.92L1084.03 234.96L1088.52 234.99L1093 235" fill="none" stroke="url(#edge)" stroke-width="3"/>
+ <path d="M830.65 195v240" stroke="#a3c8ff" stroke-dasharray="4 4"/>
+ <g id="Points">
+ <rect x="506" y="431" width="8" height="8" rx="1" fill="#a5aec1" stroke="#2b3040"/>
+<circle id="Keyframe-106ms" cx="589.23" cy="402.8" r="5" fill="#14171f" stroke="#c5adff" stroke-width="2"/>
+<circle id="Keyframe-207ms" cx="664.72" cy="335" r="5" fill="#14171f" stroke="#c5adff" stroke-width="2"/>
+<circle id="Keyframe-320ms" cx="749.18" cy="258" r="5" fill="#14171f" stroke="#c5adff" stroke-width="2"/>
+<circle id="Keyframe-429ms" cx="830.65" cy="224" r="7" fill="#c5adff" stroke="#ffffff" stroke-width="2"/>
+<circle id="Keyframe-604ms" cx="961.45" cy="229.4" r="5" fill="#14171f" stroke="#c5adff" stroke-width="2"/>
+<rect x="1089" y="231" width="8" height="8" rx="1" fill="#a5aec1" stroke="#2b3040"/>
+ </g>
+ <g id="Inspector">
+ <text x="483" y="510" fill="#a5aec1" font-size="13" text-anchor="start">时间</text><rect x="520" y="486" width="80" height="35" rx="9" fill="#0d1017" stroke="#2b3040"/><text x="534" y="509" fill="#eef3ff" font-size="14" text-anchor="start">429 ms</text>
+ <text x="614" y="510" fill="#a5aec1" font-size="13" text-anchor="start">展开</text><rect x="650" y="486" width="84" height="35" rx="9" fill="#0d1017" stroke="#2b3040"/><text x="664" y="509" fill="#eef3ff" font-size="14" text-anchor="start">105.5 %</text>
+ <rect x="982" y="486" width="73" height="35" rx="17" fill="#222735" stroke="#2b3040"/><text x="993" y="509" fill="#a3c8ff" font-size="14" text-anchor="start">＋ 加点</text><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" transform="translate(1072 494) scale(0.8)" stroke="#c2cbe0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ </g>
+</g>
+<text x="26" y="571" fill="#a5aec1" font-size="13" text-anchor="start">点击曲线区加点，拖动调整时间和展开比例。选中后按 Delete 删点，超过 100% 可做回弹。</text>
+<text x="26" y="595" fill="#a5aec1" font-size="12" text-anchor="start">224 × 68 → 280 × 188 DIP　·　780 ms　·　减少动态效果时默认显示展开终态，手动播放一次。</text>
+</svg>

@@ -298,14 +298,25 @@ namespace WorkCountdown
         }
 
         /// <summary>卡片/头部：铺绢面 + 横向压光 + 顶部压光 + 右上角收光 + 金线。</summary>
-        public static bool PaintSurface(Graphics g, GraphicsPath clip, Rectangle r, SilkTheme t, float scale, bool topVeil, bool drawBorder = true)
+        public static bool PaintSurface(Graphics g, GraphicsPath clip, Rectangle r, SilkTheme t, float scale, bool topVeil, bool drawBorder = true, bool resizing = false)
         {
-            Bitmap art = Art(t, r.Width, r.Height);
+            // 展开时直接取原画的居中裁切区，避免逐帧生成不同尺寸的高质量缓存。
+            Image art = resizing ? Source(t) : Art(t, r.Width, r.Height);
             if (art == null) return false;
             var saved = g.Save();
             if (clip != null) g.SetClip(clip, CombineMode.Intersect);
-            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            g.DrawImage(art, r);
+            if (resizing)
+            {
+                float ratio = Math.Min(art.Width / (float)r.Width, art.Height / (float)r.Height);
+                float sw = ratio * r.Width, sh = ratio * r.Height;
+                g.InterpolationMode = InterpolationMode.Bilinear;
+                g.DrawImage(art, r, (art.Width - sw) / 2, (art.Height - sh) / 2, sw, sh, GraphicsUnit.Pixel);
+            }
+            else
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(art, r);
+            }
 
             Color veil = t.lightText ? Color.FromArgb(30, 6, 2) : Color.FromArgb(250, 248, 242);
             int a0 = t.lightText ? 214 : 240;   // 左边最深

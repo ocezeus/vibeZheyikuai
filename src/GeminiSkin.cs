@@ -158,7 +158,6 @@ namespace WorkCountdown
         int[] pixels, map;
         Bitmap image;
         Size sampleSize;
-        internal const int OpenMs = 780;
         internal const double BloomDuration = 2.69;
         readonly Func<double> clock;
         double start;
@@ -290,11 +289,6 @@ namespace WorkCountdown
         {
             double u=Clamp(age/1.22);
             return .27*Smooth(u)+.39*Surge(u/.49)+.34*Surge((u-.37)/.63);
-        }
-
-        internal static double Expand(double u)
-        {
-            return .72*Surge(u*1.37)+.28*Smooth(u);
         }
 
         internal void Ignite(int fromSide=0)

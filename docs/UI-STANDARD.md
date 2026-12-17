@@ -46,6 +46,9 @@
 
 | 版本 | 设计交付 |
 | --- | --- |
+| v5.9.2 · 全局卡片展开 · 2026-12-17 | [分层画板与六个关键帧](../design/card-expansion-b.svg) · [预设 B 对比](../design/gemini-curves.html) · [关键点编辑器](../design/gemini-easing.html)。[项目 Figma 文件](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ)的 Starter 调用额度已满，未能写入线上画板。 |
+| Gemini 展开曲线编辑器 · 2026-12-17 | [交互预览](../design/gemini-easing.html) · [D 预设 429 ms 峰值与编辑控件分层稿](../design/gemini-easing.svg) · 224 × 68 → 280 × 188 DIP，780 ms。减少动态效果时默认停在展开终态并关闭循环。[项目 Figma 文件](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ)的 Starter 额度已满，未生成线上画板。 |
+| Gemini 主卡展开曲线选型 · 2026-12-17 | [四版同步预览](../design/gemini-curves.html) · [可导入的分层关键帧](../design/gemini-curves.svg) · 224 × 68 → 280 × 188 DIP，780 ms，减少动态效果时静止于展开终态。[项目 Figma 文件](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ)的 Starter 调用额度已满，暂无新增线上画板。 |
 | v5.9.1 · Gemini 展开铺光 · 2026-12-17 | [桌面三种卡片分层画板](../design/gemini-bloom-desktop.svg) · [展开关键帧](../design/gemini-bloom.svg) · [HTML 动效参考](../design/gemini-bloom.html)。[项目 Figma 文件](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ)的 Starter 调用额度已满，未能写入线上画板。 |
 | Gemini 展开铺光 HTML · 2026-12-17 | [动画预览](../design/gemini-bloom.html) · [单次循环](../design/gemini-bloom.mp4) · [可导入的分层关键帧](../design/gemini-bloom.svg)。已读取[项目 Figma 文件](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ)，写入时 Starter 调用额度已满，本次暂无线上画板。 |
 | v5.9.0 · Gemini 桌面外观 · 2026-12-16 | [设置与控件分层稿](../design/gemini-settings.svg) · [悬浮卡与速度曲线](../design/toolbox-light.svg) · [动效样机](../design/toolbox-light.html)。[项目 Figma 文件](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ)的 Starter 接口额度已满，网页未登录，本版暂无线上画板链接。 |
@@ -62,6 +65,18 @@
 | v5.7.0 粒子定稿 | [七主题四档进度与减少动效状态](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ?node-id=14-40) |
 | v5.7.0 · 2026-12-03 | [亏贼皮肤选择与样卡](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ?node-id=8-275) · [粒子动效规范](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ?node-id=8-346) |
 | v5.6.0 | [桌面标准、七个设置页与桌面状态稿](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ) |
+
+### 全局展开动画
+
+**v5.9.2**　原版、绢本、亏贼与 Gemini 的卡片展开共用 `CardExpansion`。总时长 780 ms。归一化时间 t 限定在 0 到 1，进度为 `1 − (1 − t)⁴`。选用编辑器的 `gemini-B` 预设，导出点为四舍五入的进度校验值。
+
+| 时间（ms） | 0 | 82 | 190 | 345 | 540 | 780 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 展开进度 | 0% | 35.9% | 67.3% | 90.3% | 99.1% | 100% |
+
+- 主卡从 224 × 68 展开至 280 × 188 DIP（含午休行）。贴边位置、倒计时、卡内进度条随尺寸同步变化。提醒触发的主卡也使用同一曲线。
+- 工资条从主卡下沿增加 116 DIP。小纸条从 14 DIP 偏移及完全透明过渡到原位和正常不透明度，聊天与历史页从当前高度增至内容所需高度。提醒抽屉从隐藏到完全滑出。
+- 开启减少动态效果或系统高对比度时直接到达展开终态。Gemini 沿用静态内晕。正常模式下 Gemini 的光晕扩散与卡片大小独立计时，仍在 1.22 秒达到最大深度，2.69 秒回落。收起和消息进场保持原节奏。
 
 ### 流光悬浮卡
 

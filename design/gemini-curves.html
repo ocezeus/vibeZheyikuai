@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Gemini · 展开曲线对比</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#08090e;--ink:#fafaff;--sub:#aaaeba;--panel:#16171ee8;--stroke:#ffffff19;--hover:#ffffff12;--track:#ffffff28;--c1:77,151,255;--c2:209,94,255}
+:root.day{color-scheme:light;--bg:#f2f4fa;--ink:#161c2f;--sub:#596075;--panel:#ffffffec;--stroke:#2134511c;--hover:#4056810f;--track:#16234628}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:auto;-webkit-font-smoothing:antialiased;user-select:none}
+button,input{color:inherit;font:inherit}
+button{display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid #8ab4ff;outline-offset:4px}
+svg{display:block;flex:none;pointer-events:none}
+
+:root{--bg:#090a0f;--tile:#101116;--accent:#a9c8ff;--muted:#9296a6;--active:#30323d;--space:clamp(12px,1.35vw,22px)}
+:root.day{--bg:#eaeef6;--tile:#fff;--accent:#215dbb;--muted:#626f84;--active:#fff}
+body{display:grid;grid-template-rows:auto 1fr auto;max-width:1460px;padding:0 clamp(15px,3.4vw,54px);margin:auto;height:100vh;height:100dvh;min-height:620px}
+header,.brand,nav,.modes,footer,.group,.info,.caption,.transport,.rates,.readout{display:flex;align-items:center}
+header{height:clamp(72px,10.5vh,100px);justify-content:space-between}
+.brand{gap:10px;font-size:22px;font-weight:550;letter-spacing:-.7px}
+.brand span{color:var(--sub);font-size:15px;font-weight:450;letter-spacing:.8px;border-left:1px solid var(--stroke);padding-left:16px;margin-left:6px}
+nav{gap:16px}
+.modes,.rates{background:var(--hover);padding:4px;border-radius:25px;gap:3px}
+.modes button,.rates button{border-radius:22px;height:31px;min-width:36px;padding:0 10px;color:var(--sub);font-size:14px;font-weight:550}
+.modes button:first-child{display:flex;gap:7px;font-size:13px;padding:0 15px}
+button:hover{background:var(--hover)}
+.modes [aria-pressed=true],.rates [aria-pressed=true]{background:var(--active);color:var(--ink);box-shadow:0 1px 5px #0002}
+.day .modes,.day .rates{background:#bbc6da69}
+.round{border-radius:50%;width:39px;height:39px;flex:none}
+#mode{border:1px solid var(--stroke)}
+main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:var(--space);min-height:0}
+main.solo{grid-template-columns:1fr;grid-template-rows:1fr}
+.tile{isolation:isolate;position:relative;overflow:hidden;background:var(--tile);border:1px solid var(--stroke);border-radius:24px;display:flex;flex-direction:column;min-width:0}
+.tile[hidden]{display:none}
+.info{position:relative;z-index:1;justify-content:space-between;padding:16px 20px 0;gap:12px;width:100%}
+.caption{gap:12px}
+.letter{border-radius:11px;width:37px;height:37px;background:color-mix(in srgb,var(--key) 14%,transparent);color:var(--key);font-size:18px;font-weight:600;text-align:center;line-height:37px}
+h2,p{margin:0}
+h2{font-size:16px;line-height:1.4;font-weight:550;letter-spacing:.4px}
+p{font-size:12px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.group{gap:14px}
+.plot{width:104px;color:var(--key);overflow:visible}
+.action{width:32px;height:32px;color:var(--sub)}
+.action:hover{color:var(--ink)}
+.stage{display:block;position:relative;flex:1;width:100%;min-height:0;cursor:zoom-in;margin-bottom:9px}
+.stage:hover{background:none}
+.stage:focus-visible{outline-offset:-4px;border-radius:20px}
+.solo .stage{cursor:pointer}
+.solo .info{padding:24px 30px 0}
+.solo h2{font-size:20px}
+.solo .plot{width:152px}
+footer{height:clamp(86px,12.5vh,116px);gap:clamp(14px,2vw,32px);padding:0 5px}
+.transport{gap:8px}
+#toggle{color:var(--bg);background:var(--ink);width:44px;height:44px}
+#toggle:hover{opacity:.83}
+#replay{color:var(--sub)}
+#seek{--p:0%;appearance:none;min-width:0;flex:1;background:none;cursor:pointer;height:32px;touch-action:none;margin:0;--rail:linear-gradient(90deg,#65adff,#cb80ff var(--p),var(--track) var(--p))}
+#seek::-webkit-slider-runnable-track{background:var(--rail);height:4px;border-radius:10px}
+#seek::-moz-range-track{background:var(--rail);height:4px;border-radius:10px}
+#seek::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;margin-top:-4px;background:var(--ink);box-shadow:0 1px 6px #0003}
+#seek::-moz-range-thumb{border:0;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+
+.readout{font-size:14px;gap:7px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+#num{color:var(--ink);font-weight:550;text-align:right;min-width:3ch}
+.readout i{font-style:normal;opacity:.55}
+.rates button{font-size:13px;min-width:51px}
+#loop{color:var(--muted)}
+#loop[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.scene{pointer-events:none;width:280px;height:188px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--zoom,1));transform-origin:center}
+.air{position:absolute;inset:-200px -245px;pointer-events:none;background:radial-gradient(ellipse 31% 39% at 38% 56%,rgba(var(--c1),.24),transparent),radial-gradient(ellipse 32% 38% at 62% 60%,rgba(var(--c2),.22),transparent);z-index:-2}
+.card{position:absolute;isolation:isolate;display:block;text-align:left;cursor:pointer;outline-offset:6px;box-shadow:0 14px 38px #0003}
+.day .card{box-shadow:0 12px 30px #39476d14}
+.field{position:absolute;inset:-34px;z-index:-1;pointer-events:none}
+.face{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.face>span{position:absolute;white-space:nowrap;line-height:1}
+.status,.icons{display:flex;align-items:center}
+.status{gap:6px;font-size:10px;height:16px;font-weight:500;letter-spacing:.3px}
+.status:before{content:"";width:5px;height:5px;background:#61e5b8;border-radius:50%;box-shadow:0 0 6px #4dffd249}
+.day .status:before{background:#12936c}
+.icons{top:12px;right:13px;gap:10px;opacity:.84;height:20px}
+.end{right:14px;top:12px;font-size:10px;color:inherit;opacity:.7}
+.label{font-size:11px;letter-spacing:.3px}
+.clock{font-family:"Segoe UI Variable Display","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.037em;font-weight:550;line-height:1.07}
+.progress{background:#ffffff26;border-radius:9px;overflow:hidden}
+.day .progress{background:#26395022}
+.progress i{display:block;height:100%;width:67.44%;border-radius:inherit;background:linear-gradient(90deg,#80cdff 0%,rgb(var(--c1)) 24%,rgb(var(--c2)) 100%);filter:brightness(1.24)}
+.day .progress i{filter:saturate(1.25) brightness(.8)}
+.stats{top:119px;left:18px;right:18px;display:flex;justify-content:space-between}
+.stats span{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:550;font-variant-numeric:tabular-nums}
+.stats small{font-size:9.6px;letter-spacing:.1px;font-weight:400;opacity:.78}
+.stats span:last-child{text-align:right}
+.stats span:nth-child(2){text-align:center}
+.stats span+span:before{content:"";width:1px;height:22px;position:absolute;top:5px;background:currentColor;opacity:.14;margin-left:-28px}
+
+@media(max-width:950px){
+ .info{padding:13px 13px 0;gap:4px}.caption{gap:9px}.group{gap:5px}.plot{width:75px}
+ footer{gap:12px}.rates button{padding:0 6px;min-width:42px}
+}
+@media(max-width:735px){
+ body{padding:0 10px;min-height:540px;--space:8px}
+ header{height:70px}.brand{font-size:18px;gap:5px}.brand svg{width:23px}.brand span,.modes button:first-child svg{display:none}
+ .modes{padding:3px;gap:1px}.modes button,.modes button:first-child{min-width:27px;padding:0 6px;height:28px;font-size:12px}
+ nav{gap:6px}#mode{width:32px;height:32px}
+ .tile{border-radius:17px}.info{flex-direction:column;align-items:stretch;padding:12px 10px 0}
+ .letter{font-size:14px;line-height:27px;width:27px;height:27px;border-radius:8px}
+ h2{font-size:13px}p{font-size:10px}.caption{gap:7px}
+ .group{justify-content:space-between;margin-top:5px}.plot{width:78px;margin-left:4px}
+ .solo .info{padding:18px;flex-direction:row;align-items:center}
+ .solo h2{font-size:15px}.solo .plot{width:75px}
+ footer{height:auto;padding:12px 5px max(15px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px}
+ #seek{grid-area:1/1/2/3;width:100%}.readout{grid-area:1/3;justify-self:end;font-size:12px}
+ .rates{justify-self:center}.transport{gap:2px}#loop{justify-self:end}#toggle{width:39px;height:39px}
+}
+@media(max-width:365px){.brand{font-size:0;gap:0}.solo .plot{display:none}.rates button{min-width:36px;padding:0 4px}}
+@media(max-height:610px) and (min-width:736px){
+ body{min-height:450px}header{height:56px}footer{height:62px}.info{padding-top:6px}.plot{width:75px}.stage{margin-bottom:3px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+      <defs><linearGradient id="aurora" x1=".15" x2=".88" y1="0" y2=".86"><stop stop-color="#ff867d"/><stop offset=".28" stop-color="#c58bff"/><stop offset=".59" stop-color="#568cff"/><stop offset="1" stop-color="#68ebff"/></linearGradient></defs>
+      <path fill="url(#aurora)" d="M16 0C17.8 10 22 14.2 32 16 22 17.8 17.8 22 16 32 14.2 22 10 17.8 0 16 10 14.2 14.2 10 16 0Z"/>
+    </svg>Gemini<span>展开曲线对比</span>
+  </div>
+
+  <nav aria-label="查看方式">
+    <div class="modes">
+      <button aria-pressed="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect width="7" height="7" rx="1.6"/><rect x="9" width="7" height="7" rx="1.6"/><rect y="9" width="7" height="7" rx="1.6"/><rect x="9" y="9" width="7" height="7" rx="1.6"/></svg>四版对比</button>
+      <button>A</button><button>B</button><button>C</button><button>D</button>
+    </div>
+    <button id="mode" class="round" aria-label="切换到浅色"></button>
+  </nav>
+</header>
+<main aria-label="四种展开曲线"></main>
+<footer aria-label="同步播放控制">
+ <div class="transport"><button class="round" id="toggle"></button><button class="round" id="replay" aria-label="从头重播"></button></div>
+ <input id="seek" type="range" min="0" max="780" value="0" step="1" aria-label="展开时刻，毫秒">
+ <div class="readout"><span id="num">0</span><i>/</i>780 ms</div>
+ <div class="rates" role="group" aria-label="播放速度"><button>0.25×</button><button>0.5×</button><button aria-pressed="true">1×</button></div>
+ <button class="round" id="loop" aria-pressed="true" aria-label="循环播放"></button>
+</footer>
+<template id="example">
+<section class="tile">
+ <div class="info">
+   <div class="caption"><span class="letter"></span><div><h2></h2><p></p></div></div>
+   <div class="group">
+     <svg class="plot" viewBox="0 0 110 42" aria-hidden="true">
+       <path d="M3 5H107 M3 21H107 M3 37H107 M55 5V37" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="2 3"/>
+       <path class="curve" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+       <circle r="3.6" fill="currentColor" stroke="var(--tile)" stroke-width="1.4"/>
+     </svg>
+     <button class="action round"></button>
+   </div>
+ </div>
+ <button class="stage">
+  <div class="scene" aria-hidden="true">
+    <div class="air"></div>
+    <div class="card">
+      <canvas class="field" aria-hidden="true"></canvas>
+      <span class="face">
+        <span class="status">工作中</span>
+        <span class="end">18:00 下班</span>
+        <span class="icons" aria-hidden="true"></span>
+        <span class="label">距离下班</span>
+        <span class="clock">02:36:18</span>
+        <span class="progress"><i></i></span>
+        <span class="stats">
+          <span><small>上班时间</small>09:00</span>
+          <span><small>预计下班</small>18:00</span>
+          <span><small>今日进度</small>67%</span>
+        </span>
+      </span>
+    </div>
+  </div>
+
+ </button>
+</section>
+</template>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const svg=(d,size=20,fill='none')=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="${size}" height="${size}" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
+const glyphs={
+ settings:'M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+ plane:'M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5',
+ yen:'M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12',
+ refresh:'M20 10a8 8 0 1 0-.6 6M20 4v6h-6',
+ chevron:'M9 5l7 7-7 7',
+ sun:'M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0 M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5',
+ moon:'M21 14a9.5 9.5 0 0 1-11-11 9.5 9.5 0 1 0 11 11z',
+}
+
+$('replay').innerHTML=svg('M4 10a8.2 8.2 0 1 1 1.5 7 M4 4v6h6')
+$('loop').innerHTML=svg('M20 10V8a3 3 0 0 0-3-3H4m4-3L4 5l4 3M4 14v2a3 3 0 0 0 3 3h13m-4-3 4 3-4 3')
+const root=document.documentElement, main=document.querySelector('main')
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const clamp=x=>Math.max(0,Math.min(1,x)),mix=(x,y,t)=>x+(y-x)*t
+function smooth(x){x=clamp(x);return x*x*(3-2*x)}
+function ease(x){x=clamp(x);return x*x*x*(10+x*(-15+6*x))}
+const ramp=(x,start,duration)=>smooth((x-start)/duration)
+
+const schemes=[[[60,144,255],[208,88,255]],[[37,224,177],[49,110,255]],[[255,147,49],[255,56,138]]]
+let scheme=0,light=false,zoom=1
+
+// 小卡沿圆角矩形的真实弧长走，左上 1/4 圆弧单独延长 580 ms。
+const spectrum=[
+  [-1,92,137,255],[-.84,148,123,255],[-.61,237,113,210],[-.4,255,92,116],
+  [-.24,255,153,61],[-.13,255,210,48],[-.04,149,229,66],[.095,30,220,145],
+  [.29,27,205,222],[.50,59,151,255],[.76,72,136,255],[1,107,175,255]
+]
+const half=236+14*Math.PI, bins=720
+const edgeHue=new Float32Array(bins*4)
+function miniLight(t){
+  const center=1.49+(t<3?t:t-3.58)/3
+  for(let i=0;i<bins;i++){
+    const s=(i+.5)*2/bins
+    const pos=(5.42*s+1.16*smooth((s*half-20)/(7*Math.PI)))/6
+    const v=pos-center-2*Math.floor((pos-center+1)/2)
+    const h=Math.min(1,Math.max(-1,v/.565))
+    let k=1
+    while(spectrum[k][0]<h)k++
+    const a=spectrum[k-1],b=spectrum[k],u=(h-a[0])/(b[0]-a[0])
+    for(let c=0;c<3;c++)edgeHue[4*i+c]=mix(a[1+c],b[1+c],u)
+    edgeHue[4*i+3]=smooth((1-Math.abs(h))/.41)
+  }
+}
+
+// 内晕与外晕共用同一条轮廓。深度以 DIP 计，避免把小卡画面直接拉伸。
+const table=new Float32Array(4097)
+for(let i=0;i<table.length;i++)table[i]=Math.exp(-i/512)
+function bell(x){return table[Math.min(4096,Math.floor(512*x*x))]}
+let frame,arcs,miniKey
+function miniMap(cols,rows,dx,dy){
+  if(miniKey===cols+':'+rows)return
+  miniKey=cols+':'+rows
+  arcs=new Uint16Array(cols*rows)
+  for(let j=0;j<rows;j++){
+    const y=(j+.5-rows/2)*dy
+    for(let i=0;i<cols;i++){
+      const x=(i+.5-cols/2)*dx
+      const a=Math.abs(x)-98,b=Math.abs(y)-20
+      const arc=a>0&&b>0?98+14*Math.atan2(a,b):a<=0?Math.abs(x):half/2-Math.abs(y)
+      let s=.5+Math.sign(x)*arc/half
+      if(y>0)s=2-s
+      arcs[j*cols+i]=4*Math.min(bins-1,Math.floor(s*bins/2))
+    }
+  }
+}
+const row=new Float32Array(1024*8)
+function renderLight(t,q,w,h,r,travel,power,charge){
+  // 固定纹理尺寸，沿正在展开的几何体重新采样，每一帧都从当前边界计算距离。
+  const density=focusIndex<0 ? Math.min(.98,Math.max(.65,zoom*devicePixelRatio)) : Math.min(1.68,zoom*devicePixelRatio)
+  const cols=2*Math.round(174*density), rows=2*Math.round(128*density)
+  const dx=(w+68)/cols,dy=(h+68)/rows
+  if(!frame||frame.width!==cols||frame.height!==rows){
+    canvas.width=cols;canvas.height=rows
+    frame=ctx.createImageData(cols,rows)
+  }
+  canvas.style.width=w+68+'px'
+  canvas.style.height=h+68+'px'
+  const out=frame.data,[A,B]=schemes[scheme]
+  const mini=q===0
+  if(mini){miniMap(cols,rows,dx,dy);miniLight(t)}
+  const flood=mini?charge:1
+  const sky=light?250:15,white=light?255:23
+  const a=2*Math.PI*t/5.6, drift=.5+.5*Math.sin(a+.5)
+  const rise=travel*power
+  const flash=charge*(1-.86*q)
+  // 横向的波动比前进方向的位移小。两侧的光肩比中段稍早抵达。
+  for(let i=0;i<cols;i++){
+    const x=(i+.5-cols/2)*dx
+    const u=x/w+.5
+    const wave=Math.sin(5.8*u-2.7*t)+.37*Math.sin(10*u+4*t)
+    const tint=smooth((u+.13*Math.sin(t*1.9)+.055*wave-.02)/.96)
+    const p=i*8
+    row[p]=w/2-Math.abs(x)
+    row[p+1]=.81+.16*Math.cos(t*3.8+u*5.4)+.10*wave
+    row[p+2]=1/(16+6*drift+9*u+rise*(106+30*wave+32*Math.abs(2*u-1)))
+    row[p+3]=1/(3+3*drift+4*q+rise*(12+5*wave))
+    for(let c=0;c<3;c++)
+      row[p+4+c]=mix(A[c],B[c],tint)+Math.abs(A[c]-B[c])*tint*(1-tint)*.6
+    row[p+7]=bell((u-(.07+.86*travel))/.22)
+  }
+  for(let j=0;j<rows;j++){
+    const y=(j+.5)*dy-34, v=y/h
+    const edgeY=Math.min(y,h-y)
+    const bottom=h-y
+    const yr=Math.max(0,r-edgeY)
+    const sidePulse=.76+.23*Math.sin(5*v-3*t)
+    const flank=1/(6+9*sidePulse+rise*(41+18*sidePulse))
+    const sideReach=.1+.9*smooth((v-.63+.64*travel)/.66)
+    const sidePower=sideReach*(.13+.40*power)
+    const crown=bell(y/(4+rise*41))*(.022+.13*rise)
+    const bend=(.5-v)*.12*Math.sin(a*1.9+v*3)
+    for(let i=0;i<cols;i++){
+      const p=i*8,n=j*cols+i,k=n*4
+      const edgeX=row[p],xr=r-edgeX
+      const d=xr>0 && yr>0 ? r-Math.sqrt(xr*xr+yr*yr) : Math.min(edgeX,edgeY)
+      if(d < -31){out[k+3]=0;continue}
+      const inside=clamp(d/dx+.5)
+      const strength=row[p+1],hot=row[p+7]
+      let red=row[p+4]+bend*(B[0]-A[0]),green=row[p+5]+bend*(B[1]-A[1]),blue=row[p+6]+bend*(B[2]-A[2])
+      let small=0
+      if(mini){
+        const index=arcs[n]
+        small=edgeHue[index+3]*(1-charge)
+        red=mix(edgeHue[index],red,charge)
+        green=mix(edgeHue[index+1],green,charge)
+        blue=mix(edgeHue[index+2],blue,charge)
+      }
+      const border=bell(d/.72),halo=bell(d/(1.9+1.5*power))
+      const edgeGain=flood*(.05+.1*q+.37*power+.18*flash)*(.65+.35*strength)
+      let body=0,shine=0
+      if(d> -1){
+        const x=Math.max(0,edgeX)
+        const yb=Math.max(0,bottom)
+        // 光芯、散射和很宽的尾光分别衰减。以平滑并集融合两边，转角没有拼缝。
+        const broad=bell(yb*row[p+2])*(.13+.46*power+.13*hot*power)*strength
+        const fromSide=bell(x*flank)*sidePower*sidePulse
+        const spread=broad+fromSide-broad*fromSide+.12*rise*bell(yb/148)
+        const softness=Math.min(62,21+.68*Math.max(0,d))
+        const overlap=Math.max(0,softness-Math.abs(x-edgeY))
+        const depth=Math.min(x,edgeY)-overlap*overlap/(4*softness)
+        const rim=bell(depth*row[p+3])*(.058+.64*smooth(v)+.055*power)*strength
+        const reflection=bell(depth/(5+8*power))*(.06+.30*hot*power)
+        // 将漫反射留在正文下方，贴边的高光保持清晰。
+        const protect=.62+.38*bell(d/11)
+        const edgeWhite=bell(d/1.5)*(.22+.23*power)*(.35+.65*strength)
+        body=flood*(protect*(spread+crown)+rim+reflection+edgeWhite)+small*.18*bell(d/7)
+        shine=border*(.13+.34*small)+halo*(edgeGain+.17*small)
+      }
+      const outside=1-inside
+      let haze=0
+      if(outside>0){
+        const bounce=.3+.7*clamp(v)
+        haze=small*(.49*halo+.33*bell(d/6.8)+.18*bell(d/14))
+            +edgeGain*bounce*(.51*halo+.24*bell(d/7)+.15*bell(d/15))
+      }
+      const alpha=inside+outside*haze
+      if(alpha<.002){out[k+3]=0;continue}
+      const f=inside/alpha
+      const energy=body<.68?body:.68+.35*(body-.68)/(body-.33)
+      const value=clamp(energy)
+      if(light){
+        const ink=clamp(value*.74+shine*.37)
+        out[k]=mix(red*.86,mix(sky,red*.82,ink),f)
+        out[k+1]=mix(green*.86,mix(sky+2,green*.86,ink),f)
+        out[k+2]=mix(blue,mix(white,blue,ink),f)
+      }else{
+        const gleam=clamp(value*value*value*.24+shine*.48)
+        const cr=mix(sky+red*value,255,gleam)
+        const cg=mix(sky+2+green*value,255,gleam)
+        const cb=mix(white+blue*value,255,gleam)
+        out[k]=mix(red,cr,f)
+        out[k+1]=mix(green,cg,f)
+        out[k+2]=mix(blue,cb,f)
+      }
+      out[k+3]=alpha*255
+    }
+  }
+  ctx.putImageData(frame,0,0)
+}
+
+
+const curves=[
+  {id:'A',name:'现版节奏',dark:'#92bdff',day:'#225fc2',fn:x=>.72*ease(x*1.37)+.28*smooth(x)},
+  {id:'B',name:'快速起步',dark:'#70dfc0',day:'#077463',fn:x=>1-(1-x)**4},
+  {id:'C',name:'蓄力加速',dark:'#ffbf80',day:'#a6520a',fn:x=>x*x*x*(4-3*x)},
+  {id:'D',name:'轻微回弹',dark:'#c8a7ff',day:'#7947b8',fn:x=>x<=.55?1.055*smooth(x/.55):1+.055*(1-smooth((x-.55)/.45))}
+]
+const halfTime=fn=>{
+  let lo=0,hi=1
+  for(let n=0;n<24;n++){
+    const mid=(lo+hi)/2
+    if(fn(mid)<.5)lo=mid
+    else hi=mid
+  }
+  return Math.round(hi*780)
+}
+const params=new URLSearchParams(location.search)
+const seek=$('seek'),modes=[...document.querySelectorAll('.modes button')],rates=[...document.querySelectorAll('.rates button')]
+let focusIndex=curves.findIndex(c=>c.id===params.get('view'))
+let looping=!reduce.matches,playing=false,rate=1,raf=0,last=0
+let time=params.has('t')?clamp(Number(params.get('t'))/.78||0)*780:reduce.matches?2690:-320
+function title(el,s){ el.title=s;el.setAttribute('aria-label',s) }
+const tiles=curves.map(({id,name,fn},i)=>{
+  const node=$('example').content.firstElementChild.cloneNode(true)
+  main.append(node)
+  const parts={}
+  for(const el of node.querySelectorAll('[class]'))parts[el.classList[0]]=el
+  const get=k=>parts[k]
+  get('letter').textContent=id
+  node.querySelector('h2').textContent=name
+  node.querySelector('p').textContent='展开一半 · '+halfTime(fn)+' ms'
+  get('icons').innerHTML=['plane','yen','settings','refresh','chevron'].map(k=>svg(glyphs[k],16)).join('')
+  get('curve').setAttribute('d',Array.from({length:101},(_,n)=>(n?'L':'M')+(3+104*n/100).toFixed(2)+' '+(37-32*fn(n/100)).toFixed(2)).join(''))
+  get('action').onclick=()=>show(focusIndex===i?-1:i)
+  get('stage').onclick=()=>focusIndex===i?replay():show(i)
+  return {node,get,fn,dot:node.querySelector('circle'),dest:get('field').getContext('2d')}
+})
+function paint(){
+  const t=.88+time/1000,open=clamp(time/780),close=ramp(time,2690,380)
+  const charge=ramp(time,-300,300)*(1-ramp(time,3070,190))
+  const u=clamp(time/1220)
+  const travel=(.27*smooth(u)+.39*ease(u/.49)+.34*ease((u-.37)/.63))*(1-close)
+  const power=ramp(time,0,500)*(1-ramp(time,1270,1420))*(.91+.09*Math.sin(11*t))
+  // 在起点、停留和收起时，四个画面可以复用同一帧纹理。
+  let previous=-1
+  for(const {node,get,fn,dot,dest} of tiles){
+    if(node.hidden)continue
+    const q=fn(open)*(1-close)
+    dot.style.visibility=close?'hidden':'visible'
+    dot.setAttribute('cx',3+104*open)
+    dot.setAttribute('cy',37-32*q)
+    const w=224+56*q,h=68+120*q,r=14+4*q
+    const place=(id,l,y)=>{const el=get(id).style;el.left=l+'px';el.top=y+'px';return el}
+    const style=place('card',(280-w)/2,(188-h)*.415)
+    style.width=w+'px';style.height=h+'px';style.borderRadius=r+'px'
+    get('air').style.opacity=.07+.23*q+.69*power+.15*charge*(1-q)
+    if(previous!==q)renderLight(t,q,w,h,r,travel,power,charge)
+    previous=q
+    const field=dest.canvas
+    if(field.width!==canvas.width||field.height!==canvas.height){
+      field.width=canvas.width;field.height=canvas.height
+      dest.globalCompositeOperation='copy'
+    }
+    field.style.width=w+68+'px';field.style.height=h+68+'px'
+    dest.drawImage(canvas,0,0)
+    const pad=14+4*q
+    place('status',pad,9+5*q).opacity=.85
+    get('icons').style.opacity=.88*ramp(q,.28,.67)
+    get('end').style.opacity=.72*(1-ramp(q,0,.26))
+    place('label',pad,16+23*q).opacity=.8*ramp(q,.55,.45)
+    place('clock',pad-1,26+29*q).fontSize=23+12*q+'px'
+    const bar=place('progress',pad,58+41*q)
+    bar.right=pad+'px';bar.height=3+.5*q+'px'
+    const reveal=ramp(q,.72,.26)
+    get('stats').style.opacity=reveal
+    get('stats').style.transform='translateY('+(1-reveal)*7+'px)'
+  }
+  const stamp=Math.round(780*open*(1-close))
+  seek.value=stamp
+  seek.style.setProperty('--p',stamp/7.8+'%')
+  $('num').textContent=stamp
+}
+function resize(){
+  const {width,height}=tiles[Math.max(0,focusIndex)].get('stage').getBoundingClientRect()
+  zoom=Math.max(.34,Math.min((width-18)/305,(height-12)/204,focusIndex<0?1.65:2.65))
+  main.style.setProperty('--zoom',zoom)
+  paint()
+}
+function show(index,initial=false){
+  focusIndex=index
+  main.classList.toggle('solo',index>=0)
+  modes.forEach((el,i)=>el.setAttribute('aria-pressed',i===index+1))
+  tiles.forEach(({node,get},i)=>{
+    node.hidden=index>=0&&i!==index
+    const label='单独查看 '+curves[i].id+' · '+curves[i].name
+    title(get('stage'),index===i?'从头重播':label)
+    title(get('action'),index===i?'返回四版对比':label)
+    get('action').innerHTML=svg(index===i?'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6':'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',18)
+  })
+  if(!initial&&playing)replay()
+  resize()
+}
+function theme(day){
+  light=day
+  root.classList.toggle('day',day)
+  $('mode').innerHTML=svg(day?glyphs.moon:glyphs.sun,19)
+  title($('mode'),day?'切换到深色':'切换到浅色')
+  tiles.forEach(({node},i)=>node.style.setProperty('--key',day?curves[i].day:curves[i].dark))
+  paint()
+}
+function tick(now){
+  if(!playing)return
+  if(last)time+=(now-last)*rate
+  last=now
+  if(!looping&&time>=2690){time=2690;play(false)}
+  if(time>=3260)time=(time+320)%3580-320
+  paint()
+  if(playing)raf=requestAnimationFrame(tick)
+}
+function play(value){
+  playing=value;last=0
+  cancelAnimationFrame(raf)
+  if(playing)raf=requestAnimationFrame(tick)
+  $('toggle').innerHTML=svg(playing?'M7 5h3v14H7zM14 5h3v14h-3z':'M7 5v14l12-7z',21,'currentColor')
+  title($('toggle'),playing?'暂停':'播放')
+}
+function replay(){time=0;play(true);paint()}
+function toggle(){if(!playing&&(time===780||(!looping&&time>=2690)))replay();else play(!playing)}
+function scrub(ms){play(false);time=Math.max(0,Math.min(780,ms));paint()}
+function loop(value){looping=value;$('loop').setAttribute('aria-pressed',value)}
+modes.forEach((el,i)=>el.onclick=()=>show(i-1))
+rates.forEach(el=>el.onclick=()=>{
+  rate=parseFloat(el.textContent)
+  rates.forEach(item=>item.setAttribute('aria-pressed',item===el))
+})
+$('mode').onclick=()=>theme(!light)
+$('toggle').onclick=toggle
+$('replay').onclick=replay
+$('loop').onclick=()=>loop(!looping)
+seek.oninput=()=>scrub(Number(seek.value))
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+  if(e.key==='Escape')show(-1)
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
+  if(e.code==='KeyR')replay()
+  if(/^[1-4]$/.test(e.key))show(+e.key-1)
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();scrub(+seek.value+(e.key==='ArrowRight'?20:-20))
+  }
+})
+document.addEventListener('visibilitychange',()=>{last=0})
+window.addEventListener('resize',resize)
+reduce.addEventListener('change',()=>{
+  if(reduce.matches){loop(false);play(false);time=2690;paint()}
+})
+for(const el of [$('replay'),$('loop')])el.title=el.getAttribute('aria-label')
+loop(looping)
+show(focusIndex,true)
+theme(params.get('theme')==='light')
+play(!reduce.matches&&!params.has('t'))
+</script>
+</body>
+</html>

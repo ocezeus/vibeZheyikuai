@@ -133,8 +133,6 @@ namespace WorkCountdown
         private int animStart;
         private int animDuration = AnimMs;
         private const int AnimMs = 150;
-        // 警戒带那一路按 HTML 预览的节奏：展开 0.9s、收回 0.7s（普通点开/收起仍是 150ms）
-        private const int TapeExpandMs = 400;
         private const int TapeCollapseMs = 400;
         // 展开后的错峰：主视觉先出，其余行每行相隔 55ms，每行 190ms 淡入
         // 进度条流光跑一个来回的时间
@@ -886,7 +884,7 @@ namespace WorkCountdown
             drawerDismissed = false;
             if (tape)
             {
-                if (collapsed) StartAnim(false, TapeExpandMs);
+                if (collapsed) StartAnim(false);
                 if (animating)
                 {
                     tapePhase = 1;
@@ -1718,10 +1716,10 @@ namespace WorkCountdown
 
         private void StartAnim(bool collapse)
         {
-            StartAnim(collapse, !collapse && GeminiSkin.Animated(settings.ui) ? GeminiPainter.OpenMs : AnimMs);
+            StartAnim(collapse, collapse ? AnimMs : CardExpansion.DurationMs);
         }
 
-        /// <summary>带时长的展开/收起：警戒带那一路按 HTML 预览的节奏走（展开 0.9s、收回 0.7s）。</summary>
+        /// <summary>普通点击和提醒共用展开节奏，警戒带另设收起时长。</summary>
         private void StartAnim(bool collapse, int duration)
         {
             CloseDrawer();                    // 卡片要变尺寸了，抽屉先收掉
@@ -1743,6 +1741,12 @@ namespace WorkCountdown
             // 展开时错峰从这一刻就算起：窗口一边长高，时间、进度条和其余行一边各就各位
             expandAnim = !collapse;
             expandStart = animStart;
+            if (!collapse && !CardExpansion.Enabled(settings.ui))
+            {
+                FinishAnimNow();
+                ApplyRegion();
+                return;
+            }
             animT.Start();
         }
 
@@ -1770,8 +1774,7 @@ namespace WorkCountdown
             }
             int elapsed = Environment.TickCount - animStart;
             double t = Math.Min(1.0, Math.Max(0.0, elapsed / (double)animDuration));
-            double e = GeminiActive && expandAnim && animDuration == GeminiPainter.OpenMs
-                ? GeminiPainter.Expand(t) : 1 - Math.Pow(1 - t, 3);
+            double e = expandAnim ? CardExpansion.Progress(elapsed) : 1 - Math.Pow(1 - t, 3);
             int w = (int)Math.Round(animFromW + (animToW - animFromW) * e);
             int h = (int)Math.Round(animFromH + (animToH - animFromH) * e);
             int x = (int)Math.Round(animFromX + (animToX - animFromX) * e);
@@ -1848,10 +1851,10 @@ namespace WorkCountdown
             salaryAnimating = true;
             salaryAnimOpen = open;
             salaryAnimStart = Environment.TickCount;
-            salaryAnimDuration = open ? 430 : 300;
+            salaryAnimDuration = open ? CardExpansion.DurationMs : 300;
             salaryAnimFromH = Height;
             salaryAnimToH = toH;
-            if (Math.Abs(Height - toH) <= 1)
+            if (Math.Abs(Height - toH) <= 1 || (open && !CardExpansion.Enabled(settings.ui)))
             {
                 salaryAnimating = false;
                 if (!open) salaryOpen = false;
@@ -1870,7 +1873,7 @@ namespace WorkCountdown
         {
             int elapsed = Environment.TickCount - salaryAnimStart;
             double t = Math.Min(1.0, Math.Max(0.0, elapsed / (double)Math.Max(1, salaryAnimDuration)));
-            double e = salaryAnimOpen ? 1 - Math.Pow(1 - t, 3) : t * t;
+            double e = salaryAnimOpen ? CardExpansion.Progress(elapsed) : t * t;
             int h = (int)Math.Round(salaryAnimFromH + (salaryAnimToH - salaryAnimFromH) * e);
             SetBounds(Left, Top, Width, Math.Max(1, h));
             ApplyRegion();
@@ -2132,7 +2135,8 @@ namespace WorkCountdown
                 if (painted)
                     Gemini.Paint(g, path, ClientSize, (float)scale, settings.ui, GeminiMini, 1, false);
                 if (silk != null)
-                    painted = SilkSkin.PaintSurface(g, path, new Rectangle(0, 0, Width, Height), silk, (float)scale, true);
+                    painted = SilkSkin.PaintSurface(g, path, new Rectangle(0, 0, Width, Height), silk, (float)scale, true,
+                        resizing: (animating && expandAnim) || (salaryAnimating && salaryAnimOpen));
                 if (!painted)
                 {
                     if (Frost.On(settings.ui))
@@ -2694,7 +2698,7 @@ namespace WorkCountdown
             // 展开时：先出时间和进度条（主视觉），其余行按顺序一行一行错峰浮上来，
             // 同一行里的几个元素共用一条时间线，所以是整行一起出现。
             double flow = expandAnim ? Math.Max(0, Environment.TickCount - expandStart) : 100000;
-            bool opening = GeminiActive && animating && expandAnim && animDuration == GeminiPainter.OpenMs;
+            bool opening = animating && expandAnim;
             double grow = opening ? Clamp01((Height-S(DesignCollapsedH))/(double)Math.Max(1,animToH-S(DesignCollapsedH))) : 1;
             double[] p = new double[6];
             for (int i = 0; i < p.Length; i++) p[i] = Clamp01((flow + 40 - i * StaggerGapMs) / 190.0);

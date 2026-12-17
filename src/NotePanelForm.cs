@@ -520,20 +520,23 @@ namespace WorkCountdown
             }
             if (heightAnimating)
             {
-                if (Environment.TickCount - heightAnimAt >= 320)
+                bool growing = heightTo > heightFrom;
+                int elapsed = Environment.TickCount - heightAnimAt;
+                int duration = growing ? CardExpansion.DurationMs : 320;
+                if (elapsed >= duration)
                 {
                     heightNow = heightTo;
                     heightAnimating = false;
                 }
                 else
                 {
-                    double p = Clamp01((Environment.TickCount - heightAnimAt) / 320.0);
-                    double e = Ease(p);
-                    heightNow = (float)(heightFrom + (heightTo - heightFrom) * e);
+                    double e = growing ? CardExpansion.Progress(elapsed) : Ease(Clamp01(elapsed / (double)duration));
+                    heightNow = (float)Math.Round(heightFrom + (heightTo - heightFrom) * e);
                 }
                 SetBounds(winLeft, TopForHeight(heightNow), winWidth, (int)heightNow);
                 BuildHits();      // 高度在变：输入框 / 发送按钮的命中区要跟着走，否则长高后点不到
-                if (!heightAnimating) RunPendingEdit();
+                // 四次缓出末段可能连续多帧停在同一个像素。位置稳定后即可输入。
+                if (!heightAnimating || heightNow == heightTo) RunPendingEdit();
             }
             animTick++;
             Invalidate();
@@ -541,7 +544,8 @@ namespace WorkCountdown
             // 以前 420ms 就停 anim，最后一行常停在半透明，看起来像「最新一条不显示」。
             int settle = historySettleMs;
             int lastAct = Math.Max(stateAt, sentAt);
-            bool idle = !closing && Environment.TickCount - lastAct > settle && !heightAnimating;
+            bool entering = CardExpansion.Enabled(appearance) && Environment.TickCount - openedAt < CardExpansion.DurationMs;
+            bool idle = !closing && !entering && Environment.TickCount - lastAct > settle && !heightAnimating;
             anim.Interval = idle && MovingSurface ? 33 : 15;
             if (idle && !MovingSurface) anim.Stop();
         }
@@ -585,7 +589,13 @@ namespace WorkCountdown
             // 高度按「当前状态 + 对话数量」算：列表全部铺开，聊天 / 历史保留原来的正文高度。
             // historyHeight 参数保留给旧调用方，高度已经由 state 本身决定。
             float target = S(PanelHDip);
-            if (Math.Abs(target - heightNow) > 1)
+            if (Math.Abs(target - heightNow) <= 1 || (target > heightNow && !CardExpansion.Enabled(appearance)))
+            {
+                heightAnimating = false;
+                heightNow = heightTo = target;
+                SetBounds(winLeft, TopForHeight(heightNow), winWidth, (int)heightNow);
+            }
+            else
             {
                 if (target > heightNow) gemini.Ignite();
                 else gemini.Settle();
@@ -1493,11 +1503,12 @@ namespace WorkCountdown
                 g.PixelOffsetMode = PixelOffsetMode.HighQuality;
                 g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
 
-                double open = Clamp01((Environment.TickCount - openedAt) / 300.0);
+                double open = CardExpansion.Enabled(appearance)
+                    ? CardExpansion.Progress(Environment.TickCount - openedAt) : 1;
                 double close = closing ? Clamp01((Environment.TickCount - closeAt) / (double)CloseMs) : 0;
                 double alpha = open * (1 - close);
                 if (alpha <= 0.01) return;
-                int slide = (int)Math.Round(S(14) * (1 - Ease(open)));
+                int slide = (int)Math.Round(S(14) * (1 - open));
                 if (closing) slide += (int)Math.Round(S(10) * close * (toRight ? 1 : -1));
 
                 var saved = g.Save();

@@ -1680,6 +1680,7 @@ class Check
                     bool started = (bool)Get(form, "animating");
                     Set(form, "animStart", Environment.TickCount - 900);
                     Call(form, "StepAnim");
+                    Ok("主卡使用全局展开时长", (int)Get(form, "animDuration") == 780, Get(form, "animDuration").ToString());
                     Ok("点小卡片能展开（尺寸不同步也能救回来）",
                         started && form.Width == 420 && form.Height == 282 && !(bool)Get(form, "collapsed"),
                         "animating=" + started + " 现在 " + form.Width + "x" + form.Height);
@@ -1868,13 +1869,11 @@ class Check
                 DrawerForm.TapeColor.R == 245 && DrawerForm.TapeColor.G == 196 && DrawerForm.TapeColor.B == 0,
                 fmt(DrawerForm.TapeColor));
 
-            // 滑出节奏照抄 HTML 预览：0.9s + cubic-bezier(.22,.9,.28,1)（先窜出去再落定）
-            var ease = typeof(DrawerForm).GetMethod("CssEase", F);
-            double e20 = (double)ease.Invoke(null, new object[] { 0.2 });
-            double e50 = (double)ease.Invoke(null, new object[] { 0.5 });
-            double e100 = (double)ease.Invoke(null, new object[] { 1.0 });
-            Ok("抽屉滑出 0.55s、先快后慢（和预览同一条曲线）",
-                DrawerForm.SlideMs == 550 && e20 > 0.5 && e50 > 0.85 && e100 >= 0.999,
+            double e20 = CardExpansion.Progress(DrawerForm.SlideMs / 5);
+            double e50 = CardExpansion.Progress(DrawerForm.SlideMs / 2);
+            double e100 = CardExpansion.Progress(DrawerForm.SlideMs);
+            Ok("提醒抽屉滑出 780 ms，半程到达 93.75%",
+                DrawerForm.SlideMs == 780 && e20 > 0.5 && e50 == 0.9375 && e100 == 1,
                 "0.2->" + e20.ToString("0.000") + " 0.5->" + e50.ToString("0.000") + " 1.0->" + e100.ToString("0.000"));
 
             var ds = new Settings();
@@ -3826,7 +3825,7 @@ class Check
             w.lark.enabled = false;
             w.calendarEnabled = false;
             w.ui.edge = "free";
-            w.ui.reducedMotion = true;
+            w.ui.reducedMotion = false;
             w.ui.reminderEffect = "none";
             w.ui.autoCollapseSeconds = 0;
             w.salary.monthly = 21000m;
@@ -3853,6 +3852,7 @@ class Check
                 int closedH = (int)Call(form, "get_ExpandedH");
                 Call(form, "OnMouseUp", new MouseEventArgs(MouseButtons.Left, 1,
                     r.X + r.Width / 2, r.Y + r.Height / 2, 0));
+                Ok("工资条使用全局展开时长", (int)Get(form, "salaryAnimDuration") == 780, Get(form, "salaryAnimDuration").ToString());
                 Ok("点工资按钮开始拉长动画",
                     (bool)Get(form, "salaryOpen") && (bool)Get(form, "salaryAnimating"),
                     "open=" + Get(form, "salaryOpen") + " anim=" + Get(form, "salaryAnimating"));
@@ -3884,6 +3884,15 @@ class Check
                 Ok("收起后高度回到关闭状态",
                     !(bool)Get(form, "salaryOpen") && form.Height == closedH,
                     "open=" + Get(form, "salaryOpen") + " 高度 " + form.Height + "/" + closedH);
+                w.ui.reducedMotion = true;
+                Call(form, "ToggleSalary");
+                Ok("减少动态效果时工资条立即到位", !(bool)Get(form, "salaryAnimating")
+                    && form.Height == (int)Get(form, "salaryAnimToH"), form.Height.ToString());
+                Call(form, "SetCollapsed", true);
+                Call(form, "FinishAnimNow");
+                Call(form, "SetCollapsed", false);
+                Ok("减少动态效果时主卡立即到位", !(bool)Get(form, "animating")
+                    && !(bool)Get(form, "expandAnim") && form.Width == 420, form.Size.ToString());
             }
         }
 
