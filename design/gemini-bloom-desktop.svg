@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="554" font-size="12" font-family="Segoe UI, Microsoft YaHei, sans-serif" fill="#f7f8ff">
+<title>Gemini v5.9.1 · 三种展开状态</title><defs>
+ <filter id="diffusion" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="3.1"/></filter>
+ <linearGradient id="bar"><stop stop-color="#7cf2ff"/><stop offset=".48" stop-color="#77aaff"/><stop offset="1" stop-color="#f981ff"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#73c7ff"/><stop offset=".49" stop-color="#9dafff"/><stop offset="1" stop-color="#e48fff"/></linearGradient>
+ <linearGradient id="rainbow"><stop stop-color="#3788ff"/><stop offset=".3" stop-color="#23edd6"/><stop offset=".52" stop-color="#a6ed3e"/><stop offset=".66" stop-color="#ffbd40"/><stop offset=".85" stop-color="#ff5d85"/><stop offset="1" stop-color="#ef75ff"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#6b83fd" stop-opacity=".34"/><stop offset="1" stop-color="#7565ff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="cove" x2="0" y2="1"><stop stop-color="#131522"/><stop offset=".55" stop-color="#21233c"/><stop offset="1" stop-color="#5a68be"/></linearGradient>
+
+<linearGradient id="lift" x2="0" y2="1"><stop stop-color="#6271ed" stop-opacity="0"/><stop offset=".6" stop-color="#677bf8" stop-opacity=".03"/><stop offset="1" stop-color="#717cec" stop-opacity=".45"/></linearGradient></defs>
+<rect width="1180" height="554" fill="#08090e"/>
+<text x="46" y="49" font-size="23" font-weight="600">Gemini　/　展开铺光</text><text x="1130" y="49" fill="#a9b1cb" text-anchor="end" font-size="15">Windows   ·   v5.9.1</text>
+<g transform="translate(52 134)" id="主卡"><text y="-30" font-size="15">主卡片　·　780 ms 展开</text><g id="轮廓光"><rect width="280" height="188" rx="18" fill="#11131f"/>
+<rect width="280" height="188" rx="18" fill="url(#edge)" opacity=".14"/>
+<rect width="280" height="188" rx="18" fill="url(#lift)"/>
+<g filter="url(#diffusion)"><rect x="0" y="0" width="280" height="188" rx="18" stroke-width="4.0" stroke="url(#edge)" fill="none" opacity="0.440"/>
+<rect x="1.36" y="0.68" width="277.28" height="185.96" rx="18.544" stroke-width="5.0" stroke="url(#edge)" fill="none" opacity="0.362"/>
+<rect x="2.72" y="1.36" width="274.56" height="183.92" rx="19.088" stroke-width="6.0" stroke="url(#edge)" fill="none" opacity="0.298"/>
+<rect x="4.08" y="2.04" width="271.84" height="181.88" rx="19.632" stroke-width="7.0" stroke="url(#edge)" fill="none" opacity="0.246"/>
+<rect x="5.44" y="2.72" width="269.12" height="179.84" rx="20.176000000000002" stroke-width="8.0" stroke="url(#edge)" fill="none" opacity="0.202"/>
+<rect x="6.800000000000001" y="3.4000000000000004" width="266.4" height="177.8" rx="20.72" stroke-width="9.0" stroke="url(#edge)" fill="none" opacity="0.167"/>
+<rect x="8.16" y="4.08" width="263.68" height="175.76" rx="21.264" stroke-width="10.0" stroke="url(#edge)" fill="none" opacity="0.137"/>
+<rect x="9.520000000000001" y="4.760000000000001" width="260.96" height="173.72" rx="21.808" stroke-width="11.0" stroke="url(#edge)" fill="none" opacity="0.113"/>
+<rect x="10.88" y="5.44" width="258.24" height="171.68" rx="22.352" stroke-width="12.1" stroke="url(#edge)" fill="none" opacity="0.093"/>
+<rect x="12.24" y="6.12" width="255.52" height="169.64" rx="22.896" stroke-width="13.1" stroke="url(#edge)" fill="none" opacity="0.077"/>
+<rect x="13.600000000000001" y="6.800000000000001" width="252.8" height="167.6" rx="23.44" stroke-width="14.1" stroke="url(#edge)" fill="none" opacity="0.063"/>
+<rect x="14.96" y="7.48" width="250.07999999999998" height="165.56" rx="23.984" stroke-width="15.1" stroke="url(#edge)" fill="none" opacity="0.052"/>
+<rect x="16.32" y="8.16" width="247.36" height="163.52" rx="24.528" stroke-width="16.1" stroke="url(#edge)" fill="none" opacity="0.043"/>
+<rect x="17.68" y="8.84" width="244.64" height="161.48" rx="25.072" stroke-width="17.1" stroke="url(#edge)" fill="none" opacity="0.035"/>
+<rect x="19.040000000000003" y="9.520000000000001" width="241.92" height="159.44" rx="25.616" stroke-width="18.1" stroke="url(#edge)" fill="none" opacity="0.029"/>
+<rect x="20.400000000000002" y="10.200000000000001" width="239.2" height="157.4" rx="26.160000000000004" stroke-width="19.1" stroke="url(#edge)" fill="none" opacity="0.024"/>
+<rect x="21.76" y="10.88" width="236.48" height="155.36" rx="26.704" stroke-width="20.1" stroke="url(#edge)" fill="none" opacity="0.020"/>
+<rect x="23.12" y="11.56" width="233.76" height="153.32" rx="27.248" stroke-width="21.1" stroke="url(#edge)" fill="none" opacity="0.016"/>
+<rect x="24.48" y="12.24" width="231.04" height="151.28" rx="27.792" stroke-width="22.1" stroke="url(#edge)" fill="none" opacity="0.013"/>
+<rect x="25.840000000000003" y="12.920000000000002" width="228.32" height="149.24" rx="28.336000000000002" stroke-width="23.1" stroke="url(#edge)" fill="none" opacity="0.011"/>
+<rect x="27.200000000000003" y="13.600000000000001" width="225.6" height="147.2" rx="28.880000000000003" stroke-width="24.1" stroke="url(#edge)" fill="none" opacity="0.009"/>
+<rect x="28.560000000000002" y="14.280000000000001" width="222.88" height="145.16" rx="29.424" stroke-width="25.1" stroke="url(#edge)" fill="none" opacity="0.007"/>
+<rect x="29.92" y="14.96" width="220.16" height="143.12" rx="29.968000000000004" stroke-width="26.1" stroke="url(#edge)" fill="none" opacity="0.006"/>
+<rect x="31.28" y="15.64" width="217.44" height="141.07999999999998" rx="30.512" stroke-width="27.1" stroke="url(#edge)" fill="none" opacity="0.005"/>
+<rect x="32.64" y="16.32" width="214.72" height="139.04" rx="31.056" stroke-width="28.2" stroke="url(#edge)" fill="none" opacity="0.004"/></g>
+<rect width="280" height="188" rx="18" stroke="url(#edge)" fill="none"/></g><circle cx="21" cy="22" r="2.5" fill="#669eff"/><text x="32" y="26" font-size="11" fill="#ced3e6">工作中</text>
+<g id="操作" fill="none" stroke="#e5e5f3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(138 14) scale(.667)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5"/><path transform="translate(166 14) scale(.667)" d="M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12"/><path transform="translate(194 14) scale(.667)" d="M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/><path transform="translate(222 14) scale(.667)" d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/><path transform="translate(250 14) scale(.667)" d="M9 5l7 7-7 7"/></g>
+<text x="18" y="51" font-size="12" fill="#c7c8d2">距离下班</text><text x="18" y="90" font-family="Consolas" font-weight="bold" font-size="36">02:36:18</text>
+<rect x="18" y="102" width="244" height="4" rx="2" fill="#ffffff" opacity=".15"/><rect x="18" y="102" width="164" height="4" rx="2" fill="url(#bar)"/>
+<text x="18" y="125" fill="#d2d7eb">上班 09:00 · 预计下班 18:00</text>
+<text x="18" y="148">距晚休   2h36m</text><text x="18" y="171" fill="#d2d7eb">已工作 5h24m · 应勤 8h00m</text>
+<text y="230" fill="#a9b1cb">倒计时与进度条随卡面移动。</text><text y="254" fill="#a9b1cb">底边与两侧亮起，内晕向中央铺开。</text></g>
+<g transform="translate(394 134)" id="工资"><text y="-30" font-size="15">工资条　·　430 ms 增高</text><g id="轮廓光"><rect width="280" height="304" rx="18" fill="#11131f"/>
+<rect width="280" height="304" rx="18" fill="url(#edge)" opacity=".14"/>
+<rect width="280" height="304" rx="18" fill="url(#lift)"/>
+<g filter="url(#diffusion)"><rect x="0" y="0" width="280" height="304" rx="18" stroke-width="4.0" stroke="url(#edge)" fill="none" opacity="0.440"/>
+<rect x="1.36" y="0.68" width="277.28" height="301.96" rx="18.544" stroke-width="5.0" stroke="url(#edge)" fill="none" opacity="0.362"/>
+<rect x="2.72" y="1.36" width="274.56" height="299.92" rx="19.088" stroke-width="6.0" stroke="url(#edge)" fill="none" opacity="0.298"/>
+<rect x="4.08" y="2.04" width="271.84" height="297.88" rx="19.632" stroke-width="7.0" stroke="url(#edge)" fill="none" opacity="0.246"/>
+<rect x="5.44" y="2.72" width="269.12" height="295.84" rx="20.176000000000002" stroke-width="8.0" stroke="url(#edge)" fill="none" opacity="0.202"/>
+<rect x="6.800000000000001" y="3.4000000000000004" width="266.4" height="293.8" rx="20.72" stroke-width="9.0" stroke="url(#edge)" fill="none" opacity="0.167"/>
+<rect x="8.16" y="4.08" width="263.68" height="291.76" rx="21.264" stroke-width="10.0" stroke="url(#edge)" fill="none" opacity="0.137"/>
+<rect x="9.520000000000001" y="4.760000000000001" width="260.96" height="289.72" rx="21.808" stroke-width="11.0" stroke="url(#edge)" fill="none" opacity="0.113"/>
+<rect x="10.88" y="5.44" width="258.24" height="287.68" rx="22.352" stroke-width="12.1" stroke="url(#edge)" fill="none" opacity="0.093"/>
+<rect x="12.24" y="6.12" width="255.52" height="285.64" rx="22.896" stroke-width="13.1" stroke="url(#edge)" fill="none" opacity="0.077"/>
+<rect x="13.600000000000001" y="6.800000000000001" width="252.8" height="283.6" rx="23.44" stroke-width="14.1" stroke="url(#edge)" fill="none" opacity="0.063"/>
+<rect x="14.96" y="7.48" width="250.07999999999998" height="281.56" rx="23.984" stroke-width="15.1" stroke="url(#edge)" fill="none" opacity="0.052"/>
+<rect x="16.32" y="8.16" width="247.36" height="279.52" rx="24.528" stroke-width="16.1" stroke="url(#edge)" fill="none" opacity="0.043"/>
+<rect x="17.68" y="8.84" width="244.64" height="277.48" rx="25.072" stroke-width="17.1" stroke="url(#edge)" fill="none" opacity="0.035"/>
+<rect x="19.040000000000003" y="9.520000000000001" width="241.92" height="275.44" rx="25.616" stroke-width="18.1" stroke="url(#edge)" fill="none" opacity="0.029"/>
+<rect x="20.400000000000002" y="10.200000000000001" width="239.2" height="273.4" rx="26.160000000000004" stroke-width="19.1" stroke="url(#edge)" fill="none" opacity="0.024"/>
+<rect x="21.76" y="10.88" width="236.48" height="271.36" rx="26.704" stroke-width="20.1" stroke="url(#edge)" fill="none" opacity="0.020"/>
+<rect x="23.12" y="11.56" width="233.76" height="269.32" rx="27.248" stroke-width="21.1" stroke="url(#edge)" fill="none" opacity="0.016"/>
+<rect x="24.48" y="12.24" width="231.04" height="267.28" rx="27.792" stroke-width="22.1" stroke="url(#edge)" fill="none" opacity="0.013"/>
+<rect x="25.840000000000003" y="12.920000000000002" width="228.32" height="265.24" rx="28.336000000000002" stroke-width="23.1" stroke="url(#edge)" fill="none" opacity="0.011"/>
+<rect x="27.200000000000003" y="13.600000000000001" width="225.6" height="263.2" rx="28.880000000000003" stroke-width="24.1" stroke="url(#edge)" fill="none" opacity="0.009"/>
+<rect x="28.560000000000002" y="14.280000000000001" width="222.88" height="261.15999999999997" rx="29.424" stroke-width="25.1" stroke="url(#edge)" fill="none" opacity="0.007"/>
+<rect x="29.92" y="14.96" width="220.16" height="259.12" rx="29.968000000000004" stroke-width="26.1" stroke="url(#edge)" fill="none" opacity="0.006"/>
+<rect x="31.28" y="15.64" width="217.44" height="257.08" rx="30.512" stroke-width="27.1" stroke="url(#edge)" fill="none" opacity="0.005"/>
+<rect x="32.64" y="16.32" width="214.72" height="255.04" rx="31.056" stroke-width="28.2" stroke="url(#edge)" fill="none" opacity="0.004"/></g>
+<rect width="280" height="304" rx="18" stroke="url(#edge)" fill="none"/></g><circle cx="21" cy="22" r="2.5" fill="#669eff"/><text x="32" y="26" font-size="11" fill="#ced3e6">工作中</text>
+<g id="操作" fill="none" stroke="#e5e5f3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(138 14) scale(.667)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5"/><path transform="translate(166 14) scale(.667)" d="M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12"/><path transform="translate(194 14) scale(.667)" d="M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/><path transform="translate(222 14) scale(.667)" d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/><path transform="translate(250 14) scale(.667)" d="M9 5l7 7-7 7"/></g>
+<text x="18" y="51" font-size="12" fill="#c7c8d2">距离下班</text><text x="18" y="90" font-family="Consolas" font-weight="bold" font-size="36">02:36:18</text>
+<rect x="18" y="102" width="244" height="4" rx="2" fill="#ffffff" opacity=".15"/><rect x="18" y="102" width="164" height="4" rx="2" fill="url(#bar)"/>
+<text x="18" y="125" fill="#d2d7eb">上班 09:00 · 预计下班 18:00</text>
+<text x="18" y="148">距晚休   2h36m</text><text x="18" y="171" fill="#d2d7eb">已工作 5h24m · 应勤 8h00m</text>
+<path d="M18 188H262M18 256H262" stroke="white" opacity=".13"/>
+<text x="18" y="208" fill="#d1d6ec">今日收入</text><text x="87" y="208" fill="#63ecc9">● 实时</text><text x="263" y="208" fill="#d1d6ec" text-anchor="end">单击收起</text>
+<text x="18" y="245" font-family="Consolas" font-size="25" font-weight="600"><tspan fill="#aacaff">¥ 368</tspan>.758</text><text x="18" y="274" font-size="10">本月收入</text><text x="262" y="274" text-anchor="end" font-size="10">发薪日 01/15</text>
+<text x="18" y="291">¥6,456.108</text><text x="262" y="291" text-anchor="end">29 天后</text></g>
+<g transform="translate(732 134)" id="小纸条"><text y="-30" font-size="15">小纸条　·　300 ms 滑入</text><g id="轮廓光"><rect width="392" height="124" rx="18" fill="#11131f"/>
+<rect width="392" height="124" rx="18" fill="url(#edge)" opacity=".14"/>
+<rect width="392" height="124" rx="18" fill="url(#lift)"/>
+<g filter="url(#diffusion)"><rect x="0" y="0" width="392" height="124" rx="18" stroke-width="4.0" stroke="url(#edge)" fill="none" opacity="0.440"/>
+<rect x="1.36" y="0.68" width="389.28" height="121.96" rx="18.544" stroke-width="5.0" stroke="url(#edge)" fill="none" opacity="0.362"/>
+<rect x="2.72" y="1.36" width="386.56" height="119.92" rx="19.088" stroke-width="6.0" stroke="url(#edge)" fill="none" opacity="0.298"/>
+<rect x="4.08" y="2.04" width="383.84" height="117.88" rx="19.632" stroke-width="7.0" stroke="url(#edge)" fill="none" opacity="0.246"/>
+<rect x="5.44" y="2.72" width="381.12" height="115.84" rx="20.176000000000002" stroke-width="8.0" stroke="url(#edge)" fill="none" opacity="0.202"/>
+<rect x="6.800000000000001" y="3.4000000000000004" width="378.4" height="113.8" rx="20.72" stroke-width="9.0" stroke="url(#edge)" fill="none" opacity="0.167"/>
+<rect x="8.16" y="4.08" width="375.68" height="111.76" rx="21.264" stroke-width="10.0" stroke="url(#edge)" fill="none" opacity="0.137"/>
+<rect x="9.520000000000001" y="4.760000000000001" width="372.96" height="109.72" rx="21.808" stroke-width="11.0" stroke="url(#edge)" fill="none" opacity="0.113"/>
+<rect x="10.88" y="5.44" width="370.24" height="107.68" rx="22.352" stroke-width="12.1" stroke="url(#edge)" fill="none" opacity="0.093"/>
+<rect x="12.24" y="6.12" width="367.52" height="105.64" rx="22.896" stroke-width="13.1" stroke="url(#edge)" fill="none" opacity="0.077"/>
+<rect x="13.600000000000001" y="6.800000000000001" width="364.8" height="103.6" rx="23.44" stroke-width="14.1" stroke="url(#edge)" fill="none" opacity="0.063"/>
+<rect x="14.96" y="7.48" width="362.08" height="101.56" rx="23.984" stroke-width="15.1" stroke="url(#edge)" fill="none" opacity="0.052"/>
+<rect x="16.32" y="8.16" width="359.36" height="99.52" rx="24.528" stroke-width="16.1" stroke="url(#edge)" fill="none" opacity="0.043"/>
+<rect x="17.68" y="8.84" width="356.64" height="97.48" rx="25.072" stroke-width="17.1" stroke="url(#edge)" fill="none" opacity="0.035"/>
+<rect x="19.040000000000003" y="9.520000000000001" width="353.92" height="95.44" rx="25.616" stroke-width="18.1" stroke="url(#edge)" fill="none" opacity="0.029"/>
+<rect x="20.400000000000002" y="10.200000000000001" width="351.2" height="93.4" rx="26.160000000000004" stroke-width="19.1" stroke="url(#edge)" fill="none" opacity="0.024"/>
+<rect x="21.76" y="10.88" width="348.48" height="91.36" rx="26.704" stroke-width="20.1" stroke="url(#edge)" fill="none" opacity="0.020"/>
+<rect x="23.12" y="11.56" width="345.76" height="89.32" rx="27.248" stroke-width="21.1" stroke="url(#edge)" fill="none" opacity="0.016"/>
+<rect x="24.48" y="12.24" width="343.04" height="87.28" rx="27.792" stroke-width="22.1" stroke="url(#edge)" fill="none" opacity="0.013"/>
+<rect x="25.840000000000003" y="12.920000000000002" width="340.32" height="85.24" rx="28.336000000000002" stroke-width="23.1" stroke="url(#edge)" fill="none" opacity="0.011"/>
+<rect x="27.200000000000003" y="13.600000000000001" width="337.6" height="83.19999999999999" rx="28.880000000000003" stroke-width="24.1" stroke="url(#edge)" fill="none" opacity="0.009"/>
+<rect x="28.560000000000002" y="14.280000000000001" width="334.88" height="81.16" rx="29.424" stroke-width="25.1" stroke="url(#edge)" fill="none" opacity="0.007"/>
+<rect x="29.92" y="14.96" width="332.15999999999997" height="79.12" rx="29.968000000000004" stroke-width="26.1" stroke="url(#edge)" fill="none" opacity="0.006"/>
+<rect x="31.28" y="15.64" width="329.44" height="77.08" rx="30.512" stroke-width="27.1" stroke="url(#edge)" fill="none" opacity="0.005"/>
+<rect x="32.64" y="16.32" width="326.72" height="75.03999999999999" rx="31.056" stroke-width="28.2" stroke="url(#edge)" fill="none" opacity="0.004"/></g>
+<rect width="392" height="124" rx="18" stroke="url(#edge)" fill="none"/></g>
+<path transform="translate(17 16) scale(.8)" d="M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5" stroke="#83acff" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<text x="48" y="33" font-size="14">小纸条</text><text x="48" y="46" font-size="9">我的 ID  48372</text>
+<g fill="#ffffff" fill-opacity=".08" stroke="#98adfc" stroke-opacity=".42"><rect x="178" y="16" width="94" height="28" rx="14"/><rect x="280" y="16" width="96" height="28" rx="14"/><rect x="16" y="56" width="86" height="29" rx="15"/><rect x="110" y="56" width="86" height="29" rx="15"/></g>
+<text x="203" y="34">＋ 昵称</text><text x="293" y="34">＋ 新建对话</text><text x="40" y="75">大字报</text><text x="141" y="75">测试</text>
+<text x="16" y="108" font-size="10">点一个对话，看最后一条小纸条</text>
+<g fill="#a9b1cb"><text y="171">从靠近主卡的一侧起光，左右停靠方向互为镜像。</text><text y="197">进入聊天或历史记录时，面板增高 320 ms。</text><text y="223">从底边重新铺光，深度随高度变化。</text></g></g>
+<path d="M52 481H1124" stroke="url(#bar)" stroke-width="2"/>
+<text x="52" y="517" fill="#bdc4db" font-size="14">0.00 s  起光　　　1.22 s  达到最大深度　　　1.27–2.69 s  回落至常驻内晕</text>
+<text x="1124" y="517" fill="#bdc4db" text-anchor="end" font-size="14">减少动态效果　/　仅保留静态内晕</text></svg>

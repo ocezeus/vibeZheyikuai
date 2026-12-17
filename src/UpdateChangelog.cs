@@ -49,6 +49,14 @@ namespace WorkCountdown
         {
             var list = new List<ChangelogEntry>();
 
+            list.Add(new ChangelogEntry("5.9.1", "2026-12-17", "Gemini 展开光效",
+                "主卡、工资条和小纸条展开时，光从边缘铺到卡片中央，再慢慢回落。",
+                new string[] {
+                    "倒计时和进度条随主卡一起展开，工资条从下沿和两侧起光",
+                    "小纸条从靠近主卡的一侧起光，打开聊天和历史记录时沿新边缘再次铺开",
+                    "沿用深浅色和自选光色，开启减少动态效果时保留静态内晕"
+                }));
+
             list.Add(new ChangelogEntry("5.9.0", "2026-12-16", "新增 Gemini 外观",
                 "在设置的外观页选择 Gemini，保存后生效。",
                 new string[] {

@@ -194,7 +194,7 @@ namespace WorkCountdown
         private void Step()
         {
             if (owner == null || owner.IsDisposed) { CloseNow(); return; }
-            if (!owner.Visible || (owner.GeminiActive && !owner.GeminiMini))
+            if (!owner.Visible || (owner.GeminiActive && !owner.GeminiOuter))
             {
                 if (Visible) Hide();
                 return;
@@ -278,6 +278,12 @@ namespace WorkCountdown
                 {
                     g.Clear(Color.Transparent);
                     if (owner.GeminiMini) owner.Gemini.PaintOutside(g, pad);
+                    else if (owner.GeminiOuter && Width>2*pad && Height>2*pad)
+                    {
+                        var bounds=new Rectangle(pad,pad,Width-2*pad,Height-2*pad);
+                        using (var path=RoundPath(bounds,CardRadius))
+                            owner.Gemini.PaintBloomOutside(g,path,bounds,scale,owner.GeminiUi);
+                    }
                 }
                 return;
             }

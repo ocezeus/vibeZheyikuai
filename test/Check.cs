@@ -5388,9 +5388,70 @@ class Check
             }
         }
 
+        CheckGeminiBloom();
         CheckKuizeiSkin();
         Console.WriteLine(fail == 0 ? ("ALL PASS  (" + pass + " checks)") : ("FAILED  " + fail + " of " + (pass + fail)));
         return fail == 0 ? 0 : 1;
+    }
+
+    static void CheckGeminiBloom()
+    {
+        double now = 0;
+        var ui = new UiSettings { gemini=true, geminiDual=true, reducedMotion=false };
+        if (SystemInformation.HighContrast)
+        {
+            Ok("高对比度下不播放 Gemini 扩散", !GeminiSkin.Animated(ui), "高对比度");
+            return;
+        }
+        foreach (var size in new Size[] { new Size(280,188), new Size(280,304), new Size(392,124),
+                                          new Size(392,316), new Size(470,546) })
+        using (var painter = new GeminiPainter(delegate { return now; }))
+        using (var bmp = new Bitmap(size.Width,size.Height))
+        using (var g = Graphics.FromImage(bmp))
+        using (var outline = Ui.RoundPath(new Rectangle(Point.Empty,size),18))
+        {
+            Action<double> draw = delegate(double at)
+            {
+                now=at;
+                g.Clear(Color.Transparent);
+                painter.Paint(g,outline,size,1,ui,false,1,false);
+            };
+            Func<int,int> energy = delegate(int x)
+            {
+                var c=bmp.GetPixel(x,size.Height/2);
+                return c.R+c.G+c.B;
+            };
+            int center=size.Width/2;
+            now=0;
+            painter.Ignite();
+            draw(.04);
+            int before=energy(center);
+            draw(1.19);
+            int peak=energy(center);
+            draw(2.8);
+            int after=energy(center);
+            Ok("Gemini 由边缘铺到中央再回落 "+size, peak>before+35 && peak>after+35 && !painter.Blooming,
+                before+" / "+peak+" / "+after);
+            if (size.Width>=392)
+            {
+                foreach (int direction in new int[]{1,-1})
+                {
+                    now=0;
+                    painter.Ignite(direction);
+                    draw(.29);
+                    int left=energy(4),right=energy(size.Width-5);
+                    Ok("纸条从邻接边起光 "+size+" 方向 "+direction, direction*(left-right)>30, left+"/"+right);
+                }
+            }
+            ui.geminiLight=true;
+            now=0;
+            painter.Ignite();
+            draw(1.19);
+            int light=energy(center);
+            draw(2.8);
+            Ok("浅色铺光覆盖卡心 "+size, energy(center)>light+20, light+"/"+energy(center));
+            ui.geminiLight=false;
+        }
     }
 
     static void CheckKuizeiSkin()
@@ -5415,13 +5476,13 @@ class Check
             using (var g = Graphics.FromImage(bitmap))
             using (var outline = Ui.RoundPath(new Rectangle(0,0,280,188),18))
             {
-                painter.Paint(g,outline,bitmap.Size,1,gm.ui,false,1,false,false);
+                painter.Paint(g,outline,bitmap.Size,1,gm.ui,false,1,false);
                 int edge=bitmap.GetPixel(140,186).R;
                 int inside=bitmap.GetPixel(140,172).R;
                 int center=bitmap.GetPixel(140,94).R;
                 Ok("Gemini 静态单色光由底边向内衰减", edge<inside && inside<center, edge+"/"+inside+"/"+center);
-                painter.Ignite(.78,0);
-                painter.Paint(g,outline,bitmap.Size,1,gm.ui,false,1,false,false);
+                painter.Ignite();
+                painter.Paint(g,outline,bitmap.Size,1,gm.ui,false,1,false);
                 Ok("Gemini 减少动态时跳过工资扩散", bitmap.GetPixel(140,186).R==edge, edge.ToString());
             }
             var choose = (RadioButton)Get(dialog, "rbSkinKuizei");

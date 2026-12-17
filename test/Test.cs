@@ -87,6 +87,19 @@ internal static class Test
         double fast = GeminiPainter.Arrival(1 - left) - GeminiPainter.Arrival(1 - left - arc);
         Check("Gemini 左上/右上圆角时长 ms", Math.Round(slow * 3000) + "/" + Math.Round(fast * 3000), "793/213");
         Check("Gemini 每圈秒数", Math.Round(GeminiPainter.Arrival(2) * 3).ToString(), "6");
+        double previous=0;
+        bool forward=true;
+        for (int i=1;i<=122;i++)
+        {
+            double p=GeminiPainter.Travel(i*.01);
+            if (p<=previous || p>1.000001) forward=false;
+            previous=p;
+        }
+        Check("Gemini 1220 ms 连续前进", (forward && Math.Abs(previous-1)<.000001).ToString(), "True");
+        double fast1=GeminiPainter.Travel(.36)-GeminiPainter.Travel(.24);
+        double valley=GeminiPainter.Travel(.63)-GeminiPainter.Travel(.51);
+        double fast2=GeminiPainter.Travel(.91)-GeminiPainter.Travel(.79);
+        Check("Gemini 亮带先后两次加速", (fast1>valley && fast2>valley).ToString(), "True");
     }
 
     private static void Main()

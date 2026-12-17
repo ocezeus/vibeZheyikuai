@@ -457,7 +457,7 @@ namespace WorkCountdown
         {
             base.OnShown(e);
             openedAt = Environment.TickCount;
-            gemini.Ignite(.96, toRight ? 1 : -1);
+            gemini.Ignite(toRight ? 1 : -1);
             stateAt = openedAt;
             MarkSelectedRead();
             // 面板开着的过程中收滚轮：鼠标滚轮消息只发给焦点窗口，面板不一定拿到焦点，
@@ -587,7 +587,8 @@ namespace WorkCountdown
             float target = S(PanelHDip);
             if (Math.Abs(target - heightNow) > 1)
             {
-                if (target > heightNow) gemini.Ignite(.84, 0);
+                if (target > heightNow) gemini.Ignite();
+                else gemini.Settle();
                 heightFrom = heightNow;
                 heightTo = target;
                 heightAnimAt = Environment.TickCount;
@@ -1508,7 +1509,7 @@ namespace WorkCountdown
                     if (silk != null) PaintSilkBand(g, path, w, alpha);
                 }
 
-                DrawHeader(g, alpha);
+                if (state != PanelState.Add || !GeminiSkin.On(appearance)) DrawHeader(g, alpha);
                 if (state == PanelState.Add) DrawAddSheet(g, alpha);
                 else
                 {
@@ -1535,7 +1536,7 @@ namespace WorkCountdown
         {
             if (GeminiSkin.On(appearance))
             {
-                gemini.Paint(g, path, r.Size, scale, appearance, false, a, true, false);
+                gemini.Paint(g, path, r.Size, scale, appearance, false, a, false);
                 return;
             }
             if (glass)
@@ -2313,7 +2314,7 @@ namespace WorkCountdown
             int h = (int)heightNow;
             using (var path = RoundPath(new Rectangle(0, 0, w, h), NoteRadius))
             {
-                PaintPanelBackdrop(g, path, new Rectangle(0, 0, w, Math.Max(1, h)), a);
+                if (!GeminiSkin.On(appearance)) PaintPanelBackdrop(g, path, new Rectangle(0, 0, w, Math.Max(1, h)), a);
                 if (SilkStyle) PaintSilkBand(g, path, w, a, 40);
             }
             if (SilkStyle)

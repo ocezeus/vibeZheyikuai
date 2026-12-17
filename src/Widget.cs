@@ -170,8 +170,10 @@ namespace WorkCountdown
         private double sprayPhase, lastSprayTime, sprayProgress, sprayOpacity;
 
         internal readonly GeminiPainter Gemini = new GeminiPainter();
+        internal UiSettings GeminiUi { get { return settings.ui; } }
         internal bool GeminiActive { get { return GeminiSkin.On(settings.ui); } }
         internal bool GeminiMini { get { return collapsed && !animating && !screenReminder; } }
+        internal bool GeminiOuter { get { return !screenReminder && (GeminiMini || Gemini.Blooming); } }
 
         internal void DrawOuterSpray(Graphics g, int pad)
         {
@@ -1579,7 +1581,7 @@ namespace WorkCountdown
         {
             theme = SilkSkin.ThemeFor(next.ui);
             flowT.Interval = KuizeiSkin.Animated(next.ui) || GeminiSkin.Animated(next.ui) ? 32 : 55;
-            if (GeminiSkin.On(next.ui)) Gemini.Ignite(.88, 0);
+            if (GeminiSkin.On(next.ui)) Gemini.Ignite();
             else Gemini.Dispose();
             if (BackColor != theme.bgBottom) BackColor = theme.bgBottom;
             frameAlpha = (byte)Math.Round(255 * Math.Max(0.3, Math.Min(1.0, next.ui.opacity / 100.0)));
@@ -1716,7 +1718,7 @@ namespace WorkCountdown
 
         private void StartAnim(bool collapse)
         {
-            StartAnim(collapse, AnimMs);
+            StartAnim(collapse, !collapse && GeminiSkin.Animated(settings.ui) ? GeminiPainter.OpenMs : AnimMs);
         }
 
         /// <summary>带时长的展开/收起：警戒带那一路按 HTML 预览的节奏走（展开 0.9s、收回 0.7s）。</summary>
@@ -1728,7 +1730,11 @@ namespace WorkCountdown
             animating = true;
             animDuration = Math.Max(60, duration);
             animFromW = Width; animFromH = Height; animFromX = Left;
-            if (GeminiActive) Gemini.Ignite(.88, 0);
+            if (GeminiActive)
+            {
+                if (collapse) Gemini.Settle();
+                else Gemini.Ignite();
+            }
             animToW = collapse ? S(DesignCollapsedW) : S(DesignExpandedW);
             animToH = collapse ? S(DesignCollapsedH) : ExpandedH;
             animToX = settings.ui.edge == "free" ? Left : DockedX(animToW);
@@ -1764,7 +1770,8 @@ namespace WorkCountdown
             }
             int elapsed = Environment.TickCount - animStart;
             double t = Math.Min(1.0, Math.Max(0.0, elapsed / (double)animDuration));
-            double e = 1 - Math.Pow(1 - t, 3);
+            double e = GeminiActive && expandAnim && animDuration == GeminiPainter.OpenMs
+                ? GeminiPainter.Expand(t) : 1 - Math.Pow(1 - t, 3);
             int w = (int)Math.Round(animFromW + (animToW - animFromW) * e);
             int h = (int)Math.Round(animFromH + (animToH - animFromH) * e);
             int x = (int)Math.Round(animFromX + (animToX - animFromX) * e);
@@ -1779,6 +1786,8 @@ namespace WorkCountdown
                 Invalidate();
                 if (!collapsed) ResetAutoCollapse();
                 if (expandAnim && Environment.TickCount - expandStart <= StaggerTotalMs) return;
+                expandAnim = false;
+                if (GeminiActive && collapsed) Gemini.Ignite();
                 animT.Stop();
             }
         }
@@ -1829,7 +1838,11 @@ namespace WorkCountdown
             if (screenReminder) return;
             if (animating) FinishAnimNow();
             int baseH = S(CardHeightDip(ShowLunchRow));
-            if (open && GeminiActive) Gemini.Ignite(.78, 0);
+            if (GeminiActive)
+            {
+                if (open) Gemini.Ignite();
+                else Gemini.Settle();
+            }
             if (open) salaryOpen = true;
             int toH = open ? baseH + S(SalaryPanelDip) : baseH;
             salaryAnimating = true;
@@ -2117,7 +2130,7 @@ namespace WorkCountdown
             {
                 bool painted = GeminiActive;
                 if (painted)
-                    Gemini.Paint(g, path, ClientSize, (float)scale, settings.ui, GeminiMini, 1, false, false);
+                    Gemini.Paint(g, path, ClientSize, (float)scale, settings.ui, GeminiMini, 1, false);
                 if (silk != null)
                     painted = SilkSkin.PaintSurface(g, path, new Rectangle(0, 0, Width, Height), silk, (float)scale, true);
                 if (!painted)
@@ -2681,8 +2694,16 @@ namespace WorkCountdown
             // 展开时：先出时间和进度条（主视觉），其余行按顺序一行一行错峰浮上来，
             // 同一行里的几个元素共用一条时间线，所以是整行一起出现。
             double flow = expandAnim ? Math.Max(0, Environment.TickCount - expandStart) : 100000;
+            bool opening = GeminiActive && animating && expandAnim && animDuration == GeminiPainter.OpenMs;
+            double grow = opening ? Clamp01((Height-S(DesignCollapsedH))/(double)Math.Max(1,animToH-S(DesignCollapsedH))) : 1;
             double[] p = new double[6];
             for (int i = 0; i < p.Length; i++) p[i] = Clamp01((flow + 40 - i * StaggerGapMs) / 190.0);
+            if (opening)
+            {
+                p[0]=p[1]=1;
+                p[2]=Clamp01((grow-.78)/.2);
+                for (int i=3;i<p.Length;i++) p[i]=Clamp01((grow-.64-.09*(i-3))/.16);
+            }
             double pFocal = p[0];
             barAlpha = pFocal;
 
@@ -2714,7 +2735,7 @@ namespace WorkCountdown
 
             // 2. 说明行
             {
-                double a = p[2]; int dy = (int)Math.Round((1 - a) * S(6));
+                double a = p[2]; int dy = opening ? 0 : (int)Math.Round((1 - a) * S(6));
                 Line(g,status.bigLabel,fontSmall,muted,new RectangleF(pad,y+dy,w,S(LineDip)),a,false);
                 y+=S(LineDip)+gap;
             }
@@ -2723,10 +2744,24 @@ namespace WorkCountdown
             {
                 int dy = (int)Math.Round((1 - pFocal) * S(8));
                 Font basis=status.bigIsClock?fontBig:fontBigText;
-                Font fit=FitFont(g,status.big,basis,w);
-                // 云母 / 仪表 / 霓虹：数字带发光；默认皮肤还是原来的 Line
-                LineNumber(g,status.big,fit,new RectangleF(pad-S(2),y+dy,w+S(2),S(BigDip)),pFocal,false);
-                if(fit!=basis) fit.Dispose();
+                if (opening)
+                {
+                    Font small=status.bigIsClock?fontCollapsedNum:fontCollapsedText;
+                    var saved=g.Save();
+                    float factor=(float)(small.Size/basis.Size+(1-small.Size/basis.Size)*grow);
+                    g.TranslateTransform(pad-S(2), (float)(S(40.5f)+(y+S(BigDip)*.5-S(40.5f))*grow));
+                    g.ScaleTransform(factor,factor);
+                    Font fit=FitFont(g,status.big,basis,w/factor);
+                    LineNumber(g,status.big,fit,new RectangleF(0,-S(BigDip)*.5f,w/factor,S(BigDip)),1,false);
+                    if (fit!=basis) fit.Dispose();
+                    g.Restore(saved);
+                }
+                else
+                {
+                    Font fit=FitFont(g,status.big,basis,w);
+                    LineNumber(g,status.big,fit,new RectangleF(pad-S(2),y+dy,w+S(2),S(BigDip)),pFocal,false);
+                    if(fit!=basis) fit.Dispose();
+                }
                 y+=S(BigDip)+gap;
             }
 
@@ -2735,7 +2770,8 @@ namespace WorkCountdown
                 int dy = (int)Math.Round((1 - pFocal) * S(8));
                 var saved = g.Save();
                 g.TranslateTransform(0, dy);
-                DrawProgress(g,pad,y,Width-pad*2,S(BarDip),true);
+                int barY=opening ? (int)Math.Round(S(59)+(y-S(59))*grow) : y;
+                DrawProgress(g,pad,barY,Width-pad*2,S(BarDip),true);
                 g.Restore(saved);
                 y+=S(BarDip)+gap;
             }

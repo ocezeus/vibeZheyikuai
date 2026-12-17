@@ -46,6 +46,8 @@
 
 | 版本 | 设计交付 |
 | --- | --- |
+| v5.9.1 · Gemini 展开铺光 · 2026-12-17 | [桌面三种卡片分层画板](../design/gemini-bloom-desktop.svg) · [展开关键帧](../design/gemini-bloom.svg) · [HTML 动效参考](../design/gemini-bloom.html)。[项目 Figma 文件](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ)的 Starter 调用额度已满，未能写入线上画板。 |
+| Gemini 展开铺光 HTML · 2026-12-17 | [动画预览](../design/gemini-bloom.html) · [单次循环](../design/gemini-bloom.mp4) · [可导入的分层关键帧](../design/gemini-bloom.svg)。已读取[项目 Figma 文件](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ)，写入时 Starter 调用额度已满，本次暂无线上画板。 |
 | v5.9.0 · Gemini 桌面外观 · 2026-12-16 | [设置与控件分层稿](../design/gemini-settings.svg) · [悬浮卡与速度曲线](../design/toolbox-light.svg) · [动效样机](../design/toolbox-light.html)。[项目 Figma 文件](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ)的 Starter 接口额度已满，网页未登录，本版暂无线上画板链接。 |
 | 内缘晕染与左上角减速 HTML 第八稿 · 2026-12-16 | [交互预览](../design/toolbox-light.html) · [24 秒动效演示](../design/toolbox-light.mp4) · [分层稿与速度曲线](../design/toolbox-light.svg) · [展开截图](../design/toolbox-light.png)。Figma Starter 工具额度已满，未创建本稿画板，暂缺画板链接。参数见下方「流光悬浮卡」。 |
 | 光带起伏与变速 HTML 第七稿 · 2026-12-16 | 已由第八稿替换。光带从旧轮廓出发，经过两次提速后贴合新边。主卡 880 ms、工资 780 ms、纸条侧向 960 ms、增高 840 ms。减少动态效果时直接展示终态。 |
@@ -62,6 +64,12 @@
 | v5.6.0 | [桌面标准、七个设置页与桌面状态稿](https://www.figma.com/design/ooQzNN7OM1eQSvIDn0J2uZ) |
 
 ### 流光悬浮卡
+
+**v5.9.1 桌面展开动效**　点击即从当前圆角轮廓起光，省去循环样机的等待段。主卡从 224 × 68 展开到 280 × 188 DIP（有午休行时），历时 780 ms，数字和进度条随尺寸变化。工资条从主卡下沿向下增加 116 DIP，历时 430 ms。小纸条从邻接主卡的一侧向对边铺光，左右停靠时互为镜像，滑入 300 ms。抽屉或双栏面板增高时，从下沿重新向上铺光，尺寸过渡 320 ms。
+
+三者都从各自动作开始独立计时，扩散先快后缓再提速。1.22 秒达到最大深度，1.27 秒开始减弱，2.69 秒回到缓慢变化的边缘内光。主卡及工资条展开时同步向外散射，收起不重复触发。减少动态效果或高对比度时沿用原有控件开合时长，跳过光效扩散与外晕，直接绘制静态内光。
+
+**12 月 17 日独立动效预览**　[Gemini 展开铺光](../design/gemini-bloom.html) 每轮 5.60 秒。小卡为 224 × 68，圆角 14。0.58 秒彩光转为轮廓光，0.88 秒起用 780 ms 展开到 280 × 188，圆角 18。贴边光跟随四边移动，内晕从底边和两侧平推，两度提速，2.10 秒到达最大扩散深度，3.57 秒回落到稳定内晕。4.55 秒开始收起，600 ms 后恢复小卡尺寸，5.51 秒恢复彩光。减少动态时停在 3.90 秒，单击卡片直接切换起止状态，主动播放可查看完整动效。此演示独立于 v5.9.0 桌面程序。
 
 v5.9.0 将第八稿接入 Windows 桌面。设置的第四个皮肤选项为 Gemini。原版、绢本、亏贼及其配置保留。Gemini 默认深色、蓝紫双色，A 为主色，单色模式停用 B，色值保留。胶囊菜单提供深色、浅色两个色卡。点击设置的「保存」后切换，取消时丢弃草稿。
 

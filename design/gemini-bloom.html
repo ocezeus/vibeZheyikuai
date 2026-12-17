@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Gemini · 卡片展开</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#08090e;--ink:#fafaff;--sub:#aaaeba;--panel:#16171ee8;--stroke:#ffffff19;--hover:#ffffff12;--track:#ffffff28;--c1:77,151,255;--c2:209,94,255}
+:root.day{color-scheme:light;--bg:#f2f4fa;--ink:#161c2f;--sub:#596075;--panel:#ffffffec;--stroke:#2134511c;--hover:#4056810f;--track:#16234628}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none}
+button,input{color:inherit;font:inherit}
+button{display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid #8ab4ff;outline-offset:4px}
+svg{display:block;flex:none;pointer-events:none}
+header,.brand,.options,.palette,.transport,.rate{display:flex;align-items:center}
+header{position:fixed;inset:0 0 auto;padding:clamp(20px,4vh,44px) clamp(20px,4vw,65px);justify-content:space-between;z-index:3}
+.brand{gap:10px;font-size:23px;letter-spacing:-.8px;font-weight:550}
+.brand span{font-size:14px;font-weight:400;letter-spacing:1px;color:var(--sub);padding-left:17px;border-left:1px solid var(--stroke);margin-left:7px;line-height:18px}
+.options{gap:18px}
+.palette{gap:10px}
+.palette button{width:32px;height:32px;border-radius:50%;position:relative}
+.palette button i{width:21px;height:21px;border-radius:50%;background:linear-gradient(132deg,var(--a) 18%,var(--b) 85%);box-shadow:inset 0 1px 2px #fff5,inset 0 -1px 1px #0002}
+.palette button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.palette button:hover i{transform:scale(1.12)}
+.divider{height:19px;width:1px;background:var(--stroke)}
+.round{height:38px;width:38px;border-radius:50%}
+.round:hover,.rate:hover{background:var(--hover)}
+main{position:fixed;inset:0;display:grid;place-items:center;isolation:isolate}
+#scene{width:280px;height:188px;position:absolute;top:calc(50% - 4px);left:50%;transform:translate(-50%,-50%) scale(var(--zoom,1));transform-origin:center}
+#air{position:absolute;inset:-200px -245px;pointer-events:none;background:radial-gradient(ellipse 31% 39% at 38% 56%,rgba(var(--c1),.24),transparent),radial-gradient(ellipse 32% 38% at 62% 60%,rgba(var(--c2),.22),transparent);z-index:-2}
+#card{position:absolute;isolation:isolate;display:block;text-align:left;cursor:pointer;outline-offset:6px;box-shadow:0 14px 38px #0003}
+.day #card{box-shadow:0 12px 30px #39476d14}
+#field{position:absolute;inset:-34px;z-index:-1;pointer-events:none}
+#face{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+#face>span{position:absolute;white-space:nowrap;line-height:1}
+#status,#icons{display:flex;align-items:center}
+#status{gap:6px;font-size:10px;height:16px;font-weight:500;letter-spacing:.3px}
+#status:before{content:"";width:5px;height:5px;background:#61e5b8;border-radius:50%;box-shadow:0 0 6px #4dffd249}
+.day #status:before{background:#12936c}
+#icons{top:12px;right:13px;gap:10px;opacity:.84;height:20px}
+#end{right:14px;top:12px;font-size:10px;color:inherit;opacity:.7}
+#label{font-size:11px;letter-spacing:.3px}
+#clock{font-family:"Segoe UI Variable Display","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.037em;font-weight:550;line-height:1.07}
+#progress{background:#ffffff26;border-radius:9px;overflow:hidden}
+.day #progress{background:#26395022}
+#progress i{display:block;height:100%;width:67.44%;border-radius:inherit;background:linear-gradient(90deg,#80cdff 0%,rgb(var(--c1)) 24%,rgb(var(--c2)) 100%);filter:brightness(1.24)}
+.day #progress i{filter:saturate(1.25) brightness(.8)}
+#stats{top:119px;left:18px;right:18px;display:flex;justify-content:space-between}
+#stats span{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:550;font-variant-numeric:tabular-nums}
+#stats small{font-size:9.6px;letter-spacing:.1px;font-weight:400;opacity:.78}
+#stats span:last-child{text-align:right}
+#stats span:nth-child(2){text-align:center}
+#stats span+span:before{content:"";width:1px;height:22px;position:absolute;top:5px;background:currentColor;opacity:.14;margin-left:-28px}
+.transport{position:fixed;left:50%;bottom:clamp(22px,6vh,72px);transform:translateX(-50%);padding:8px 12px 8px 9px;gap:8px;border-radius:40px;background:var(--panel);border:1px solid var(--stroke);box-shadow:0 6px 30px #0001;max-width:calc(100vw - 26px)}
+.transport button{flex-shrink:0}
+#toggle{background:var(--ink);color:var(--bg);width:40px;height:40px}
+#toggle:hover{opacity:.86}
+#replay{color:var(--sub)}
+#replay:hover{color:var(--ink)}
+#seek{appearance:none;width:clamp(120px,24vw,315px);min-width:48px;height:30px;border:0;background:transparent;cursor:pointer;margin:0 9px;touch-action:none;--rail:linear-gradient(90deg,rgb(var(--c1)),rgb(var(--c2)) var(--p),var(--track) var(--p))}
+#seek::-webkit-slider-runnable-track{background:var(--rail);height:4px;border-radius:10px}
+#seek::-moz-range-track{background:var(--rail);height:4px;border-radius:10px}
+#seek::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;margin-top:-4px;background:var(--ink);box-shadow:0 1px 6px #0003}
+#seek::-moz-range-thumb{border:0;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.rate{justify-content:center;gap:4px;font-size:14px;min-width:55px;height:34px;border-radius:22px;font-variant-numeric:tabular-nums}
+#speeds{position:absolute;bottom:calc(100% + 10px);right:8px;padding:5px;background:var(--panel);border-radius:17px;border:1px solid var(--stroke);box-shadow:0 14px 28px #0002}
+#speeds button{height:34px;width:80px;border-radius:12px;font-size:14px}
+#speeds button:hover,#speeds [aria-pressed=true]{background:var(--hover)}
+#speeds [aria-pressed=true]{color:rgb(var(--c1))}
+@media(max-width:580px){
+ header{padding:18px 16px}.brand{gap:6px;font-size:20px}.brand svg{width:24px}.brand span{display:none}
+ .options{gap:8px}.palette{gap:4px}.palette button{width:29px;height:29px}.palette button i{width:19px;height:19px}
+ .transport{gap:3px;padding:6px 9px 6px 6px;bottom:max(28px,env(safe-area-inset-bottom))}#seek{width:36vw}#toggle{height:36px;width:36px}
+}
+@media(max-height:530px){header{padding:8px 16px}.transport{bottom:8px;padding:4px 8px 4px 5px}#toggle{width:34px;height:34px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+      <defs><linearGradient id="aurora" x1=".15" x2=".88" y1="0" y2=".86"><stop stop-color="#ff867d"/><stop offset=".28" stop-color="#c58bff"/><stop offset=".59" stop-color="#568cff"/><stop offset="1" stop-color="#68ebff"/></linearGradient></defs>
+      <path fill="url(#aurora)" d="M16 0C17.8 10 22 14.2 32 16 22 17.8 17.8 22 16 32 14.2 22 10 17.8 0 16 10 14.2 14.2 10 16 0Z"/>
+    </svg>Gemini<span>卡片展开</span>
+  </div>
+  <div class="options">
+    <div class="palette" role="group" aria-label="光色">
+      <button aria-label="蓝紫" aria-pressed="true" style="--a:#58afff;--b:#d467ff"><i></i></button>
+      <button aria-label="青蓝" aria-pressed="false" style="--a:#58f9ba;--b:#2781ff"><i></i></button>
+      <button aria-label="霞光" aria-pressed="false" style="--a:#ffb443;--b:#fb418e"><i></i></button>
+    </div>
+    <i class="divider"></i><button class="round" id="mode" aria-label="切换到浅色"></button>
+  </div>
+</header>
+<main>
+  <div id="scene">
+    <div id="air"></div>
+    <button id="card" aria-label="展开卡片">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <span id="face">
+        <span id="status">工作中</span>
+        <span id="end">18:00 下班</span>
+        <span id="icons" aria-hidden="true"></span>
+        <span id="label">距离下班</span>
+        <span id="clock">02:36:18</span>
+        <span id="progress"><i></i></span>
+        <span id="stats">
+          <span><small>上班时间</small>09:00</span>
+          <span><small>预计下班</small>18:00</span>
+          <span><small>今日进度</small>67%</span>
+        </span>
+      </span>
+    </button>
+  </div>
+</main>
+<div class="transport" role="group" aria-label="动画播放">
+  <button id="toggle" class="round" aria-label="暂停"></button>
+  <button id="replay" class="round" aria-label="重新播放展开动画"></button>
+  <input type="range" id="seek" min="0" max="5600" step="1" value="0" aria-label="动画进度">
+  <i class="divider"></i>
+  <button id="speed" class="rate" aria-expanded="false" aria-controls="speeds" aria-label="播放速度"><span>1×</span></button>
+  <div id="speeds" hidden role="group" aria-label="选择播放速度">
+    <button>0.25×</button><button>0.5×</button><button aria-pressed="true">1×</button><button>1.5×</button>
+  </div>
+</div>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const svg=(d,size=20,fill='none')=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="${size}" height="${size}" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
+const glyphs={
+ settings:'M12 2l2 .3 1 2.3 2 .9 2.4-.6 2 3.6-1.7 2v3l1.7 2-2 3.6-2.4-.6-2 .9-1 2.3-4 0-1-2.3-2-.9-2.4.6-2-3.6 1.7-2v-3l-1.7-2 2-3.6 2.4.6 2-.9 1-2.3Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+ plane:'M3.1 9.6 20 3q1.7-.6 1.1 1.1L14.4 21q-.5 1.1-1.1 0L10 14 3 10.7q-1.1-.6.1-1.1ZM10 14 20.5 3.5',
+ yen:'M5 4l7 8 7-8m-7 8v9M6 12h12M6 16h12',
+ refresh:'M20 10a8 8 0 1 0-.6 6M20 4v6h-6',
+ chevron:'M9 5l7 7-7 7',
+ sun:'M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0 M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5',
+ moon:'M21 14a9.5 9.5 0 0 1-11-11 9.5 9.5 0 1 0 11 11z',
+}
+$('icons').innerHTML=['plane','yen','settings','refresh','chevron'].map(k=>svg(glyphs[k],16)).join('')
+$('replay').innerHTML=svg('M4 10a8.2 8.2 0 1 1 1.5 7 M4 4v6h6')
+$('speed').insertAdjacentHTML('beforeend',svg('M6 14l6-6 6 6',14))
+const root=document.documentElement,canvas=$('field'),ctx=canvas.getContext('2d')
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const clamp=x=>Math.max(0,Math.min(1,x)),mix=(x,y,t)=>x+(y-x)*t
+function smooth(x){x=clamp(x);return x*x*(3-2*x)}
+function ease(x){x=clamp(x);return x*x*x*(10+x*(-15+6*x))}
+const ramp=(x,start,duration)=>smooth((x-start)/duration)
+
+const schemes=[[[60,144,255],[208,88,255]],[[37,224,177],[49,110,255]],[[255,147,49],[255,56,138]]]
+let scheme=0,light=false,zoom=1
+
+// 小卡沿圆角矩形的真实弧长走，左上 1/4 圆弧单独延长 580 ms。
+const spectrum=[
+  [-1,92,137,255],[-.84,148,123,255],[-.61,237,113,210],[-.4,255,92,116],
+  [-.24,255,153,61],[-.13,255,210,48],[-.04,149,229,66],[.095,30,220,145],
+  [.29,27,205,222],[.50,59,151,255],[.76,72,136,255],[1,107,175,255]
+]
+const half=236+14*Math.PI, bins=720
+const edgeHue=new Float32Array(bins*4)
+function miniLight(t){
+  const center=1.49+(t<4?t:t-5.6)/3
+  for(let i=0;i<bins;i++){
+    const s=(i+.5)*2/bins
+    const pos=(5.42*s+1.16*smooth((s*half-20)/(7*Math.PI)))/6
+    const v=pos-center-2*Math.floor((pos-center+1)/2)
+    const h=Math.min(1,Math.max(-1,v/.565))
+    let k=1
+    while(spectrum[k][0]<h)k++
+    const a=spectrum[k-1],b=spectrum[k],u=(h-a[0])/(b[0]-a[0])
+    for(let c=0;c<3;c++)edgeHue[4*i+c]=mix(a[1+c],b[1+c],u)
+    edgeHue[4*i+3]=smooth((1-Math.abs(h))/.41)
+  }
+}
+
+// 内晕与外晕共用同一条轮廓。深度以 DIP 计，避免把小卡画面直接拉伸。
+const table=new Float32Array(4097)
+for(let i=0;i<table.length;i++)table[i]=Math.exp(-i/512)
+function bell(x){return table[Math.min(4096,Math.floor(512*x*x))]}
+let frame,arcs,miniKey
+function miniMap(cols,rows,dx,dy){
+  if(miniKey===cols+':'+rows)return
+  miniKey=cols+':'+rows
+  arcs=new Uint16Array(cols*rows)
+  for(let j=0;j<rows;j++){
+    const y=(j+.5-rows/2)*dy
+    for(let i=0;i<cols;i++){
+      const x=(i+.5-cols/2)*dx
+      const a=Math.abs(x)-98,b=Math.abs(y)-20
+      const arc=a>0&&b>0?98+14*Math.atan2(a,b):a<=0?Math.abs(x):half/2-Math.abs(y)
+      let s=.5+Math.sign(x)*arc/half
+      if(y>0)s=2-s
+      arcs[j*cols+i]=4*Math.min(bins-1,Math.floor(s*bins/2))
+    }
+  }
+}
+const row=new Float32Array(1024*8)
+function renderLight(t,q,w,h,r,travel,power,charge){
+  // 固定纹理尺寸，沿正在展开的几何体重新采样，每一帧都从当前边界计算距离。
+  const density=Math.min(1.68,Math.max(1.25,zoom*devicePixelRatio))
+  const cols=2*Math.round(174*density), rows=2*Math.round(128*density)
+  const dx=(w+68)/cols,dy=(h+68)/rows
+  if(!frame||frame.width!==cols||frame.height!==rows){
+    canvas.width=cols;canvas.height=rows
+    frame=ctx.createImageData(cols,rows)
+  }
+  canvas.style.width=w+68+'px'
+  canvas.style.height=h+68+'px'
+  const out=frame.data,[A,B]=schemes[scheme]
+  const mini=q===0
+  if(mini){miniMap(cols,rows,dx,dy);miniLight(t)}
+  const flood=mini?charge:1
+  const sky=light?250:15,white=light?255:23
+  const a=2*Math.PI*t/5.6, drift=.5+.5*Math.sin(a+.5)
+  const rise=travel*power
+  const flash=charge*(1-.86*q)
+  // 横向的波动比前进方向的位移小。两侧的光肩比中段稍早抵达。
+  for(let i=0;i<cols;i++){
+    const x=(i+.5-cols/2)*dx
+    const u=x/w+.5
+    const wave=Math.sin(5.8*u-2.7*t)+.37*Math.sin(10*u+4*t)
+    const tint=smooth((u+.13*Math.sin(t*1.9)+.055*wave-.02)/.96)
+    const p=i*8
+    row[p]=w/2-Math.abs(x)
+    row[p+1]=.81+.16*Math.cos(t*3.8+u*5.4)+.10*wave
+    row[p+2]=1/(16+6*drift+9*u+rise*(106+30*wave+32*Math.abs(2*u-1)))
+    row[p+3]=1/(3+3*drift+4*q+rise*(12+5*wave))
+    for(let c=0;c<3;c++)
+      row[p+4+c]=mix(A[c],B[c],tint)+Math.abs(A[c]-B[c])*tint*(1-tint)*.6
+    row[p+7]=bell((u-(.07+.86*travel))/.22)
+  }
+  for(let j=0;j<rows;j++){
+    const y=(j+.5)*dy-34, v=y/h
+    const edgeY=Math.min(y,h-y)
+    const bottom=h-y
+    const yr=Math.max(0,r-edgeY)
+    const sidePulse=.76+.23*Math.sin(5*v-3*t)
+    const flank=1/(6+9*sidePulse+rise*(41+18*sidePulse))
+    const sideReach=.1+.9*smooth((v-.63+.64*travel)/.66)
+    const sidePower=sideReach*(.13+.40*power)
+    const crown=bell(y/(4+rise*41))*(.022+.13*rise)
+    const bend=(.5-v)*.12*Math.sin(a*1.9+v*3)
+    for(let i=0;i<cols;i++){
+      const p=i*8,n=j*cols+i,k=n*4
+      const edgeX=row[p],xr=r-edgeX
+      const d=xr>0 && yr>0 ? r-Math.sqrt(xr*xr+yr*yr) : Math.min(edgeX,edgeY)
+      if(d < -31){out[k+3]=0;continue}
+      const inside=clamp(d/dx+.5)
+      const strength=row[p+1],hot=row[p+7]
+      let red=row[p+4]+bend*(B[0]-A[0]),green=row[p+5]+bend*(B[1]-A[1]),blue=row[p+6]+bend*(B[2]-A[2])
+      let small=0
+      if(mini){
+        const index=arcs[n]
+        small=edgeHue[index+3]*(1-charge)
+        red=mix(edgeHue[index],red,charge)
+        green=mix(edgeHue[index+1],green,charge)
+        blue=mix(edgeHue[index+2],blue,charge)
+      }
+      const border=bell(d/.72),halo=bell(d/(1.9+1.5*power))
+      const edgeGain=flood*(.05+.1*q+.37*power+.18*flash)*(.65+.35*strength)
+      let body=0,shine=0
+      if(d> -1){
+        const x=Math.max(0,edgeX)
+        const yb=Math.max(0,bottom)
+        // 光芯、散射和很宽的尾光分别衰减。以平滑并集融合两边，转角没有拼缝。
+        const broad=bell(yb*row[p+2])*(.13+.46*power+.13*hot*power)*strength
+        const fromSide=bell(x*flank)*sidePower*sidePulse
+        const spread=broad+fromSide-broad*fromSide+.12*rise*bell(yb/148)
+        const softness=Math.min(62,21+.68*Math.max(0,d))
+        const overlap=Math.max(0,softness-Math.abs(x-edgeY))
+        const depth=Math.min(x,edgeY)-overlap*overlap/(4*softness)
+        const rim=bell(depth*row[p+3])*(.058+.64*smooth(v)+.055*power)*strength
+        const reflection=bell(depth/(5+8*power))*(.06+.30*hot*power)
+        // 将漫反射留在正文下方，贴边的高光保持清晰。
+        const protect=.62+.38*bell(d/11)
+        const edgeWhite=bell(d/1.5)*(.22+.23*power)*(.35+.65*strength)
+        body=flood*(protect*(spread+crown)+rim+reflection+edgeWhite)+small*.18*bell(d/7)
+        shine=border*(.13+.34*small)+halo*(edgeGain+.17*small)
+      }
+      const outside=1-inside
+      let haze=0
+      if(outside>0){
+        const bounce=.3+.7*clamp(v)
+        haze=small*(.49*halo+.33*bell(d/6.8)+.18*bell(d/14))
+            +edgeGain*bounce*(.51*halo+.24*bell(d/7)+.15*bell(d/15))
+      }
+      const alpha=inside+outside*haze
+      if(alpha<.002){out[k+3]=0;continue}
+      const f=inside/alpha
+      const energy=body<.68?body:.68+.35*(body-.68)/(body-.33)
+      const value=clamp(energy)
+      if(light){
+        const ink=clamp(value*.74+shine*.37)
+        out[k]=mix(red*.86,mix(sky,red*.82,ink),f)
+        out[k+1]=mix(green*.86,mix(sky+2,green*.86,ink),f)
+        out[k+2]=mix(blue,mix(white,blue,ink),f)
+      }else{
+        const gleam=clamp(value*value*value*.24+shine*.48)
+        const cr=mix(sky+red*value,255,gleam)
+        const cg=mix(sky+2+green*value,255,gleam)
+        const cb=mix(white+blue*value,255,gleam)
+        out[k]=mix(red,cr,f)
+        out[k+1]=mix(green,cg,f)
+        out[k+2]=mix(blue,cb,f)
+      }
+      out[k+3]=alpha*255
+    }
+  }
+  ctx.putImageData(frame,0,0)
+}
+
+const card=$('card'),seek=$('seek'),toggle=$('toggle'),speed=$('speed'),menu=$('speeds')
+const duration=5.6
+const requested=new URLSearchParams(location.search).get('t')
+let time=requested===null?(reduce.matches?3.9:0):clamp(Number(requested)/duration||0)*duration
+let playing=!reduce.matches&&requested===null,rate=1,last=0,raf=0,oneShot=0
+function paint(){
+  const t=time
+  // 0.58 s 蓄光，0.88 s 从原轮廓展开；内光两次提速，停留片刻后渐退。
+  const open=clamp((t-.88)/.78),close=ramp(t,4.55,.6)
+  const q=(.72*ease(open*1.37)+.28*smooth(open))*(1-close)
+  const charge=ramp(t,.58,.30)*(1-ramp(t,5.15,.36))
+  const u=clamp((t-.88)/1.22)
+  const travel=(.27*smooth(u)+.39*ease(u/.49)+.34*ease((u-.37)/.63))*(1-ramp(t,4.55,.6))
+  const power=ramp(t,.88,.5)*(1-ramp(t,2.15,1.42))*(.91+.09*Math.sin(11*t))
+  const w=224+56*q,h=68+120*q,r=14+4*q
+  const place=(id,l,y)=>{const el=$(id).style;el.left=l+'px';el.top=y+'px';return el}
+  const style=place('card',(280-w)/2,(188-h)*.415)
+  style.width=w+'px';style.height=h+'px';style.borderRadius=r+'px'
+  const active=t>=.88&&t<4.55
+  const action=active?'收起卡片':'展开卡片'
+  card.title=action
+  if(card.getAttribute('aria-label')!==action)card.setAttribute('aria-label',action)
+  $('air').style.opacity=.07+.23*q+.69*power+.15*charge*(1-q)
+  renderLight(t,q,w,h,r,travel,power,charge)
+  const pad=14+4*q
+  const title=place('status',pad,9+5*q)
+  title.opacity=.85
+  $('icons').style.opacity=.88*ramp(q,.28,.67)
+  $('end').style.opacity=.72*(1-ramp(q,0,.26))
+  const label=place('label',pad,39*q+16*(1-q))
+  label.opacity=.8*ramp(q,.5,.5)
+  const clock=place('clock',pad-1,26+29*q)
+  clock.fontSize=23+12*q+'px'
+  const bar=place('progress',pad,58+41*q)
+  bar.right=pad+'px';bar.height=(3+.5*q)+'px'
+  const reveal=ramp(t,1.24,.38)*(1-ramp(t,4.55,.2))
+  $('stats').style.opacity=reveal
+  $('stats').style.transform='translateY('+(1-reveal)*7+'px)'
+  seek.value=Math.round(t*1000)
+  seek.style.setProperty('--p',(t/duration*100)+'%')
+  seek.setAttribute('aria-valuetext',t.toFixed(2)+' 秒')
+}
+function tick(now){
+  raf=0
+  if(!playing)return
+  time+=last?Math.min(.1,(now-last)/1000)*rate:0
+  last=now
+  if(oneShot&&time>=oneShot){
+    time=oneShot;oneShot=0;play(false)
+  }else if(time>=duration)time%=duration
+  paint()
+  if(playing)raf=requestAnimationFrame(tick)
+}
+function play(value){
+  playing=value
+  last=0
+  cancelAnimationFrame(raf)
+  toggle.innerHTML=playing?svg('M7 5h3v14H7zM14 5h3v14h-3z',18,'currentColor'):svg('M7 4.8L19 12 7 19.2Z',18,'currentColor')
+  toggle.title=playing?'暂停':'播放'
+  toggle.setAttribute('aria-label',toggle.title)
+  if(playing&&!document.hidden)raf=requestAnimationFrame(tick)
+}
+function restart(){
+  time=.52;oneShot=0;paint();play(true)
+}
+function jump(value){
+  oneShot=0;play(false);time=Math.max(0,Math.min(duration,value));paint()
+}
+toggle.onclick=()=>{oneShot=0;play(!playing)}
+$('replay').onclick=restart
+seek.oninput=()=>jump(+seek.value/1000)
+seek.onpointerdown=()=>play(false)
+card.onclick=()=>{
+  const collapse=time>=.88&&time<4.55
+  if(reduce.matches){jump(collapse?0:3.9);return}
+  // 点击卡片可以单独观察一次展开或收起，并停在终态。
+  time=collapse?4.55:.58;oneShot=collapse?5.58:3.9
+  paint();play(true)
+}
+function changeMode(day){
+  light=day;root.classList.toggle('day',day)
+  const btn=$('mode')
+  btn.innerHTML=svg(day?glyphs.moon:glyphs.sun,21)
+  btn.title=day?'切换到深色':'切换到浅色'
+  btn.setAttribute('aria-label',btn.title)
+  paint()
+}
+$('mode').onclick=()=>changeMode(!light)
+const palette=document.querySelectorAll('.palette button')
+palette.forEach((el,i)=>el.onclick=()=>{
+  scheme=i
+  root.style.setProperty('--c1',schemes[i][0].join(','))
+  root.style.setProperty('--c2',schemes[i][1].join(','))
+  palette.forEach((btn,k)=>btn.setAttribute('aria-pressed',i===k))
+  paint()
+})
+function rates(show){
+  menu.hidden=!show
+  speed.setAttribute('aria-expanded',show)
+}
+speed.onclick=()=>rates(menu.hidden)
+for(const el of menu.children)el.onclick=()=>{
+  rate=parseFloat(el.textContent)
+  speed.querySelector('span').textContent=el.textContent
+  for(const btn of menu.children)btn.setAttribute('aria-pressed',btn===el)
+  rates(false);speed.focus()
+}
+document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!speed.contains(e.target))rates(false)})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){rates(false);return}
+  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();toggle.click()}
+  if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey)restart()
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(time+(e.key==='ArrowRight'?.04:-.04))}
+})
+document.addEventListener('visibilitychange',()=>play(playing))
+reduce.addEventListener('change',()=>{if(reduce.matches)jump(3.9)})
+function resize(){
+  zoom=Math.min(2.18,(innerWidth-48)/280,(innerHeight-(innerHeight<530?120:224))/188)
+  zoom=Math.max(.55,zoom)
+  root.style.setProperty('--zoom',zoom)
+  paint()
+}
+for(const btn of document.querySelectorAll('button[aria-label]'))btn.title=btn.getAttribute('aria-label')
+window.addEventListener('resize',resize)
+resize();changeMode(false);play(playing)
+</script>
+</body>
+</html>
